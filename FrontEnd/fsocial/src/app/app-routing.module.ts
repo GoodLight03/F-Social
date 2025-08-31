@@ -24,6 +24,7 @@ import { SuggestpeopleComponent } from './components/user/suggestpeople/suggestp
 import { BlockpeopleComponent } from './components/user/blockpeople/blockpeople.component';
 import { CartComponent } from './components/user/cart/cart.component';
 import { MyprofileComponent } from './components/user/myprofile/myprofile.component';
+import { NotificationComponent } from './components/user/notification/notification.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -85,6 +86,9 @@ const routes: Routes = [
       },
       {
         path: 'myprofile', component: MyprofileComponent,
+      },
+      {
+        path: 'notification', component: NotificationComponent,
       }
     ]
   },

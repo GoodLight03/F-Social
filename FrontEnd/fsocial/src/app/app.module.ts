@@ -34,6 +34,7 @@ import { SuggestpeopleComponent } from './components/user/suggestpeople/suggestp
 import { BlockpeopleComponent } from './components/user/blockpeople/blockpeople.component';
 import { CartComponent } from './components/user/cart/cart.component';
 import { MyprofileComponent } from './components/user/myprofile/myprofile.component';
+import { NotificationComponent } from './components/user/notification/notification.component';
 
 
 @NgModule({
@@ -67,6 +68,7 @@ import { MyprofileComponent } from './components/user/myprofile/myprofile.compon
     BlockpeopleComponent,
     CartComponent,
     MyprofileComponent,
+    NotificationComponent,
   ],
   imports: [
     BrowserModule,
