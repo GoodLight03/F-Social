@@ -1,0 +1,114 @@
+import { LoginComponent } from './components/user/login/login.component';
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { MenuComponent } from './components/user/menu/menu.component';
+import { FeedComponent } from './components/user/feed/feed.component';
+import { EventComponent } from './components/user/event/event.component';
+import { FriendrequestComponent } from './components/user/friendrequest/friendrequest.component';
+import { MygroupComponent } from './components/user/mygroup/mygroup.component';
+import { HomeComponent } from './components/user/home/home.component';
+import { CommunityComponent } from './components/user/community/community.component';
+import { MypageComponent } from './components/user/mypage/mypage.component';
+import { AllpeopleComponent } from './components/user/allpeople/allpeople.component';
+import { DashboardComponent } from './components/admin/dashboard/dashboard.component';
+import { ReportComponent } from './components/admin/report/report.component';
+import { SchoolComponent } from './components/admin/school/school.component';
+import { MychatComponent } from './components/user/mychat/mychat.component';
+import { GroupComponent } from './components/user/group/group.component';
+import { PageComponent } from './components/user/page/page.component';
+import { BlogComponent } from './components/user/blog/blog.component';
+import { SaveComponent } from './components/user/save/save.component';
+import { MarketComponent } from './components/user/market/market.component';
+import { SettingComponent } from './components/user/setting/setting.component';
+import { SuggestpeopleComponent } from './components/user/suggestpeople/suggestpeople.component';
+import { BlockpeopleComponent } from './components/user/blockpeople/blockpeople.component';
+import { CartComponent } from './components/user/cart/cart.component';
+import { MyprofileComponent } from './components/user/myprofile/myprofile.component';
+
+const routes: Routes = [
+  { path: 'login', component: LoginComponent },
+  {
+    path: '', component: HomeComponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'feed',
+        pathMatch: 'full'
+      },
+      {
+        path: 'feed', component: FeedComponent,
+      },
+      {
+        path: 'event', component: EventComponent,
+      },
+      {
+        path: 'requestpeople', component: FriendrequestComponent,
+      },
+      {
+        path: 'people', component: AllpeopleComponent,
+      },
+      {
+        path: 'suggestpeople', component: SuggestpeopleComponent,
+      },
+      {
+        path: 'blockpeople', component: BlockpeopleComponent,
+      },
+      {
+        path: 'mypage', component: MypageComponent,
+      },
+      {
+        path: 'mygroup', component: MygroupComponent,
+      },
+      {
+        path: 'mychat', component: MychatComponent,
+      },
+      {
+        path: 'group', component: GroupComponent,
+      },
+      {
+        path: 'page', component: PageComponent,
+      },
+      {
+        path: 'blog', component: BlogComponent,
+      },
+      {
+        path: 'save', component: SaveComponent,
+      },
+      {
+        path: 'market', component: MarketComponent,
+      },
+      {
+        path: 'setting', component: SettingComponent,
+      },
+      {
+        path: 'cart', component: CartComponent,
+      },
+      {
+        path: 'myprofile', component: MyprofileComponent,
+      }
+    ]
+  },
+  {
+    path: 'admin', component: DashboardComponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'report',
+        pathMatch: 'full'
+      },
+      {
+        path: 'report', component: ReportComponent,
+      },
+      {
+        path: 'school', component: SchoolComponent,
+      },]
+  },
+
+];
+
+@NgModule({
+  //imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, { onSameUrlNavigation: 'reload' })],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }
