@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { StorangeserviceService } from '../../../services/storangeservice.service';
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter } from 'rxjs';
+import { StorangeService } from '../../../services/storange.service';
 
 @Component({
   selector: 'app-home',
@@ -15,7 +15,7 @@ export class HomeComponent implements OnInit {
   isMyGroup: Boolean = false;
 
   constructor(
-    private storange: StorangeserviceService,
+    private storange: StorangeService,
     private router: Router
   ) {
 
@@ -32,10 +32,7 @@ export class HomeComponent implements OnInit {
         if(this.isFriend){
           this.isMyGroup=false;
         }
-        // console.log('people'+this.isFriend);
-        // this.isHome = ['/feed', '/', '/event'].some(path =>
-        //   nav.urlAfterRedirects.includes(path)
-        // );
+       
         this.isMyGroup=nav.urlAfterRedirects.includes('/mygroup');
         if(this.isMyGroup){
           this.isFriend=false;

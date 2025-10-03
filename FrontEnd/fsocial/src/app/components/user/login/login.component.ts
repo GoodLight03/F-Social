@@ -1,12 +1,50 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { AfterViewInit, Component, Inject, OnDestroy, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
+import { Users } from '../../../models/users';
+import { NgForm } from '@angular/forms';
+import { AuthService } from '../../../services/auth.service';
+import { StorangeService } from '../../../services/storange.service';
+import { Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { getCookie } from 'typescript-cookie';
+import { jwtDecode } from 'jwt-decode';
+import { NotificationService } from '../../../services/notification.service';
+import { error } from 'console';
+import { AcountService } from '../../../services/acount.service';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  styleUrl: './login.component.css',
+  providers: [MessageService]
 })
 export class LoginComponent implements OnDestroy, OnInit {
+  isSuccessful = false;
+  isSignUpFailed = false;
+  isLoggedIn = false;
+  isLoginFailed = false;
+  roles: string[] = [];
+  errorMessage = '';
+
+  enable = false;
+
+  model = new Users();
+
+  loginForm: any = {
+    username: null,
+    password: null
+  }
+
+  registerForm: any = {
+    username: null,
+    email: null,
+    password: null,
+    role: [],
+    img: null
+  }
+
+  selectedRole = "";
+
   private links: HTMLLinkElement[] = [];
   private scripts: HTMLScriptElement[] = [];
 
@@ -14,7 +52,14 @@ export class LoginComponent implements OnDestroy, OnInit {
   private mainLinks: HTMLLinkElement[] = [];
   private mainScripts: HTMLScriptElement[] = [];
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) { }
+  constructor(@Inject(PLATFORM_ID) private platformId: Object,
+    private authService: AuthService,
+    private storageService: StorangeService,
+    private acountService: AcountService,
+    private router: Router,
+    private notificationService: NotificationService
+    //,private chatService: ChatfinalServiceprivate,
+  ) { }
 
 
   ngOnInit() {
@@ -131,8 +176,112 @@ export class LoginComponent implements OnDestroy, OnInit {
     });
   }
 
-  // ngAfterViewInit() {
-  //   const els = document.querySelectorAll('.nice-select');
-  //   els.forEach(el => (el as HTMLElement).style.display = 'none');
-  // }
+
+
+  validateUser(loginForm: NgForm) {
+    // const { username, password } = this.loginForm;
+    if (this.model.username == '' || this.model.password == '') {
+      this.notificationService.error('Nhập đủ thông tin!');
+    }
+    console.log('Hello:' + this.model);
+    this.authService.validateLoginDetails(this.model).subscribe(
+      responseData => {
+        window.sessionStorage.setItem("Authorization", responseData.headers.get('Authorization')!);
+        console.log('jwt:' + responseData.headers.get('Authorization'));
+        this.model = <any>responseData.body;
+        console.log(this.model);
+        const decodedToken: Users = jwtDecode(responseData.headers.get('Authorization')!);
+        if (!this.model.roles) {
+          this.model.roles = [];
+        }
+        this.model.roles.push(decodedToken.authorities);
+        this.model.role = decodedToken.authorities;
+        this.model.authStatus = 'AUTH';
+        this.storageService.saveUser(this.model);
+        window.sessionStorage.setItem("userdetails", JSON.stringify(this.model));
+        this.storageService.saveUser(this.model);
+        let xsrf = getCookie('XSRF-TOKEN')!;
+        window.sessionStorage.setItem("XSRF-TOKEN", xsrf);
+
+        this.isLoggedIn = true;
+        this.isLoginFailed = false;
+        this.roles = this.storageService.getUser().roles;
+        this.enable = this.storageService.getUser().enabled;
+        if (this.enable == true) {
+          this.acountService.updatejoin(this.model.username, false).subscribe({
+            next: (res) => {
+              this.notificationService.success('Đăng nhập thành công!');
+              if (this.roles[0] == "ROLE_FACULTY") {
+                this.router.navigate(['/faculty/report']);
+              } else if (this.roles[0] == "ROLE_SCHOOL") {
+                this.router.navigate(['/school/report']);
+              } else {
+                this.router.navigate(['/']);
+              }
+            },
+            error: (err) => {
+              this.notificationService.error('"Đăng nhập thất bại!');
+              this.forgotDialog = false;
+            }
+          });
+
+        } else {
+          this.storageService.clean();
+          window.sessionStorage.setItem("userdetails", "");
+          window.sessionStorage.setItem("XSRF-TOKEN", "");
+          this.router.navigate(['/']);
+          this.notificationService.error('Khóa tài khoản!');
+        }
+
+      },
+      error => {
+        console.error("Đăng nhập thất bại!", error);
+        this.notificationService.error("Sai tài khoản hoặc mật khẩu!");
+        this.isLoginFailed = true;
+      }
+    );
+
+  }
+
+  onFileSelected(event: any): void {
+    this.registerForm.img = event.target.files[0];
+  }
+
+  loginFormChange() {
+    document.getElementById('container')?.classList.remove("right-panel-active");
+  }
+  registerFormChange() {
+    document.getElementById('container')?.classList.add("right-panel-active");
+  }
+
+  forgotDialog: boolean = false;
+  forgotId: string = '';
+
+  // Mở popup
+  openForgotPasswordDialog() {
+    this.forgotId = '';
+    this.forgotDialog = true;
+  }
+
+  // Submit form quên mật khẩu
+  submitForgotPassword() {
+    if (!this.forgotId) {
+      this.notificationService.error('Vui lòng nhập tên đăng nhập');
+      return;
+    }
+
+    this.notificationService.info('Hệ thống đang xử lý');
+
+    this.authService.reset(this.forgotId).subscribe({
+      next: (res) => {
+        this.notificationService.success('Yêu cầu khôi phục mật khẩu đã được gửi. Vui lòng kiểm tra email.');
+        this.forgotDialog = false;
+      },
+      error: (err) => {
+        this.notificationService.error('Không tìm thấy tài khoản với tên đăng nhập này.');
+        this.forgotDialog = false;
+      }
+    });
+  }
+
 }

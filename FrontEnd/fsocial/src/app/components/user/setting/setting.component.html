@@ -53,23 +53,56 @@
                         <div class="single-input text-start">
                             <label for="name">Name</label>
                             <div class="input-area second">
-                                <input type="text" value="Java World Group" placeholder="Type name" autocomplete="off">
+                                <input type="text" value="" placeholder="Type name" autocomplete="off" [(ngModel)]="registerForm.username" name="username"
+                            readonly="true">
                             </div>
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="single-input text-start">
-                            <label for="number">Number</label>
+                            <label for="number">Adress</label>
                             <div class="input-area second">
-                                <input type="text" value="(316) 555-0116" placeholder="Number" autocomplete="off">
+                                <input type="text" value="" placeholder="Adress" autocomplete="off" [(ngModel)]="registerForm.address" name="address">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6" *ngIf="user.role=='ROLE_STUDENT'">
+                        <div class="single-input text-start">
+                            <label for="Email">Bank Name</label>
+                            <div class="input-area second">
+                                <input type="text" value="" placeholder="Bank Name" autocomplete="off" [(ngModel)]="registerForm.bankNumber" name="bankNumber">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6" *ngIf="user.role=='ROLE_STUDENT'">
+                        <div class="single-input text-start">
+                            <label for="Email">Bank Acount</label>
+                            <div class="input-area second">
+                                <input type="text" value="" placeholder="Bank Acount" autocomplete="off" [(ngModel)]="registerForm.bankName" name="bankName">
                             </div>
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="single-input text-start">
-                            <label for="Email">Email</label>
+                            <label for="Email">Password Old</label>
                             <div class="input-area second">
-                                <input type="text" value="test@mail.com" placeholder="Email" autocomplete="off">
+                                <input type="password" value="" placeholder="Password Old" autocomplete="off" [(ngModel)]="registerForm.password" name="password">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="single-input text-start">
+                            <label for="Email">Password New</label>
+                            <div class="input-area second">
+                                <input type="password" value="" placeholder="Password New" autocomplete="off" [(ngModel)]="registerForm.passwordnew" name="passwordnew">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="single-input text-start">
+                            <label for="Email">Confim Password</label>
+                            <div class="input-area second">
+                                <input type="password" value="test@mail.com" placeholder="Repeat Password" autocomplete="off" [(ngModel)]="registerForm.passwordrepeat" name="passwordrepeat">
                             </div>
                         </div>
                     </div>
@@ -132,7 +165,7 @@
                     </div>
                     <div class="col-sm-12 mt-4">
                         <div class="btn-area text-end">
-                            <button class="cmn-btn">Saved Change</button>
+                            <button class="cmn-btn" (click)="updateProfile()">Saved Change</button>
                         </div>
                     </div>
                 </div>

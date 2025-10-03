@@ -18,12 +18,12 @@ import { SidebarpeopleComponent } from './components/user/sidebarpeople/sidebarp
 import { SidebarpageComponent } from './components/user/sidebarpage/sidebarpage.component';
 import { SidebargroupComponent } from './components/user/sidebargroup/sidebargroup.component';
 import { DashboardComponent } from './components/admin/dashboard/dashboard.component';
-import { ReportComponent } from './components/admin/report/report.component';
-import { SchoolComponent } from './components/admin/school/school.component';
+import { ReportComponent } from './components/admin/school/report/report.component';
 import { MychatComponent } from './components/user/mychat/mychat.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { DialogModule } from 'primeng/dialog';
+import { ToastModule } from 'primeng/toast';
 import { PageComponent } from './components/user/page/page.component';
 import { GroupComponent } from './components/user/group/group.component';
 import { MarketComponent } from './components/user/market/market.component';
@@ -35,7 +35,28 @@ import { BlockpeopleComponent } from './components/user/blockpeople/blockpeople.
 import { CartComponent } from './components/user/cart/cart.component';
 import { MyprofileComponent } from './components/user/myprofile/myprofile.component';
 import { NotificationComponent } from './components/user/notification/notification.component';
-
+import { ClassComponent } from './components/admin/school/class/class.component';
+import { HTTP_INTERCEPTORS, HttpClientModule, HttpClientXsrfModule } from '@angular/common/http';
+import { AuthGuardService } from './services/auth-guard.service';
+import { XhrInterceptor } from './interceptors/app.request.interceptor';
+import { FormsModule } from '@angular/forms';
+import { TabViewModule } from 'primeng/tabview';
+import { ToolbarModule } from 'primeng/toolbar';
+import { CardModule } from 'primeng/card';
+import { TableModule } from 'primeng/table';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { DropdownModule } from 'primeng/dropdown';
+import { ChartModule } from 'primeng/chart';
+import { Ripple } from 'primeng/ripple';
+import { MessageService } from 'primeng/api';
+import { CommonModule } from '@angular/common';
+import { NotifiComponent } from './components/notifi/notifi.component';
+import { AcountComponent } from './components/admin/school/acount/acount.component';
+import { DialogglobalComponent } from './components/dialogglobal/dialogglobal.component';
+import { FacultiesComponent } from './components/admin/school/faculties/faculties.component';
+import { LecturerComponent } from './components/admin/school/lecturer/lecturer.component';
+import { StudentsComponent } from './components/admin/school/students/students.component';
 
 @NgModule({
   declarations: [
@@ -56,7 +77,6 @@ import { NotificationComponent } from './components/user/notification/notificati
     SidebargroupComponent,
     DashboardComponent,
     ReportComponent,
-    SchoolComponent,
     MychatComponent,
     PageComponent,
     GroupComponent,
@@ -68,16 +88,51 @@ import { NotificationComponent } from './components/user/notification/notificati
     BlockpeopleComponent,
     CartComponent,
     MyprofileComponent,
-    NotificationComponent,
+    ClassComponent,
+    NotifiComponent,
+    AcountComponent,
+    DialogglobalComponent,
+    FacultiesComponent,
+    LecturerComponent,
+    StudentsComponent,
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
+    TabViewModule,
     DialogModule,
+    ToastModule,
+    CardModule,
+    ToolbarModule,
+    TableModule,
+    ButtonModule,
+    FormsModule,
     BrowserAnimationsModule,
-  ],
+    HttpClientModule,
+    InputTextModule,
+    DropdownModule,
+    ToastModule,
+    CommonModule,
+    // NgbModule,
+    // NgxChartsModule,
+    // IgxCategoryChartModule,
+    // NgApexchartsModule,
+    ChartModule,
+    Ripple,
+    HttpClientXsrfModule.withOptions({
+        cookieName: 'XSRF-TOKEN',
+        headerName: 'X-XSRF-TOKEN',
+    }),
+],
   providers: [
-    provideClientHydration()
+    //provideClientHydration(),
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: XhrInterceptor,
+      multi: true
+    }, 
+    AuthGuardService,
+    MessageService
   ],
   bootstrap: [AppComponent]
 })

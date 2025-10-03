@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
-import { StorangeserviceService } from '../../../services/storangeservice.service';
 import { filter } from 'rxjs';
+import { AuthService } from '../../../services/auth.service';
+import { StorangeService } from '../../../services/storange.service';
+import { MessageService } from 'primeng/api';
+import { NotificationService } from '../../../services/notification.service';
+import { AcountService } from '../../../services/acount.service';
 
 
 @Component({
@@ -10,9 +14,46 @@ import { filter } from 'rxjs';
   styleUrl: './menu.component.css',
 
 })
-export class MenuComponent 
-// implements OnInit 
-{
+export class MenuComponent
+  implements OnInit {
+  authModal: boolean = true;
+  isLoggedIn = false;
+  name = "";
+  role = "";
+  constructor(
+    private acountService: AcountService,
+    private storageService: StorangeService,
+    private messageService: MessageService,
+    private router: Router,
+    private notificationService: NotificationService
+  ) {
+
+  }
+
+  ngOnInit(): void {
+
+    this.name = this.storageService.getUser().username;
+    console.log(this.name);
+    this.role = this.storageService.getUser().roles[0];
+    console.log(this.role);
+
+  }
+
+  logout(): void {
+    this.acountService.updatejoin(this.name, true).subscribe({
+      next: (res) => {
+        this.notificationService.success('Đăng xuất thành công!');
+        this.storageService.clean();
+        window.sessionStorage.setItem("userdetails", "");
+        window.sessionStorage.setItem("XSRF-TOKEN", "");
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        this.notificationService.error('Đăng xuất thất bại ');
+      }
+    });
+
+  }
 
   // isFriend: Boolean = false;
   // isMyPage: Boolean = false;
@@ -44,8 +85,8 @@ export class MenuComponent
   //       if(this.isMyGroup){
   //         this.isFriend=false;
   //       }
-        
-      
+
+
   //     });
   // }
 

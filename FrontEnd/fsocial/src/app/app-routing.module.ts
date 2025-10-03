@@ -11,8 +11,7 @@ import { CommunityComponent } from './components/user/community/community.compon
 import { MypageComponent } from './components/user/mypage/mypage.component';
 import { AllpeopleComponent } from './components/user/allpeople/allpeople.component';
 import { DashboardComponent } from './components/admin/dashboard/dashboard.component';
-import { ReportComponent } from './components/admin/report/report.component';
-import { SchoolComponent } from './components/admin/school/school.component';
+import { ReportComponent } from './components/admin/school/report/report.component';
 import { MychatComponent } from './components/user/mychat/mychat.component';
 import { GroupComponent } from './components/user/group/group.component';
 import { PageComponent } from './components/user/page/page.component';
@@ -25,11 +24,17 @@ import { BlockpeopleComponent } from './components/user/blockpeople/blockpeople.
 import { CartComponent } from './components/user/cart/cart.component';
 import { MyprofileComponent } from './components/user/myprofile/myprofile.component';
 import { NotificationComponent } from './components/user/notification/notification.component';
+import { ClassComponent } from './components/admin/school/class/class.component';
+import { RoleGuardService } from './services/role-guard.service';
+import { AcountComponent } from './components/admin/school/acount/acount.component';
+import { FacultiesComponent } from './components/admin/school/faculties/faculties.component';
+import { StudentsComponent } from './components/admin/school/students/students.component';
+import { LecturerComponent } from './components/admin/school/lecturer/lecturer.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   {
-    path: '', component: HomeComponent,
+    path: '', component: HomeComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER","ROLE_STUDENT","ROLE_SCHOOL"] },
     children: [
       {
         path: '',
@@ -93,7 +98,7 @@ const routes: Routes = [
     ]
   },
   {
-    path: 'admin', component: DashboardComponent,
+    path: 'school', component: DashboardComponent,canActivate: [RoleGuardService], data: { expectedRole: "ROLE_SCHOOL" },
     children: [
       {
         path: '',
@@ -104,9 +109,37 @@ const routes: Routes = [
         path: 'report', component: ReportComponent,
       },
       {
-        path: 'school', component: SchoolComponent,
-      },]
+        path: 'class', component: ClassComponent,
+      },
+      {
+        path: 'acount', component: AcountComponent,
+      },
+      {
+        path: 'faculty', component: FacultiesComponent,
+      },
+      {
+        path: 'student', component: StudentsComponent,
+      },
+      {
+        path: 'lecturer', component: LecturerComponent,
+      },
+    ]
   },
+  {
+    path: 'faculty', component: DashboardComponent,canActivate: [RoleGuardService], data: { expectedRole: "ROLE_FACULTY" },
+    children: [
+      {
+        path: '',
+        redirectTo: 'report',
+        pathMatch: 'full'
+      },
+      {
+        path: 'report', component: ReportComponent,
+      },
+      {
+        path: 'class', component: ClassComponent,
+      },]
+  }
 
 ];
 

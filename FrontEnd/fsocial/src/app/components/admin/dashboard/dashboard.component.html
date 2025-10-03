@@ -20,9 +20,12 @@
                     <i class="d-center material-symbols-outlined fs-xxl mat-icon"> search </i>
                 </button>
                 <div class="search-form">
-                    <form action="#" class="input-area d-flex align-items-center">
+                    <form class="input-area d-flex align-items-center" (ngSubmit)="onSubmit()">
                         <i class="material-symbols-outlined mat-icon">search</i>
-                        <input type="text" placeholder="Search Circlehubtio" autocomplete="off">
+                        <input type="text" placeholder="Search F-Social" autocomplete="off" [(ngModel)]="keyword"
+                            name="keyword"> <!-- name bắt buộc -->
+
+                        <button type="submit" hidden></button>
                     </form>
                 </div>
                 <ul
@@ -266,8 +269,7 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="javascript:void(0)" routerLink="/login" routerLinkActive="active"
-                                        class="mdtxt">
+                                    <a href="javascript:void(0)" (click)="logout()" class="mdtxt">
                                         <i class="material-symbols-outlined mat-icon"> power_settings_new </i>
                                         Sign Out
                                     </a>
@@ -507,7 +509,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="javascript:void(0)" routerLink="/login" routerLinkActive="active" class="mdtxt">
+                        <a href="javascript:void(0)" (click)="logout()" class="mdtxt">
                             <i class="material-symbols-outlined mat-icon"> power_settings_new </i>
                             Sign Out
                         </a>
@@ -564,17 +566,49 @@
                         <p class="mdtxt">Management</p>
                         <ul class="profile-link border-0 mt-4">
                             <li>
-                                <a href="javascript:void(0)" routerLink="/admin/school" routerLinkActive="active" class="d-flex gap-4">
+                                <a href="javascript:void(0)" routerLink="/school/faculty" routerLinkActive="active"
+                                    class="d-flex gap-4">
+                                    <!-- <i class="material-symbols-outlined mat-icon"> group </i> -->
+                                    <span class="material-symbols-outlined mat-icon">
+                                        museum
+                                    </span>
+                                    <span>Faculty </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0)" routerLink="/school/class" routerLinkActive="active"
+                                    class="d-flex gap-4">
                                     <!-- <i class="material-symbols-outlined mat-icon"> group </i> -->
                                     <span class="material-symbols-outlined mat-icon">
                                         school
                                     </span>
-                                    <span>School </span>
+                                    <span>Class </span>
                                 </a>
                             </li>
                             <li>
-                                <a href="group-member-request.html" class="d-flex gap-4">
-                                    <i class="material-symbols-outlined mat-icon"> group </i>
+                                <a href="javascript:void(0)" routerLink="/school/lecturer" routerLinkActive="active" class="d-flex gap-4">
+                                    <!-- <i class="material-symbols-outlined mat-icon"> group </i> -->
+                                    <span class="material-symbols-outlined mat-icon">
+                                        local_library
+                                    </span>
+                                    <span>Lecturer </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0)" routerLink="/school/student" routerLinkActive="active" class="d-flex gap-4">
+                                    <!-- <i class="material-symbols-outlined mat-icon"> group </i> -->
+                                    <span class="material-symbols-outlined">
+                                        person
+                                    </span>
+                                    <span>Student </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0)" routerLink="/school/acount" routerLinkActive="active"
+                                    class="d-flex gap-4">
+                                    <span class="material-symbols-outlined">
+                                        account_circle
+                                    </span>
                                     <span>Account </span>
                                 </a>
                             </li>
@@ -615,6 +649,7 @@
 
             <div class="col-xl-9 col-lg-8">
                 <router-outlet></router-outlet>
+                <app-dialogglobal></app-dialogglobal>
             </div>
         </div>
     </div>

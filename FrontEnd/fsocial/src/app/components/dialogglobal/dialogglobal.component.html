@@ -1,0 +1,25 @@
+<p-dialog [(visible)]="visible" [modal]="true" 
+          [style]="{width :'30vw', 'border-radius':'12px', 'box-shadow':'0 4px 20px rgba(0,0,0,0.3)'}"
+          [contentStyle]="{'padding':'1.5rem','background':'#ffffff'}">
+
+  <!-- Nội dung cảnh báo -->
+  <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1.5rem;">
+    <i [class]="dialogData?.icon || 'pi pi-exclamation-triangle'"
+       style="font-size:1.5rem; color:#f59e0b;"></i>
+    <span style="font-size:1rem; color:#333;" [innerHTML]="dialogData?.message"></span>
+  </div>
+
+  <!-- Nút Yes / No -->
+  <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+    <p-button label="Yes" icon="pi pi-check"
+              [style]="{'background':'#22c55e','border':'none','color':'#fff','padding':'0.5rem 1.25rem','border-radius':'6px','font-weight':'600'}"
+              (click)="onConfirm(true)">
+    </p-button>
+
+    <p-button label="No" icon="pi pi-times"
+              [style]="{'background':'#6b7280','border':'none','color':'#fff','padding':'0.5rem 1.25rem','border-radius':'6px','font-weight':'600'}"
+              (click)="onConfirm(false)">
+    </p-button>
+  </div>
+</p-dialog>
+
