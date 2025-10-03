@@ -2,7 +2,6 @@ package com.datn.fsocial.entity;
 
 import java.util.Date;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,14 +22,18 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "reaction")
 public class Reaction {
-     @Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "reaction_id")
     private long id;
 
+    private Date createTime;
+
+    private String status;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
-    private Acount acount;
+    private Account acount;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "post_id", referencedColumnName = "post_id")

@@ -2,7 +2,6 @@ package com.datn.fsocial.security.filter;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,7 +19,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import com.datn.fsocial.constants.SecurityConstants;
 
 import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -45,15 +43,6 @@ public class JWTTokenValidatorFilter extends OncePerRequestFilter {
                         .build()
                         .parseSignedClaims(jwt)
                         .getPayload();
-                // .setSigningKey(key)
-                // .parseClaimsJws(jwt)
-                // .getBody();
-                // SecretKey key = Keys.secretKeyFor(SignatureAlgorithm.HS512);
-
-                // Claims claims = Jwts.parser()
-                // .setSigningKey(key) // Sử dụng khóa đã tạo
-                // .parseClaimsJws(jwt)
-                // .getBody();
 
                 String username = String.valueOf(claims.get("username"));
                 String authorities = (String) claims.get("authorities");

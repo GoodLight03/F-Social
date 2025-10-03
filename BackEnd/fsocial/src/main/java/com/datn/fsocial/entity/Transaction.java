@@ -2,7 +2,6 @@ package com.datn.fsocial.entity;
 
 import java.util.Date;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -28,9 +27,19 @@ public class Transaction {
     @Column(name = "transaction_id")
     private long id;
 
+    private String content;
+
+    private Long total;
+
+    private String type;
+
+    private String status;
+
+    private Date timeCreate;
+
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "folder_id", referencedColumnName = "folder_id")
-    private Folder folder;
+    @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
+    private Account acount;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "file_id", referencedColumnName = "file_id")

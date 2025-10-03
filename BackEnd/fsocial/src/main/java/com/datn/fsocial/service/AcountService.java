@@ -3,22 +3,27 @@ package com.datn.fsocial.service;
 import java.util.List;
 import java.util.Optional;
 
-import com.datn.fsocial.entity.Acount;
-import com.datn.fsocial.model.request.ChangePasswordRequest;
-import com.datn.fsocial.model.request.CreateUserRequest;
-
+import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.model.request.UpdateUserRequest;
 
 
 public interface AcountService {
 
-    Optional<Acount> getUserByUsername(String username);
+    Optional<Account> getUserByUsername(String username);
 
-    void changePassword(ChangePasswordRequest request);
+    Optional<Account> updateAccount(Long id, UpdateUserRequest updatedAccount);
 
-    List<Acount> getAll();
+    List<Account> getAll();
 
-    Acount getUsserId(Long id);
+    Account getUsserId(Long id);
 
-    void createuser(Acount user);
+    Account createuser(Account user);
+
+    List<Account> searchByKeyword(String key);
+
+    Optional<Account> resetpass(String username);
     
+    String generateFacultyCode(String facultyName);
+
+    void updatejoin(String username, Boolean log);
 }

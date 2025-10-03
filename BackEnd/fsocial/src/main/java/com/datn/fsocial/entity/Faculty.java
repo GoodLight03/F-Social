@@ -1,10 +1,8 @@
 package com.datn.fsocial.entity;
 
-import java.util.Date;
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -32,16 +30,22 @@ public class Faculty {
     @Column(name = "faculty_id")
     private long id;
 
+    @Column(name = "name", unique = true)
+    private String name;
+
+    private String description;
 
     @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
-    private Acount acount;
+    @JoinColumn(name = "acount_id", referencedColumnName = "acount_id",nullable = true)
+    private Account acount;
 
-    @JsonBackReference
+    //@JsonBackReference
+    @JsonManagedReference
     @OneToMany(mappedBy = "faculty", cascade = CascadeType.ALL)
     private List<Lecturer> lecturers;
 
-    @JsonBackReference
+    //@JsonBackReference
+    @JsonManagedReference
     @OneToMany(mappedBy = "faculty", cascade = CascadeType.ALL)
     private List<Classroom> classrooms;
 }

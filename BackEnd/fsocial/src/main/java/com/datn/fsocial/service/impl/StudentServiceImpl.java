@@ -1,5 +1,113 @@
 package com.datn.fsocial.service.impl;
 
-public class StudentServiceImpl {
-    
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Classroom;
+import com.datn.fsocial.entity.Student;
+import com.datn.fsocial.model.request.UpdateStudentRequest;
+import com.datn.fsocial.repository.ClassroomRepository;
+import com.datn.fsocial.repository.StudentRepository;
+import com.datn.fsocial.service.AcountService;
+import com.datn.fsocial.service.StudentService;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+public class StudentServiceImpl implements StudentService {
+
+    @Autowired
+    private ClassroomRepository classroomRepository;
+
+    @Autowired
+    private StudentRepository studentRepository;
+
+    @Autowired
+    private AcountService acountService;
+
+    @Override
+    public Student createStudent(Long idcl, Student createStudentRequest) {
+        Account account = new Account();
+        account.setUsername(createStudentRequest.getId());
+        account.setRole("ROLE_STUDENT");
+        Account save = acountService.createuser(account);
+
+        Classroom classroom = classroomRepository.findById(idcl)
+                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + idcl));
+        createStudentRequest.setClassroom(classroom);
+
+        createStudentRequest.setAcount(save);
+        return studentRepository.save(createStudentRequest);
+
+    }
+
+    @Override
+    public Student updateStudent(String id, UpdateStudentRequest request) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+
+        if (request.getName() != null) {
+            student.setName(request.getName());
+        }
+        if (request.getEmail() != null) {
+            student.setEmail(request.getEmail());
+        }
+        if (request.getPhoneNumber() != null) {
+            student.setPhoneNumber(request.getPhoneNumber());
+        }
+        Date birthDate = null;
+        if (request.getBirth() != null && !request.getBirth().isEmpty()) {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                sdf.setLenient(false); // bắt lỗi ngày không hợp lệ
+                birthDate = sdf.parse(request.getBirth());
+                student.setBirth(birthDate);
+            } catch (ParseException e) {
+                throw new RuntimeException("Invalid date format, must be yyyy-MM-dd");
+            }
+        }
+
+        if (request.getClass() != null) {
+            Classroom classroom = classroomRepository.findById(request.getIdcl())
+                    .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + request.getIdcl()));
+            student.setClassroom(classroom);
+        }
+        return studentRepository.save(student);
+    }
+
+    @Override
+    public List<Student> getAll() {
+        return studentRepository.findAll();
+    }
+
+    @Override
+    public List<Student> search(String key) {
+        return studentRepository.searchByKeyword(key);
+    }
+
+    @Override
+    public void delete(String id) {
+        // Student student = studentRepository.findById(id)
+        // .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+        // student.setAcount(null);
+        // studentRepository.save(student);
+        // studentRepository.delete(student);
+        studentRepository.deleteStudentByIdNative(id);
+    }
+
+    @Override
+    public Student getStudent(String id) {
+        return studentRepository.findById(id).get();
+    }
+
 }

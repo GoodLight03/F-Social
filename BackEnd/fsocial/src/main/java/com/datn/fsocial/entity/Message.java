@@ -2,8 +2,6 @@ package com.datn.fsocial.entity;
 
 import java.util.Date;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -28,9 +26,13 @@ public class Message {
     @Column(name = "message_id")
     private long id;
 
+    private String content;
+
+    private Date timeChat;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
-    private Acount acount;
+    private Account acount;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "conversation_id", referencedColumnName = "conversation_id")

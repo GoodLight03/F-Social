@@ -17,14 +17,18 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Setter
+@Getter
 @Entity
 @Table(name = "acount")
-public class Acount {
+public class Account {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "acount_id")
@@ -42,65 +46,74 @@ public class Acount {
 
     private String role;
 
-    @JsonBackReference
+    private String bankNumber;
+
+    private String bankName;
+
+    private String address;
+
+    @JsonBackReference("faculty-acount")
     @OneToOne(mappedBy = "acount", cascade = CascadeType.ALL)
     private Faculty faculty;
 
-    @JsonBackReference
+    @JsonBackReference("lecturer-acount")
     @OneToOne(mappedBy = "acount", cascade = CascadeType.ALL)
     private Lecturer lecturer;
 
-    @JsonBackReference
+    @JsonBackReference("student-acount")
     @OneToOne(mappedBy = "acount", cascade = CascadeType.ALL)
     private Student student;
 
-    @JsonBackReference
+    @JsonBackReference("relationship-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Relationship> relationships;
 
-    @JsonBackReference
+    @JsonBackReference("page-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Page> pages;
 
-    @JsonBackReference
+    @JsonBackReference("notification-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Notification> notifications;
 
-    @JsonBackReference
+    @JsonBackReference("post-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Post> posts;
 
-    @JsonBackReference
+    @JsonBackReference("interaction-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Interaction> interactions;
 
-    @JsonBackReference
+    @JsonBackReference("reaction-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Reaction> reactions;
 
-    @JsonBackReference
+    @JsonBackReference("comment-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Comment> comments;
 
-    @JsonBackReference
+    @JsonBackReference("reply-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Reply> replies;
 
-    @JsonBackReference
+    @JsonBackReference("member-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Member> members;
 
-    @JsonBackReference
+    @JsonBackReference("message-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Message> messages;
 
-    @JsonBackReference
+    @JsonBackReference("folder-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Folder> folders;
 
-    @JsonBackReference
+    @JsonBackReference("files-acount")
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Files> files;
 
+    @JsonBackReference("transaction-acount")
+    @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
+    private List<Transaction> transactions;
 
 }

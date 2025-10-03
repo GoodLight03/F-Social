@@ -11,7 +11,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import com.datn.fsocial.entity.Acount;
+import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.repository.AcountRepository;
 
 import java.util.ArrayList;
@@ -32,7 +32,7 @@ public class FsocialUsernamePwdAuthenticationProvider implements AuthenticationP
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
         String username = authentication.getName();
         String pwd = authentication.getCredentials().toString();
-        Optional<Acount> customer = customerRepository.findByUsername(username);
+        Optional<Account> customer = customerRepository.findByUsername(username);
         if (customer.isPresent()) {
             if (passwordEncoder.matches(pwd, customer.get().getPassword())) {
                 return new UsernamePasswordAuthenticationToken(username, pwd, getGrantedAuthorities(Set.of(customer.get().getRole())));

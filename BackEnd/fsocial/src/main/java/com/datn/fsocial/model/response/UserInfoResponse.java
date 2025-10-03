@@ -1,8 +1,6 @@
 package com.datn.fsocial.model.response;
 
 import java.util.List;
-import java.util.Set;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

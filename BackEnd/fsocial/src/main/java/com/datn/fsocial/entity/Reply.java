@@ -2,7 +2,6 @@ package com.datn.fsocial.entity;
 
 import java.util.Date;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -28,10 +27,13 @@ public class Reply {
     @Column(name = "reply_id")
     private long id;
 
+    private String content;
+
+    private Date createTime;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
-    private Acount acount;
+    private Account acount;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "comment_id", referencedColumnName = "comment_id")

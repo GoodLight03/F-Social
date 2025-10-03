@@ -1,10 +1,8 @@
 package com.datn.fsocial.entity;
 
-import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -28,6 +26,10 @@ public class Topic {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "topic_id")
     private long id;
+
+    private String name;
+
+    private String description;
 
     @JsonBackReference
     @OneToMany(mappedBy = "topic", cascade = CascadeType.ALL)

@@ -4,7 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -28,21 +28,34 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "lecturer")
 public class Lecturer {
-     @Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "lecturer_id")
     private long id;
 
+    private String name;
+
+    private Date birth;
+
+    private String position;
+
+    private String degree;
+
+    private String email;
+
+    private String phoneNumber;
 
     @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
-    private Acount acount;
+    @JoinColumn(name = "acount_id", referencedColumnName = "acount_id",nullable = true)
+    private Account acount;
 
+    @JsonBackReference
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "faculty_id", referencedColumnName = "faculty_id")
     private Faculty faculty;
 
-    @JsonBackReference
+    //@JsonBackReference
+    @JsonManagedReference
     @OneToMany(mappedBy = "lecturer", cascade = CascadeType.ALL)
     private List<Classroom> classrooms;
 }

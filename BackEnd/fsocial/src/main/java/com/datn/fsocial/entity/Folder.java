@@ -1,5 +1,6 @@
 package com.datn.fsocial.entity;
 
+import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -30,11 +31,17 @@ public class Folder {
     @Column(name = "folder_id")
     private long id;
 
+    private String name;
+
+    private String description;
+
+    private Date createTime;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
-    private Acount acount;
+    private Account acount;
 
     @JsonBackReference
     @OneToMany(mappedBy = "folder", cascade = CascadeType.ALL)
-    private List<Transaction> transactions;
+    private List<Collection> collections;
 }
