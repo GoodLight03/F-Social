@@ -12,12 +12,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Faculty;
 import com.datn.fsocial.entity.Lecturer;
+import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.request.UpdateLecturerRequest;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.FacultyRepository;
 import com.datn.fsocial.repository.LecturerRepository;
 import com.datn.fsocial.service.AcountService;
 import com.datn.fsocial.service.LecturerService;
+import com.datn.fsocial.service.PageService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -38,6 +40,9 @@ public class LecturerServiceImpl implements LecturerService {
 
     @Autowired
     private FacultyRepository facultyRepository;
+
+    @Autowired
+    private PageService pageService;
 
     @Override
     public Lecturer createLecturer(Long idFac, Lecturer createLecturerRequest) {
@@ -60,6 +65,12 @@ public class LecturerServiceImpl implements LecturerService {
         account.setRole("ROLE_LECTURER");
 
         Account save = acountService.createuser(account);
+
+        Page page = new Page();
+        page.setType("PROFILE");
+        page.setName(createLecturerRequest.getName());
+
+        pageService.createPage(save.getId(), page);
 
         createLecturerRequest.setAcount(save);
 

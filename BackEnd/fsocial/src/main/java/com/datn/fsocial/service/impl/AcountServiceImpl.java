@@ -11,9 +11,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.request.UpdateUserRequest;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.service.AcountService;
+import com.datn.fsocial.service.PageService;
 import com.datn.fsocial.utils.EmailUtil;
 
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +32,9 @@ public class AcountServiceImpl implements AcountService {
 
     @Autowired
     private EmailUtil emailUlti;
+
+    @Autowired
+    private PageService pageService;
 
     @Override
     public Optional<Account> getUserByUsername(String username) {
@@ -117,8 +122,8 @@ public class AcountServiceImpl implements AcountService {
             acountRepository.save(account);
 
             emailUlti.sendEmail(email,
-            "[F-SOCIAL]Cấp lại mật khẩu cho tài khoản:" + username,
-            "Mật khẩu mới là:" + random + ". Vui lòng đổi lại sau khi nhận");
+                    "[F-SOCIAL]Cấp lại mật khẩu cho tài khoản:" + username,
+                    "Mật khẩu mới là:" + random + ". Vui lòng đổi lại sau khi nhận");
             return user;
         } else {
             throw new RuntimeException("Acount is incorrect!");
@@ -142,13 +147,13 @@ public class AcountServiceImpl implements AcountService {
     @Override
     public void updatejoin(String username, Boolean log) {
         Optional<Account> user = acountRepository.findByUsername(username);
-        if(user.isPresent()){
+        if (user.isPresent()) {
             if (Boolean.FALSE.equals(log)) {
-            user.get().setJoindate(null);
-        } else {
-            user.get().setJoindate(new java.util.Date());
-        }
-        acountRepository.save(user.get());
+                user.get().setJoindate(null);
+            } else {
+                user.get().setJoindate(new java.util.Date());
+            }
+            acountRepository.save(user.get());
         }
     }
 

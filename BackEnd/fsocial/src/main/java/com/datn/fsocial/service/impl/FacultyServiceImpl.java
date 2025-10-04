@@ -7,10 +7,12 @@ import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Faculty;
+import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.FacultyRepository;
 import com.datn.fsocial.service.AcountService;
 import com.datn.fsocial.service.FacultyService;
+import com.datn.fsocial.service.PageService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,6 +29,9 @@ public class FacultyServiceImpl implements FacultyService {
     @Autowired
     private AcountService acountService;
 
+    @Autowired
+    private PageService pageService;
+
     @Override
     public Faculty createFaculty(Faculty createFacultyRequest) {
         log.info("Name:" + createFacultyRequest.getName() + "OK");
@@ -42,6 +47,12 @@ public class FacultyServiceImpl implements FacultyService {
         account.setUsername(username);
         account.setRole("ROLE_FACULTY");
         Account save = acountService.createuser(account);
+
+        Page page = new Page();
+        page.setType("PROFILE");
+        page.setName(createFacultyRequest.getName());
+
+        pageService.createPage(save.getId(), page);
 
         createFacultyRequest.setAcount(save);
         return facultyRepository.save(createFacultyRequest);
@@ -79,7 +90,8 @@ public class FacultyServiceImpl implements FacultyService {
         if ((faculty.getLecturers() != null && !faculty.getLecturers().isEmpty())
                 || (faculty.getClassrooms() != null && !faculty.getClassrooms().isEmpty())) {
             throw new RuntimeException(
-                    faculty.getName()+"Không thể xóa Faculty vì vẫn còn dữ liệu liên quan (lecturers, classrooms hoặc account).");
+                    faculty.getName()
+                            + "Không thể xóa Faculty vì vẫn còn dữ liệu liên quan (lecturers, classrooms hoặc account).");
         }
 
         log.info("Ten Deale:" + faculty.getName());

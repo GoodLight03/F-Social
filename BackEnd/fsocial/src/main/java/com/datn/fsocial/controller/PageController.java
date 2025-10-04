@@ -1,17 +1,117 @@
 package com.datn.fsocial.controller;
 
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.datn.fsocial.entity.Faculty;
+import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.model.response.MessageResponse;
+import com.datn.fsocial.service.PageService;
 
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import lombok.extern.slf4j.Slf4j;
-
 
 @RestController
 @RequestMapping("/api/page")
 @CrossOrigin(origins = "*", maxAge = 3600)
 @Slf4j
 public class PageController {
-    
+    @Autowired
+    private PageService pageService;
+
+    @PostMapping(value = "/create")
+    public ResponseEntity<?> create(
+            @RequestParam("idac") Long idac,
+            @RequestParam("name") String name,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "avatar", required = false) String avatar,
+            @RequestParam(value = "coverPhoto", required = false) String coverPhoto,
+            @RequestParam(value = "type", required = false) String type,
+            @RequestParam(value = "regime", required = false) String regime,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "phone", required = false) String phone,
+            @RequestParam(value = "website", required = false) String website,
+            @RequestParam(value = "email", required = false) String email,
+            @RequestParam(value = "address", required = false) String address,
+            @RequestParam(value = "startDate", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam(value = "startTime", required = false) @DateTimeFormat(pattern = "HH:mm:ss") Date startTime,
+            @RequestParam(value = "endTime", required = false) @DateTimeFormat(pattern = "HH:mm:ss") Date endTime) {
+        log.info("Namemmm:" + name);
+
+        Page page = new Page();
+        page.setName(name);
+        page.setDescription(description);
+        page.setAvatar(avatar);
+        page.setCoverPhoto(coverPhoto);
+        page.setType(type);
+        page.setRegime(regime);
+        page.setStatus(status);
+        page.setPhone(phone);
+        page.setWebsite(website);
+        page.setEmail(email);
+        page.setAddress(address);
+        page.setStartDate(startDate);
+        page.setStartTime(startTime);
+        page.setEndTime(endTime);
+        page.setCreateDate(new Date());
+        try {
+            pageService.createPage(idac,page);
+            return ResponseEntity.ok(new MessageResponse("Page registered successfully!"));
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new MessageResponse("Đăng ký Khoa thất bại: " + e.getMessage()));
+        }
+    }
+
+    @PutMapping("/update/{id}")
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Page page) {
+        //pageService.updatePage(id, page);
+        return ResponseEntity.ok(new MessageResponse("Page update successfully!"));
+    }
+
+    @GetMapping("/getbyType/{id}/{type}")
+    public ResponseEntity<?> getbyType(@PathVariable Long id, @PathVariable String type) {
+        
+        return ResponseEntity.ok(pageService.getbyType(id, type));
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") Long id) {
+        log.info("Hello" + id);
+        pageService.delete(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/all/{type}")
+    public ResponseEntity<List<Page>> getAll(@PathVariable String type) {
+        List<Page> all = pageService.getAll();
+        return ResponseEntity.ok(all);
+    }
+
+    @GetMapping("/get/{id}")
+    public ResponseEntity<Page> getById(@PathVariable("id") Long id) {
+        Page Page = pageService.getPage(id);
+        return ResponseEntity.ok(Page);
+    }
+
+    @GetMapping("/search/{key}")
+    public ResponseEntity<List<Page>> search(@PathVariable("key") String key) {
+        List<Page> all = pageService.search(key);
+        return ResponseEntity.ok(all);
+    }
 }

@@ -44,9 +44,27 @@ public class Page {
     @Column(columnDefinition = "MEDIUMBLOB")
     private String coverPhoto;
 
-    private Date createTime;
+    private Date createDate;
 
     private String type;
+
+    private String regime;
+
+    private String status;
+
+    private String phone;
+
+    private String website;
+
+    private String email;
+
+    private String address;
+
+    private Date startDate;
+
+    private Date startTime;
+
+    private Date endTime;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")

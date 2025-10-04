@@ -22,4 +22,5 @@ public interface AcountRepository extends JpaRepository<Account,Long> {
            "LOWER(a.bankName) LIKE LOWER(CONCAT('%', :keyword, '%')) ")
     List<Account> searchByKeyword(@Param("keyword") String keyword);
     
+    
 }

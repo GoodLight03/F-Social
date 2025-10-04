@@ -11,11 +11,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Classroom;
+import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Student;
 import com.datn.fsocial.model.request.UpdateStudentRequest;
 import com.datn.fsocial.repository.ClassroomRepository;
 import com.datn.fsocial.repository.StudentRepository;
 import com.datn.fsocial.service.AcountService;
+import com.datn.fsocial.service.PageService;
 import com.datn.fsocial.service.StudentService;
 
 import jakarta.persistence.EntityManager;
@@ -35,12 +37,21 @@ public class StudentServiceImpl implements StudentService {
     @Autowired
     private AcountService acountService;
 
+       @Autowired
+    private PageService pageService;
+
     @Override
     public Student createStudent(Long idcl, Student createStudentRequest) {
         Account account = new Account();
         account.setUsername(createStudentRequest.getId());
         account.setRole("ROLE_STUDENT");
         Account save = acountService.createuser(account);
+
+        Page page = new Page();
+        page.setType("PROFILE");
+        page.setName(createStudentRequest.getName());
+
+        pageService.createPage(save.getId(), page);
 
         Classroom classroom = classroomRepository.findById(idcl)
                 .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + idcl));

@@ -6,13 +6,18 @@ import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.stereotype.Component;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.service.AcountService;
+import com.datn.fsocial.service.PageService;
 
 @Component
 public class DataSeeder implements ApplicationListener<ContextRefreshedEvent> {
 
 	@Autowired
 	private AcountService userService;
+
+	@Autowired
+	private PageService pageService;
 
 	@Override
 	public void onApplicationEvent(ContextRefreshedEvent arg0) {
@@ -22,8 +27,14 @@ public class DataSeeder implements ApplicationListener<ContextRefreshedEvent> {
 			Account user = new Account();
 			user.setUsername("Admin");
 			user.setRole("ROLE_SCHOOL");
-			userService.createuser(user);
+			Account save = userService.createuser(user);
 
+			Page page = new Page();
+
+			page.setType("FORM");
+			page.setName("Blog");
+
+			pageService.createPage(save.getId(), page);
 		}
 
 	}
