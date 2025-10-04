@@ -6,6 +6,7 @@ import { StorangeService } from '../../../services/storange.service';
 import { MessageService } from 'primeng/api';
 import { NotificationService } from '../../../services/notification.service';
 import { AcountService } from '../../../services/acount.service';
+import { PageService } from '../../../services/page.service';
 
 
 @Component({
@@ -19,23 +20,26 @@ export class MenuComponent
   authModal: boolean = true;
   isLoggedIn = false;
   name = "";
+  displayname = "";
   role = "";
   constructor(
     private acountService: AcountService,
     private storageService: StorangeService,
     private messageService: MessageService,
     private router: Router,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private pageservice: PageService,
   ) {
 
   }
 
   ngOnInit(): void {
 
-    this.name = this.storageService.getUser().username;
+    this.name = this.storageService.getItem('displayname');
     console.log(this.name);
     this.role = this.storageService.getUser().roles[0];
     console.log(this.role);
+
 
   }
 
@@ -54,6 +58,8 @@ export class MenuComponent
     });
 
   }
+
+  
 
   // isFriend: Boolean = false;
   // isMyPage: Boolean = false;

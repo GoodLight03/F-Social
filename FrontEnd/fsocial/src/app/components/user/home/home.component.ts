@@ -10,7 +10,7 @@ import { StorangeService } from '../../../services/storange.service';
 })
 export class HomeComponent implements OnInit {
 
-  isFriend: Boolean = false;
+  isHome: Boolean = false;
   isMyPage: Boolean = false;
   isMyGroup: Boolean = false;
 
@@ -28,17 +28,7 @@ export class HomeComponent implements OnInit {
       )
       .subscribe(event => {
         const nav = event as NavigationEnd; // ép kiểu
-        this.isFriend = nav.urlAfterRedirects.includes('/people') || nav.urlAfterRedirects.includes('/allpeople');
-        if(this.isFriend){
-          this.isMyGroup=false;
-        }
-       
-        this.isMyGroup=nav.urlAfterRedirects.includes('/mygroup');
-        if(this.isMyGroup){
-          this.isFriend=false;
-        }
-        
-      
+        this.isHome = nav.urlAfterRedirects.includes('/feed') || nav.urlAfterRedirects.includes('/allpeople');    
       });
-  }
+   }
 }

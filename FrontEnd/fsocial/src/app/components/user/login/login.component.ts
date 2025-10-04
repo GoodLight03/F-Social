@@ -11,6 +11,7 @@ import { jwtDecode } from 'jwt-decode';
 import { NotificationService } from '../../../services/notification.service';
 import { error } from 'console';
 import { AcountService } from '../../../services/acount.service';
+import { PageService } from '../../../services/page.service';
 
 @Component({
   selector: 'app-login',
@@ -57,7 +58,8 @@ export class LoginComponent implements OnDestroy, OnInit {
     private storageService: StorangeService,
     private acountService: AcountService,
     private router: Router,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private pageservice: PageService
     //,private chatService: ChatfinalServiceprivate,
   ) { }
 
@@ -210,6 +212,7 @@ export class LoginComponent implements OnDestroy, OnInit {
         if (this.enable == true) {
           this.acountService.updatejoin(this.model.username, false).subscribe({
             next: (res) => {
+              this.getPage();
               this.notificationService.success('Đăng nhập thành công!');
               if (this.roles[0] == "ROLE_FACULTY") {
                 this.router.navigate(['/faculty/report']);
@@ -256,6 +259,17 @@ export class LoginComponent implements OnDestroy, OnInit {
 
   forgotDialog: boolean = false;
   forgotId: string = '';
+
+  getPage() {
+    this.pageservice.getPageByType(this.storageService.getUser().id, "PROFILE").subscribe({
+      next: res => {
+        console.log(res);       
+        this.storageService.saveItem('displayname',res[0].name);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
 
   // Mở popup
   openForgotPasswordDialog() {

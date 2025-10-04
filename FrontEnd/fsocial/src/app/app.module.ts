@@ -10,13 +10,10 @@ import { EventComponent } from './components/user/event/event.component';
 import { FriendrequestComponent } from './components/user/friendrequest/friendrequest.component';
 import { MygroupComponent } from './components/user/mygroup/mygroup.component';
 import { HomeComponent } from './components/user/home/home.component';
-import { CommunityComponent } from './components/user/community/community.component';
 import { MypageComponent } from './components/user/mypage/mypage.component';
 import { AllpeopleComponent } from './components/user/allpeople/allpeople.component';
 import { SidebarhomeComponent } from './components/user/sidebarhome/sidebarhome.component';
-import { SidebarpeopleComponent } from './components/user/sidebarpeople/sidebarpeople.component';
 import { SidebarpageComponent } from './components/user/sidebarpage/sidebarpage.component';
-import { SidebargroupComponent } from './components/user/sidebargroup/sidebargroup.component';
 import { DashboardComponent } from './components/admin/dashboard/dashboard.component';
 import { ReportComponent } from './components/admin/school/report/report.component';
 import { MychatComponent } from './components/user/mychat/mychat.component';
@@ -60,6 +57,8 @@ import { StudentsComponent } from './components/admin/school/students/students.c
 import { MypostComponent } from './components/user/mypost/mypost.component';
 import { MyeventComponent } from './components/user/myevent/myevent.component';
 import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
+import { PagemanggerComponent } from './components/user/pagemangger/pagemangger.component';
+import { OverviewComponent } from './components/user/overview/overview.component';
 
 @NgModule({
   declarations: [
@@ -71,13 +70,10 @@ import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
     FriendrequestComponent,
     MygroupComponent,
     HomeComponent,
-    CommunityComponent,
     MypageComponent,
     AllpeopleComponent,
     SidebarhomeComponent,
-    SidebarpeopleComponent,
     SidebarpageComponent,
-    SidebargroupComponent,
     DashboardComponent,
     ReportComponent,
     MychatComponent,
@@ -101,6 +97,8 @@ import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
     MypostComponent,
     MyeventComponent,
     MyphotoComponent,
+    PagemanggerComponent,
+    OverviewComponent,
   ],
   imports: [
     BrowserModule,

@@ -55,8 +55,8 @@
                                 </a>
                             </li>
                         </ul>
-                        <div class="admin-tool">
-                            <p class="mdtxt">Admin tool</p>
+                        <div class="admin-tool" *ngIf='onPage'>
+                            <p class="mdtxt">Admin tool Page</p>
                             <ul class="profile-link border-0 mt-4">
                                 <li>
                                     <a href="pages-dashboard.html" class="d-flex gap-4">
@@ -84,5 +84,53 @@
                                 </li>
                             </ul>
                         </div>
+                        <div class="admin-tool" *ngIf='!onPage'>
+                            <p class="mdtxt">Admin tool Group</p>
+                            <ul class="profile-link border-0 mt-4">
+                                <li>
+                                    <a href="group-admin-assist.html" class="d-flex gap-4">
+                                        <i class="material-symbols-outlined mat-icon"> account_circle </i>
+                                        <span>Admin Assist</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="group-member-request.html" class="d-flex gap-4">
+                                        <i class="material-symbols-outlined mat-icon"> group </i>
+                                        <span>Member request</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="group-post-approvals.html" class="d-flex gap-4">
+                                        <i class="material-symbols-outlined mat-icon"> checklist </i>
+                                        <span>Post approvals</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="group-event.html" class="d-flex gap-4">
+                                        <i class="material-symbols-outlined mat-icon"> workspace_premium </i>
+                                        <span>Event</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="group-activity.html" class="d-flex gap-4">
+                                        <i class="material-symbols-outlined mat-icon"> workspaces </i>
+                                        <span>Group activity</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="group-privacy.html" class="d-flex gap-4">
+                                        <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
+                                        <span>Privacy</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="group-setting.html" class="d-flex gap-4">
+                                        <i class="material-symbols-outlined mat-icon"> settings </i>
+                                        <span>Settings</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
                     </div>
                 <!-- </div> -->

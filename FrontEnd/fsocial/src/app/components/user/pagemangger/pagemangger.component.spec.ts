@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SidebarpeopleComponent } from './sidebarpeople.component';
+import { PagemanggerComponent } from './pagemangger.component';
 
-describe('SidebarpeopleComponent', () => {
-  let component: SidebarpeopleComponent;
-  let fixture: ComponentFixture<SidebarpeopleComponent>;
+describe('PagemanggerComponent', () => {
+  let component: PagemanggerComponent;
+  let fixture: ComponentFixture<PagemanggerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SidebarpeopleComponent]
+      declarations: [PagemanggerComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(SidebarpeopleComponent);
+    fixture = TestBed.createComponent(PagemanggerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

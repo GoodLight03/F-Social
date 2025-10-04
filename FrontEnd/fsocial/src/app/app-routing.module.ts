@@ -7,7 +7,6 @@ import { EventComponent } from './components/user/event/event.component';
 import { FriendrequestComponent } from './components/user/friendrequest/friendrequest.component';
 import { MygroupComponent } from './components/user/mygroup/mygroup.component';
 import { HomeComponent } from './components/user/home/home.component';
-import { CommunityComponent } from './components/user/community/community.component';
 import { MypageComponent } from './components/user/mypage/mypage.component';
 import { AllpeopleComponent } from './components/user/allpeople/allpeople.component';
 import { DashboardComponent } from './components/admin/dashboard/dashboard.component';
@@ -33,6 +32,8 @@ import { LecturerComponent } from './components/admin/school/lecturer/lecturer.c
 import { MypostComponent } from './components/user/mypost/mypost.component';
 import { MyeventComponent } from './components/user/myevent/myevent.component';
 import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
+import { PagemanggerComponent } from './components/user/pagemangger/pagemangger.component';
+import { OverviewComponent } from './components/user/overview/overview.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -87,15 +88,12 @@ const routes: Routes = [
         path: 'cart', component: CartComponent,
       },
       {
-        path: 'myprofile', component: MyprofileComponent,
-      },
-      {
         path: 'notification', component: NotificationComponent,
       }
     ]
   },
   {
-    path: 'school', component: DashboardComponent,canActivate: [RoleGuardService], data: { expectedRole: "ROLE_SCHOOL" },
+    path: 'school', component: DashboardComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_SCHOOL","ROLE_FACULTY"] },
     children: [
       {
         path: '',
@@ -123,22 +121,23 @@ const routes: Routes = [
     ]
   },
   {
-    path: 'faculty', component: DashboardComponent,canActivate: [RoleGuardService], data: { expectedRole: "ROLE_FACULTY" },
+    path: 'pagemanger', component: PagemanggerComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_FACULTY","ROLE_LECTURER","ROLE_STUDENT","ROLE_SCHOOL"] },
     children: [
       {
         path: '',
-        redirectTo: 'report',
+        redirectTo: 'over',
         pathMatch: 'full'
       },
       {
-        path: 'report', component: ReportComponent,
+        path: 'over', component: OverviewComponent,
       },
       {
         path: 'class', component: ClassComponent,
-      },]
+      },
+    ]
   },
   {
-    path: 'profile', component: DashboardComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER","ROLE_STUDENT","ROLE_FACULTY","ROLE_SCHOOL" ]},
+    path: 'myprofile', component: MyprofileComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER","ROLE_STUDENT","ROLE_FACULTY","ROLE_SCHOOL" ]},
     children: [
       {
         path: '',

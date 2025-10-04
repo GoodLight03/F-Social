@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SidebargroupComponent } from './sidebargroup.component';
+import { OverviewComponent } from './overview.component';
 
-describe('SidebargroupComponent', () => {
-  let component: SidebargroupComponent;
-  let fixture: ComponentFixture<SidebargroupComponent>;
+describe('OverviewComponent', () => {
+  let component: OverviewComponent;
+  let fixture: ComponentFixture<OverviewComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SidebargroupComponent]
+      declarations: [OverviewComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(SidebargroupComponent);
+    fixture = TestBed.createComponent(OverviewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
