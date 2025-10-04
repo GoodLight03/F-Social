@@ -30,6 +30,9 @@ import { AcountComponent } from './components/admin/school/acount/acount.compone
 import { FacultiesComponent } from './components/admin/school/faculties/faculties.component';
 import { StudentsComponent } from './components/admin/school/students/students.component';
 import { LecturerComponent } from './components/admin/school/lecturer/lecturer.component';
+import { MypostComponent } from './components/user/mypost/mypost.component';
+import { MyeventComponent } from './components/user/myevent/myevent.component';
+import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -58,12 +61,6 @@ const routes: Routes = [
       },
       {
         path: 'blockpeople', component: BlockpeopleComponent,
-      },
-      {
-        path: 'mypage', component: MypageComponent,
-      },
-      {
-        path: 'mygroup', component: MygroupComponent,
       },
       {
         path: 'mychat', component: MychatComponent,
@@ -139,6 +136,31 @@ const routes: Routes = [
       {
         path: 'class', component: ClassComponent,
       },]
+  },
+  {
+    path: 'profile', component: DashboardComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER","ROLE_STUDENT","ROLE_FACULTY","ROLE_SCHOOL" ]},
+    children: [
+      {
+        path: '',
+        redirectTo: 'mypost',
+        pathMatch: 'full'
+      },
+      {
+        path: 'mypost', component: MypostComponent,
+      },
+      {
+        path: 'myphoto', component: MyphotoComponent,
+      },
+      {
+        path: 'mypage', component: MypageComponent,
+      },
+      {
+        path: 'mygroup', component: MygroupComponent,
+      },
+      {
+        path: 'myevent', component: MyeventComponent,
+      },
+    ]
   }
 
 ];

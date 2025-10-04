@@ -57,6 +57,9 @@ import { DialogglobalComponent } from './components/dialogglobal/dialogglobal.co
 import { FacultiesComponent } from './components/admin/school/faculties/faculties.component';
 import { LecturerComponent } from './components/admin/school/lecturer/lecturer.component';
 import { StudentsComponent } from './components/admin/school/students/students.component';
+import { MypostComponent } from './components/user/mypost/mypost.component';
+import { MyeventComponent } from './components/user/myevent/myevent.component';
+import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
 
 @NgModule({
   declarations: [
@@ -95,6 +98,9 @@ import { StudentsComponent } from './components/admin/school/students/students.c
     FacultiesComponent,
     LecturerComponent,
     StudentsComponent,
+    MypostComponent,
+    MyeventComponent,
+    MyphotoComponent,
   ],
   imports: [
     BrowserModule,
