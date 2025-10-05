@@ -27,9 +27,17 @@
                                 </div>
                             </div>
                             <div class="btn-item d-center gap-3">
-                                <a href="#" class="cmn-btn d-center gap-1">
+                                <a href="#" class="cmn-btn d-center gap-1" *ngIf="idaccountlogin==idpageacount">
                                     <i class="material-symbols-outlined mat-icon fs-2"> edit_note </i>
                                     Edit Profile
+                                </a>
+                                <a href="#" class="cmn-btn d-center gap-1" *ngIf="idaccountlogin!=idpageacount">
+                                    <i class="material-symbols-outlined mat-icon fs-4"> person_add </i>
+                                    Follow
+                                </a>
+                                <a href="#" class="cmn-btn d-center gap-1" *ngIf="idaccountlogin!=idpageacount">
+                                    <i class="material-symbols-outlined mat-icon fs-4"> send </i>
+                                    Message
                                 </a>
                                 <div class="btn-group cus-dropdown dropend">
                                     <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
@@ -56,22 +64,24 @@
                         <div class="page-details">
                             <ul class="nav mt-5 pt-4 flex-wrap gap-2 tab-area">
                                 <li class="nav-item" role="presentation">
-                                    <a href="javascript:void(0)" routerLink="/myprofile/mypost" routerLinkActive="active" class="nav-link d-center active">Post</a>
-                                </li>
-                                <!-- <li class="nav-item" role="presentation">
-                                    <a href="profile-about.html" class="nav-link d-center">About</a>
-                                </li> -->
-                                <li class="nav-item" role="presentation">
-                                    <a href="javascript:void(0)" routerLink="/myprofile/myphoto" routerLinkActive="active" class="nav-link d-center">Photos</a>
+                                    <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/mypost"
+                                        routerLinkActive="active" class="nav-link d-center active">Post</a>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <a href="javascript:void(0)" routerLink="/myprofile/mygroup" routerLinkActive="active" class="nav-link d-center">Groups</a>
+                                    <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/myphoto"
+                                        routerLinkActive="active" class="nav-link d-center">Photos</a>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <a href="javascript:void(0)" routerLink="/myprofile/mypage" routerLinkActive="active" class="nav-link d-center">Page</a>
+                                    <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/mygroup"
+                                        routerLinkActive="active" class="nav-link d-center">Groups</a>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <a href="javascript:void(0)" routerLink="/myprofile/myevent" routerLinkActive="active" class="nav-link d-center">Events</a>
+                                    <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/mypage"
+                                        routerLinkActive="active" class="nav-link d-center">Page</a>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/myevent"
+                                        routerLinkActive="active" class="nav-link d-center">Events</a>
                                 </li>
                             </ul>
                         </div>

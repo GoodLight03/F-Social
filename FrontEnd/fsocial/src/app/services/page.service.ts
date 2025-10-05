@@ -14,32 +14,32 @@ export class PageService {
 
   constructor(private http: HttpClient) { }
 
-  createUser(username: string, address: string, role: string): Observable<any> {
+  createPage(Pagename: string, address: string, role: string): Observable<any> {
     const formData = new FormData();
-    formData.append('username', username);
+    formData.append('Pagename', Pagename);
     formData.append('address', address);
     formData.append('role', role);
     return this.http.post(PAGE_API + 'add', formData);
-    //return this.http.post(USER_API + 'add', { username, address ,role}, httpOptions);
+    //return this.http.post(Page_API + 'add', { Pagename, address ,role}, httpOptions);
   }
 
-  getListUser(): Observable<any> {
+  getListPage(): Observable<any> {
     return this.http.get(PAGE_API + "agent", httpOptions);
   }
 
-  getListUserAll(): Observable<any> {
+  getListPageAll(): Observable<any> {
     return this.http.get(PAGE_API + "all", httpOptions);
   }
 
-  getListUserAllByKey(key: String): Observable<any> {
+  getListPageAllByKey(id:number, key: String): Observable<any> {
     console.log('Key' + key);
-    return this.http.get(PAGE_API + key, httpOptions);
+    return this.http.get(PAGE_API+'search/' +id+'/' +key, httpOptions);
   }
 
-  getUserName(username: string): Observable<any> {
+  getPageName(Pagename: string): Observable<any> {
     let params = new HttpParams();
-    params = params.append('username', username);
-    return this.http.get(PAGE_API + "username", { params: params })
+    params = params.append('Pagename', Pagename);
+    return this.http.get(PAGE_API + "Pagename", { params: params })
   }
 
   getDetail(id: Number): Observable<any> {
@@ -48,7 +48,7 @@ export class PageService {
   }
 
   updateProfile(id: string,
-    username: string,
+    Pagename: string,
     address: string,
     password?: string,
     passwordnew?: string,
@@ -59,7 +59,7 @@ export class PageService {
     bankName?: string): Observable<any> {
     const formData = new FormData();
     formData.append('id', id);
-    formData.append('username', username);
+    formData.append('Pagename', Pagename);
     formData.append('address', address);
 
     if (password) formData.append('password', password);
@@ -73,8 +73,8 @@ export class PageService {
     if (bankName) formData.append('bankName', bankName);
 
 
-   // return this.http.put(USER_API + 'update', formData);
-    return this.http.put(PAGE_API + 'update/'+id, {username, address, password, passwordnew, passwordrepeat, enabled, role, bankNumber, bankName }, httpOptions);
+   // return this.http.put(Page_API + 'update', formData);
+    return this.http.put(PAGE_API + 'update/'+id, {Pagename, address, password, passwordnew, passwordrepeat, enabled, role, bankNumber, bankName }, httpOptions);
 
   }
 
@@ -82,15 +82,23 @@ export class PageService {
     return this.http.get(PAGE_API + 'lock/' + id + '/' + enabled, httpOptions);
   }
 
-  updatejoin(username: String, log: Boolean) {
-    return this.http.post(PAGE_API + 'updatejoin/' + username + '/' + log, httpOptions);
+  updatejoin(Pagename: String, log: Boolean) {
+    return this.http.post(PAGE_API + 'updatejoin/' + Pagename + '/' + log, httpOptions);
   }
 
-  changePassword(username: string, oldPassword: string, newPassword: string, confilmPassword: string): Observable<any> {
-    return this.http.put(PAGE_API + 'password', { username, oldPassword, newPassword, confilmPassword }, httpOptions);
+  changePassword(Pagename: string, oldPassword: string, newPassword: string, confilmPassword: string): Observable<any> {
+    return this.http.put(PAGE_API + 'password', { Pagename, oldPassword, newPassword, confilmPassword }, httpOptions);
   }
 
   getPageByType(id: number, type: String): Observable<any> {
     return this.http.get(PAGE_API +'getbyType/'+ id +'/' + type, httpOptions);
+  }
+
+  getPageById(id: number): Observable<any> {
+    return this.http.get(PAGE_API +'get/'+ id , httpOptions);
+  }
+
+  getPageSuggest(id: number): Observable<any> {
+    return this.http.get(PAGE_API +'suggest/'+ id, httpOptions);
   }
 }

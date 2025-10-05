@@ -137,7 +137,7 @@ const routes: Routes = [
     ]
   },
   {
-    path: 'myprofile', component: MyprofileComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER","ROLE_STUDENT","ROLE_FACULTY","ROLE_SCHOOL" ]},
+    path: 'myprofile/:id', component: MyprofileComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER","ROLE_STUDENT","ROLE_FACULTY","ROLE_SCHOOL" ]},
     children: [
       {
         path: '',
@@ -165,8 +165,8 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  //imports: [RouterModule.forRoot(routes)],
-  imports: [RouterModule.forRoot(routes, { onSameUrlNavigation: 'reload' })],
+  imports: [RouterModule.forRoot(routes)],
+  //imports: [RouterModule.forRoot(routes, { onSameUrlNavigation: 'reload' })],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

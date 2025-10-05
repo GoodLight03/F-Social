@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
@@ -7,6 +7,7 @@ import { MessageService } from 'primeng/api';
 import { NotificationService } from '../../../services/notification.service';
 import { AcountService } from '../../../services/acount.service';
 import { PageService } from '../../../services/page.service';
+import { SearchService } from '../../../services/search.service';
 
 
 @Component({
@@ -22,6 +23,12 @@ export class MenuComponent
   name = "";
   displayname = "";
   role = "";
+
+  keyword = '';
+  @Output() search = new EventEmitter<string>();
+
+
+
   constructor(
     private acountService: AcountService,
     private storageService: StorangeService,
@@ -29,6 +36,7 @@ export class MenuComponent
     private router: Router,
     private notificationService: NotificationService,
     private pageservice: PageService,
+    private searchService: SearchService
   ) {
 
   }
@@ -42,6 +50,11 @@ export class MenuComponent
 
 
   }
+
+  onSubmit() {
+    this.searchService.submitKeyword(this.keyword);
+  }
+
 
   logout(): void {
     this.acountService.updatejoin(this.name, true).subscribe({
@@ -59,7 +72,7 @@ export class MenuComponent
 
   }
 
-  
+
 
   // isFriend: Boolean = false;
   // isMyPage: Boolean = false;
