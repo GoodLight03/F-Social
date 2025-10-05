@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -26,6 +28,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Entity
 @Table(name = "page")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Page {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -70,11 +73,13 @@ public class Page {
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
     private Account acount;
 
-    @JsonBackReference
+    // @JsonBackReference
+    @JsonManagedReference
     @OneToMany(mappedBy = "page", cascade = CascadeType.ALL)
     private List<Relationship> relationships;
 
-    @JsonBackReference
+    // @JsonBackReference
+    @JsonManagedReference
     @OneToMany(mappedBy = "page", cascade = CascadeType.ALL)
     private List<Post> posts;
 }

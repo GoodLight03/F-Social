@@ -24,7 +24,6 @@ import com.datn.fsocial.model.request.UpdateLecturerRequest;
 import com.datn.fsocial.model.response.MessageResponse;
 import com.datn.fsocial.service.LecturerService;
 
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController

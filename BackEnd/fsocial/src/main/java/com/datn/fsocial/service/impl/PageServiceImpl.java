@@ -57,13 +57,22 @@ public class PageServiceImpl implements PageService {
 
     @Override
     public Page getPage(Long id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getPage'");
+        return pageRepository.getById(id);
     }
 
     @Override
     public List<Page> getbyType(Long id, String status) {
         return pageRepository.getPagesByAccountAndType(id, status);
+    }
+
+    @Override
+    public List<Page> findPersonalPagesOrdered(Long id) {
+        return pageRepository.findPersonalPagesOrdered(id);
+    }
+
+    @Override
+    public List<Page> findFriendsOrRelatedProfiles(Long id, String key) {
+        return pageRepository.findFriendsOrRelatedProfiles(id, key);
     }
 
 }

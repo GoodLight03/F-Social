@@ -19,4 +19,8 @@ public interface PageService {
     Page getPage(Long id);
 
     List<Page> getbyType(Long id, String status);
+
+    List<Page> findPersonalPagesOrdered(Long id);
+
+    List<Page> findFriendsOrRelatedProfiles(Long id,String key);
 }

@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.datn.fsocial.entity.Faculty;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.response.MessageResponse;
 import com.datn.fsocial.service.PageService;
@@ -103,15 +102,21 @@ public class PageController {
         return ResponseEntity.ok(all);
     }
 
+    @GetMapping("/suggest/{id}")
+    public ResponseEntity<List<Page>> suggest(@PathVariable Long id) {
+        List<Page> all = pageService.findPersonalPagesOrdered(id);
+        return ResponseEntity.ok(all);
+    }
+
     @GetMapping("/get/{id}")
     public ResponseEntity<Page> getById(@PathVariable("id") Long id) {
         Page Page = pageService.getPage(id);
         return ResponseEntity.ok(Page);
     }
 
-    @GetMapping("/search/{key}")
-    public ResponseEntity<List<Page>> search(@PathVariable("key") String key) {
-        List<Page> all = pageService.search(key);
+    @GetMapping("/search/{id}/{key}")
+    public ResponseEntity<List<Page>> search(@PathVariable("id") Long id,@PathVariable("key") String key) {
+        List<Page> all = pageService.findFriendsOrRelatedProfiles(id,key);
         return ResponseEntity.ok(all);
     }
 }
