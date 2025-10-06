@@ -1,6 +1,7 @@
 package com.datn.fsocial.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,36 +15,54 @@ public interface PageRepository extends JpaRepository<Page, Long> {
             @Param("type") String type);
 
     @Query("""
-            SELECT p
-            FROM Page p
-            JOIN p.acount a
-            LEFT JOIN Student s ON s.acount = a
-            LEFT JOIN Lecturer l ON l.acount = a
-            LEFT JOIN Classroom c ON c = s.classroom
-            LEFT JOIN Faculty f ON f = c.faculty OR f = l.faculty
-            WHERE p.type = 'PROFILE'
-              AND (a.role = 'ROLE_STUDENT' OR a.role = 'ROLE_LECTURER')
-              AND a.id <> :currentAccountId
-            ORDER BY
-                CASE
-                    WHEN a.role = 'ROLE_STUDENT' AND s.classroom.id = (
-                        SELECT s2.classroom.id FROM Student s2 WHERE s2.acount.id = :currentAccountId
-                    ) THEN 1
-                    WHEN a.role = 'ROLE_STUDENT' AND f.id = (
-                        SELECT f2.id FROM Faculty f2
-                        JOIN Student s3 ON s3.classroom.faculty = f2
-                        WHERE s3.acount.id = :currentAccountId
-                    ) THEN 2
-                    WHEN a.role = 'ROLE_LECTURER' AND f.id = (
-                        SELECT f3.id FROM Faculty f3
-                        JOIN Student s4 ON s4.classroom.faculty = f3
-                        WHERE s4.acount.id = :currentAccountId
-                    ) THEN 3
-                    ELSE 4
-                END,
-                s.classroom.name ASC,
-                a.username ASC
-            """)
+                  SELECT p
+                  FROM Page p
+                  JOIN p.acount a
+                  LEFT JOIN Student s ON s.acount = a
+                  LEFT JOIN Lecturer l ON l.acount = a
+                  LEFT JOIN Classroom c ON c = s.classroom
+                  LEFT JOIN Faculty f ON f = c.faculty OR f = l.faculty
+                  WHERE p.type = 'PROFILE'
+                    AND (a.role = 'ROLE_STUDENT' OR a.role = 'ROLE_LECTURER')
+                    AND a.id <> :currentAccountId
+                      AND NOT EXISTS (
+                SELECT 1
+                FROM Relationship r
+                WHERE
+                    (
+                        (r.acount.id = :currentAccountId AND r.page.id = p.id)
+                        OR
+                        (
+                            r.acount.id = a.id
+                            AND r.page.id = (
+                                SELECT p2.id
+                                FROM Page p2
+                                WHERE p2.acount.id = :currentAccountId
+                                AND p2.type = 'PROFILE'
+                            )
+                        )
+                    )
+            )
+                  ORDER BY
+                      CASE
+                          WHEN a.role = 'ROLE_STUDENT' AND s.classroom.id = (
+                              SELECT s2.classroom.id FROM Student s2 WHERE s2.acount.id = :currentAccountId
+                          ) THEN 1
+                          WHEN a.role = 'ROLE_STUDENT' AND f.id = (
+                              SELECT f2.id FROM Faculty f2
+                              JOIN Student s3 ON s3.classroom.faculty = f2
+                              WHERE s3.acount.id = :currentAccountId
+                          ) THEN 2
+                          WHEN a.role = 'ROLE_LECTURER' AND f.id = (
+                              SELECT f3.id FROM Faculty f3
+                              JOIN Student s4 ON s4.classroom.faculty = f3
+                              WHERE s4.acount.id = :currentAccountId
+                          ) THEN 3
+                          ELSE 4
+                      END,
+                      s.classroom.name ASC,
+                      a.username ASC
+                  """)
     List<Page> findPersonalPagesOrdered(@Param("currentAccountId") Long currentAccountId);
 
     @Query("""
@@ -57,6 +76,24 @@ public interface PageRepository extends JpaRepository<Page, Long> {
                 WHERE p.type = 'PROFILE'
                   AND (a.role = 'ROLE_STUDENT' OR a.role = 'ROLE_LECTURER')
                   AND a.id <> :currentAccountId
+                 AND NOT EXISTS (
+                SELECT 1
+                FROM Relationship r
+                WHERE
+                    (
+                        (r.acount.id = :currentAccountId AND r.page.id = p.id)
+                        OR
+                        (
+                            r.acount.id = a.id
+                            AND r.page.id = (
+                                SELECT p2.id
+                                FROM Page p2
+                                WHERE p2.acount.id = :currentAccountId
+                                AND p2.type = 'PROFILE'
+                            )
+                        )
+                    )
+            )
                   AND (
                         :keyword IS NULL
             OR LOWER(a.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
@@ -95,4 +132,44 @@ public interface PageRepository extends JpaRepository<Page, Long> {
     List<Page> findFriendsOrRelatedProfiles(
             @Param("currentAccountId") Long currentAccountId,
             @Param("keyword") String keyword);
+
+    @Query("SELECT r.page FROM Relationship r WHERE r.acount.id = :idAc AND r.type = :type")
+    List<Page> findPagesByAccountAndType(@Param("idAc") Long idAc, @Param("type") String type);
+
+    @Query("""
+            SELECT DISTINCT p
+            FROM Relationship r
+            JOIN r.acount a
+            JOIN Page p ON p.acount.id = a.id
+            WHERE r.type = :type
+              AND r.page.id = (
+                  SELECT pg.id FROM Page pg
+                  WHERE pg.acount.id = :myAccountId
+                  AND pg.type = 'PROFILE'
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM Relationship r2
+                  WHERE
+                      (
+                          (r2.acount.id = r.page.acount.id AND r2.page.id = p.id)
+                          OR
+                          (r2.acount.id = a.id AND r2.page.id = (
+                              SELECT p2.id FROM Page p2
+                              WHERE p2.acount.id = (
+                                  SELECT pg2.acount.id FROM Page pg2
+                                  WHERE pg2.acount.id = :myAccountId
+                                  AND pg2.type = 'PROFILE'
+                              )
+                          ))
+                      )
+                      AND r2.id <> r.id
+              )
+            """)
+    List<Page> findPagesSentFriendRequestToMe(
+            @Param("myAccountId") Long myAccountId,
+            @Param("type") String type);
+
+
+    @Query("SELECT r FROM Page r WHERE r.acount.id = :idAc AND r.type='PROFILE'")
+    Optional<Page> findByAcount_Id(@Param("idAc") Long idAc);
 }

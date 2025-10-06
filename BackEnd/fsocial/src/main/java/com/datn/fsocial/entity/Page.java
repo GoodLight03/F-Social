@@ -69,6 +69,7 @@ public class Page {
 
     private Date endTime;
 
+    @JsonBackReference
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
     private Account acount;

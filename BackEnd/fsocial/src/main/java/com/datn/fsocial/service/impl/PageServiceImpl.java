@@ -75,4 +75,9 @@ public class PageServiceImpl implements PageService {
         return pageRepository.findFriendsOrRelatedProfiles(id, key);
     }
 
+    @Override
+    public List<Page> getPagesByAccountAndType(Long idAc, String type) {
+        return pageRepository.findPagesSentFriendRequestToMe(idAc, type);
+    }
+
 }

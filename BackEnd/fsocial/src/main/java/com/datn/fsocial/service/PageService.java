@@ -23,4 +23,6 @@ public interface PageService {
     List<Page> findPersonalPagesOrdered(Long id);
 
     List<Page> findFriendsOrRelatedProfiles(Long id,String key);
+
+    public List<Page> getPagesByAccountAndType(Long idAc, String type);
 }

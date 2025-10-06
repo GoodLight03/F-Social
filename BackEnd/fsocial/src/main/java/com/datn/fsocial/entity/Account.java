@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.CascadeType;
@@ -64,7 +65,8 @@ public class Account {
     @OneToOne(mappedBy = "acount", cascade = CascadeType.ALL)
     private Student student;
 
-    @JsonBackReference("relationship-acount")
+    //@JsonBackReference("relationship-acount")
+    @JsonManagedReference
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Relationship> relationships;
 

@@ -119,4 +119,13 @@ public class PageController {
         List<Page> all = pageService.findFriendsOrRelatedProfiles(id,key);
         return ResponseEntity.ok(all);
     }
+
+     @GetMapping("/pages")
+    public ResponseEntity<List<Page>> getPagesByAccountAndType(
+            @RequestParam Long idAc,
+            @RequestParam String type) {
+
+        List<Page> pages = pageService.getPagesByAccountAndType(idAc, type);
+        return ResponseEntity.ok(pages);
+    }
 }
