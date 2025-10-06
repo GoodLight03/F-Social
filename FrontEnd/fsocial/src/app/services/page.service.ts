@@ -101,4 +101,8 @@ export class PageService {
   getPageSuggest(id: number): Observable<any> {
     return this.http.get(PAGE_API +'suggest/'+ id, httpOptions);
   }
+
+  getPagesByAccountType(idAc: string, type: string): Observable<any> {
+  return this.http.get(PAGE_API +'pages?idAc='+idAc+'&type='+type,httpOptions);
+}
 }

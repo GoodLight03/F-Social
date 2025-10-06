@@ -1,3 +1,4 @@
+import { RelationshipService } from './../../../services/relationship.service';
 import { Component, OnInit } from '@angular/core';
 import { AcountService } from '../../../services/acount.service';
 import { StorangeService } from '../../../services/storange.service';
@@ -23,7 +24,8 @@ export class SuggestpeopleComponent implements OnInit {
     private router: Router,
     private notificationService: NotificationService,
     private pageservice: PageService,
-    private searchService: SearchService
+    private searchService: SearchService,
+    private relationshipService: RelationshipService
   ) {
 
   }
@@ -40,7 +42,7 @@ export class SuggestpeopleComponent implements OnInit {
       this.getListgetListFriendByKey(this.storageService.getUser().id, keyword);
     });
   }
-  
+
   getListgetListFriendByKey(id: number, keyword: string) {
     if (!keyword || keyword.trim() === '') {
       console.log('Nha:' + keyword);
@@ -67,4 +69,17 @@ export class SuggestpeopleComponent implements OnInit {
       }
     })
   }
+
+  requirFriend(idPage: string) {
+    this.relationshipService.create(this.storageService.getUser().id, idPage, 'CHO_KET_BAN').subscribe({
+      next: res => {
+        this.notificationService.success('Gửi kết bạn thành công!');
+        console.log(res);
+        this.getPage();
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
 }

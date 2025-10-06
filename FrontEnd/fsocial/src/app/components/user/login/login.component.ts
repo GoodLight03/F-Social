@@ -28,6 +28,7 @@ export class LoginComponent implements OnDestroy, OnInit {
   errorMessage = '';
 
   enable = false;
+  idAcountLogin = 0;
 
   model = new Users();
 
@@ -189,6 +190,8 @@ export class LoginComponent implements OnDestroy, OnInit {
     this.authService.validateLoginDetails(this.model).subscribe(
       responseData => {
         window.sessionStorage.setItem("Authorization", responseData.headers.get('Authorization')!);
+        //window.localStorage.setItem("Authorization", responseData.headers.get('Authorization')!);
+
         console.log('jwt:' + responseData.headers.get('Authorization'));
         this.model = <any>responseData.body;
         console.log(this.model);
@@ -201,18 +204,24 @@ export class LoginComponent implements OnDestroy, OnInit {
         this.model.authStatus = 'AUTH';
         this.storageService.saveUser(this.model);
         window.sessionStorage.setItem("userdetails", JSON.stringify(this.model));
+        //window.localStorage.setItem("userdetails", JSON.stringify(this.model));
+
         this.storageService.saveUser(this.model);
         let xsrf = getCookie('XSRF-TOKEN')!;
         window.sessionStorage.setItem("XSRF-TOKEN", xsrf);
+        //window.localStorage.setItem("XSRF-TOKEN", xsrf);
+
+
+        this.idAcountLogin = this.model.id;
 
         this.isLoggedIn = true;
         this.isLoginFailed = false;
         this.roles = this.storageService.getUser().roles;
         this.enable = this.storageService.getUser().enabled;
         if (this.enable == true) {
+          this.getPage();
           this.acountService.updatejoin(this.model.username, false).subscribe({
             next: (res) => {
-              this.getPage();
               this.notificationService.success('Đăng nhập thành công!');
               if (this.roles[0] == "ROLE_FACULTY") {
                 this.router.navigate(['/faculty/report']);
@@ -260,17 +269,6 @@ export class LoginComponent implements OnDestroy, OnInit {
   forgotDialog: boolean = false;
   forgotId: string = '';
 
-  getPage() {
-    this.pageservice.getPageByType(this.storageService.getUser().id, "PROFILE").subscribe({
-      next: res => {
-        console.log(res);       
-        this.storageService.saveItem('displayname',res[0].name);
-      }, error: err => {
-        console.log(err);
-      }
-    })
-  }
-
   // Mở popup
   openForgotPasswordDialog() {
     this.forgotId = '';
@@ -296,6 +294,18 @@ export class LoginComponent implements OnDestroy, OnInit {
         this.forgotDialog = false;
       }
     });
+  }
+
+  getPage() {
+    this.pageservice.getPageByType(this.idAcountLogin, "PROFILE").subscribe({
+      next: res => {
+        console.log('Login:' + JSON.stringify(res));
+        window.sessionStorage.setItem("inforpage", JSON.stringify(res));
+
+      }, error: err => {
+        console.log(err);
+      }
+    })
   }
 
 }

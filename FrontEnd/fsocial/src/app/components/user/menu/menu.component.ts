@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
@@ -24,10 +24,12 @@ export class MenuComponent
   displayname = "";
   role = "";
 
+  idMyPage = 0;
+
   keyword = '';
   @Output() search = new EventEmitter<string>();
 
-
+  @Input() user: any;
 
   constructor(
     private acountService: AcountService,
@@ -38,12 +40,16 @@ export class MenuComponent
     private pageservice: PageService,
     private searchService: SearchService
   ) {
-
   }
+
 
   ngOnInit(): void {
 
-    this.name = this.storageService.getItem('displayname');
+    this.getInForPage();
+
+    console.log(this.user);
+
+    this.name = this.storageService.getUser().username;
     console.log(this.name);
     this.role = this.storageService.getUser().roles[0];
     console.log(this.role);
@@ -54,7 +60,6 @@ export class MenuComponent
   onSubmit() {
     this.searchService.submitKeyword(this.keyword);
   }
-
 
   logout(): void {
     this.acountService.updatejoin(this.name, true).subscribe({
@@ -72,6 +77,31 @@ export class MenuComponent
 
   }
 
+  getInForPage() {
+    if (this.user && Array.isArray(this.user) && this.user.length > 0) {
+      this.displayname = this.user[0].name;
+      this.idMyPage = this.user[0].id;
+
+    } else {
+      const data = window.sessionStorage.getItem("inforpage");
+      if (data) {
+        try {
+          const parsed = JSON.parse(data);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            this.displayname = parsed[0].name;
+            this.idMyPage = parsed[0].id;
+
+          } else {
+            console.warn('Dữ liệu inforpage rỗng hoặc không hợp lệ:', parsed);
+          }
+        } catch (error) {
+          console.error('Lỗi parse inforpage:', error);
+        }
+      } else {
+        console.warn(' Không có dữ liệu inforpage trong sessionStorage');
+      }
+    }
+  }
 
 
   // isFriend: Boolean = false;

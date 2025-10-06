@@ -1,13 +1,14 @@
-<app-menu></app-menu>
+<app-menu [user]="userInfo"></app-menu>
 <main class="main-content">
 
     <div class="container sidebar-toggler" >
         <div class="row">
             <div class="col-xxl-3 col-xl-3 col-lg-4 col-6 cus-z2">
-                <app-sidebarhome></app-sidebarhome>
+                <app-sidebarhome [user]="userInfo"></app-sidebarhome>
             </div>
             <div class="col-xl-9 col-lg-8" >
                 <router-outlet></router-outlet>
+                <app-dialogglobal></app-dialogglobal>
             </div>
 
         </div>

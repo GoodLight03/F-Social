@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { StorangeService } from '../../../services/storange.service';
 import { AcountService } from '../../../services/acount.service';
 import { Router } from '@angular/router';
@@ -13,6 +13,7 @@ import { PageService } from '../../../services/page.service';
 export class SidebarhomeComponent implements OnInit {
 
   name = '';
+  @Input() user: any;
 
   constructor(
     private storageService: StorangeService,
@@ -22,7 +23,6 @@ export class SidebarhomeComponent implements OnInit {
     , private pageservice: PageService,
   ) { }
   ngOnInit(): void {
-    this.name=this.storageService.getItem('displayname');
     console.log(this.name);
   }
 }
