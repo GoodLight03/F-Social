@@ -28,7 +28,7 @@ public class Message {
 
     private String content;
 
-    private Date timeChat;
+    private Date timeChat = new Date(System.currentTimeMillis());;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
