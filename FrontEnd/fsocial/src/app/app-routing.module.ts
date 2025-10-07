@@ -38,7 +38,7 @@ import { OverviewComponent } from './components/user/overview/overview.component
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   {
-    path: '', component: HomeComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER","ROLE_STUDENT","ROLE_SCHOOL"] },
+    path: '', component: HomeComponent, canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER", "ROLE_STUDENT", "ROLE_SCHOOL"] },
     children: [
       {
         path: '',
@@ -62,9 +62,6 @@ const routes: Routes = [
       },
       {
         path: 'blockpeople', component: BlockpeopleComponent,
-      },
-      {
-        path: 'mychat', component: MychatComponent,
       },
       {
         path: 'group', component: GroupComponent,
@@ -93,7 +90,10 @@ const routes: Routes = [
     ]
   },
   {
-    path: 'school', component: DashboardComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_SCHOOL","ROLE_FACULTY"] },
+    path: 'mychat', component: MychatComponent,
+  },
+  {
+    path: 'school', component: DashboardComponent, canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_SCHOOL", "ROLE_FACULTY"] },
     children: [
       {
         path: '',
@@ -121,7 +121,7 @@ const routes: Routes = [
     ]
   },
   {
-    path: 'pagemanger', component: PagemanggerComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_FACULTY","ROLE_LECTURER","ROLE_STUDENT","ROLE_SCHOOL"] },
+    path: 'pagemanger', component: PagemanggerComponent, canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_FACULTY", "ROLE_LECTURER", "ROLE_STUDENT", "ROLE_SCHOOL"] },
     children: [
       {
         path: '',
@@ -137,7 +137,7 @@ const routes: Routes = [
     ]
   },
   {
-    path: 'myprofile/:id', component: MyprofileComponent,canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER","ROLE_STUDENT","ROLE_FACULTY","ROLE_SCHOOL" ]},
+    path: 'myprofile/:id', component: MyprofileComponent, canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER", "ROLE_STUDENT", "ROLE_FACULTY", "ROLE_SCHOOL"] },
     children: [
       {
         path: '',

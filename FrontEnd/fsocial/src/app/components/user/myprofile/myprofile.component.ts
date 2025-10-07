@@ -7,6 +7,7 @@ import { PageService } from '../../../services/page.service';
 import { SearchService } from '../../../services/search.service';
 import { ConfirmDialogService } from '../../../services/dialog.service';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { ChatService } from '../../../services/chat.service';
 
 @Component({
   selector: 'app-myprofile',
@@ -36,7 +37,7 @@ export class MyprofileComponent implements OnInit {
   blocked: boolean = false;
 
   constructor(private storageService: StorangeService,
-    private acountservice: AcountService
+    private chatService: ChatService
     , private notificationService: NotificationService
     , private searchService: SearchService
     , private dialogService: ConfirmDialogService
@@ -88,8 +89,8 @@ export class MyprofileComponent implements OnInit {
         this.idRe = (res as any).id;
 
         if (this.relationship == 'CHAN') {
-         this.blocked = true;
-        this.notificationService.error('Bạn không thể truy cập!');
+          this.blocked = true;
+          this.notificationService.error('Bạn không thể truy cập!');
           setTimeout(() => {
             this.router.navigate(['/']);
           }, 2000);
@@ -116,6 +117,17 @@ export class MyprofileComponent implements OnInit {
           this.notificationService.success('Đã bỏ theo dõi');
         }
         this.getPageById();
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  addMem() {
+    this.chatService.addMember(this.storageService.getUser().id, this.idpageacount).subscribe({
+      next: res => {
+        console.log(res);
+        this.router.navigate(['/mychat']);
       }, error: err => {
         console.log(err);
       }

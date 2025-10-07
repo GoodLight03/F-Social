@@ -112,6 +112,11 @@ export class AcountComponent implements OnInit {
   }
 
   getListgetListAcountByKey(key: String) {
+    console.log('Keyhi:' + key);
+    if (!key || key.trim() === '') {
+      console.log('Nha:' + key);
+      this.getListgetListAcount();
+    } else {
     this.acountService.getListUserAllByKey(key).subscribe({
       next: res => {
         this.listAcount = res;
@@ -119,7 +124,7 @@ export class AcountComponent implements OnInit {
       }, error: err => {
         console.log(err);
       }
-    })
+    })}
   }
 
   lockAcount(id: Number,enabled:Boolean) {

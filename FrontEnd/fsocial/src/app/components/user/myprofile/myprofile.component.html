@@ -40,15 +40,15 @@
                                     <i class="material-symbols-outlined mat-icon fs-2"> edit_note </i>
                                     Edit Profile
                                 </a>
-                                <a class="cmn-btn d-center gap-1" *ngIf="!myself && !follower" (click)="follow(true)">
+                                <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="!myself && !follower" (click)="follow(true)">
                                     <i class="material-symbols-outlined mat-icon fs-4" > person_add </i>
                                     Follow
                                 </a>
-                                <a class="cmn-btn d-center gap-1" *ngIf="!myself && follower" (click)="follow(false)">
+                                <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="!myself && follower" (click)="follow(false)">
                                     <i class="material-symbols-outlined mat-icon fs-4" > person_remove </i>
                                     Unfollow
                                 </a>
-                                <a class="cmn-btn d-center gap-1" *ngIf="!myself">
+                                <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="!myself" (click)="addMem()">
                                     <i class="material-symbols-outlined mat-icon fs-4"> send </i>
                                     Message
                                 </a>
