@@ -47,8 +47,6 @@ export class MenuComponent
 
     this.getInForPage();
 
-    console.log(this.user);
-
     this.name = this.storageService.getUser().username;
     console.log(this.name);
     this.role = this.storageService.getUser().roles[0];
@@ -84,12 +82,16 @@ export class MenuComponent
 
     } else {
       const data = window.sessionStorage.getItem("inforpage");
+
       if (data) {
         try {
           const parsed = JSON.parse(data);
           if (Array.isArray(parsed) && parsed.length > 0) {
+            console.log(parsed);
+
             this.displayname = parsed[0].name;
             this.idMyPage = parsed[0].id;
+            console.log(this.displayname + this.idMyPage);
 
           } else {
             console.warn('Dữ liệu inforpage rỗng hoặc không hợp lệ:', parsed);

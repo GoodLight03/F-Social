@@ -103,6 +103,9 @@ export class PageService {
   }
 
   getPagesByAccountType(idAc: string, type: string): Observable<any> {
-  return this.http.get(PAGE_API +'pages?idAc='+idAc+'&type='+type,httpOptions);
+  return this.http.get(PAGE_API +'pages?idAc='+idAc+'&type='+type,httpOptions);}
+
+  getPagesByAccountTypeRequest(idAc: string, type: string): Observable<any> {
+  return this.http.get(PAGE_API +'request?idAc='+idAc+'&type='+type,httpOptions);
 }
 }

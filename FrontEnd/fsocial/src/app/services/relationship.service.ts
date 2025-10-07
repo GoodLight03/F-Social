@@ -35,4 +35,12 @@ export class RelationshipService {
     return this.http.delete(RELATIONSHIP_API + 'delete/'+idAc+'/'+idPag,httpOptions);
   }
 
+  get(idAc: string, idPag: number) {
+    return this.http.get(RELATIONSHIP_API + 'get/'+idAc+'/'+idPag,httpOptions);
+  }
+
+  follow(idRe: number, idAc: string, idPag: number,follow: boolean) {
+    return this.http.post(RELATIONSHIP_API + 'follow/'+idAc+'/'+idPag+'/'+idRe+'/'+follow,httpOptions);
+  }
+
 }

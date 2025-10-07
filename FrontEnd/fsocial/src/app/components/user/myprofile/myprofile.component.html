@@ -1,3 +1,12 @@
+<div class="preloader align-items-center justify-content-center">
+    <span class="loader"></span>
+</div>
+<div *ngIf="blocked" class="overlay">
+  <div class="overlay-content">
+    <i class="material-symbols-outlined fs-2 text-danger">block</i>
+    <p>Bạn không thể truy cập trang này</p>
+  </div>
+</div>
 <app-menu></app-menu>
 <main class="main-content">
     <div class="container sidebar-toggler">
@@ -27,15 +36,19 @@
                                 </div>
                             </div>
                             <div class="btn-item d-center gap-3">
-                                <a href="#" class="cmn-btn d-center gap-1" *ngIf="idaccountlogin==idpageacount">
+                                <a href="#" class="cmn-btn d-center gap-1" *ngIf="myself">
                                     <i class="material-symbols-outlined mat-icon fs-2"> edit_note </i>
                                     Edit Profile
                                 </a>
-                                <a href="#" class="cmn-btn d-center gap-1" *ngIf="idaccountlogin!=idpageacount">
-                                    <i class="material-symbols-outlined mat-icon fs-4"> person_add </i>
+                                <a class="cmn-btn d-center gap-1" *ngIf="!myself && !follower" (click)="follow(true)">
+                                    <i class="material-symbols-outlined mat-icon fs-4" > person_add </i>
                                     Follow
                                 </a>
-                                <a href="#" class="cmn-btn d-center gap-1" *ngIf="idaccountlogin!=idpageacount">
+                                <a class="cmn-btn d-center gap-1" *ngIf="!myself && follower" (click)="follow(false)">
+                                    <i class="material-symbols-outlined mat-icon fs-4" > person_remove </i>
+                                    Unfollow
+                                </a>
+                                <a class="cmn-btn d-center gap-1" *ngIf="!myself">
                                     <i class="material-symbols-outlined mat-icon fs-4"> send </i>
                                     Message
                                 </a>

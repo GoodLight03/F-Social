@@ -43,7 +43,7 @@ export class FriendrequestComponent implements OnInit {
   }
 
   getPage() {
-    this.pageservice.getPagesByAccountType(this.storageService.getUser().id,'CHO_KET_BAN').subscribe({
+    this.pageservice.getPagesByAccountTypeRequest(this.storageService.getUser().id,'CHO_KET_BAN').subscribe({
       next: res => {
         console.log(res);
         this.listPage = res;

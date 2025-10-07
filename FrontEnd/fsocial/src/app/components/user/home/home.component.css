@@ -1,0 +1,23 @@
+app-menu {
+  position: fixed; /* hoặc sticky nếu muốn theo scroll */
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000; /* cao hơn sidebar / dialog */
+}
+
+.main-content {
+  position: relative;
+  z-index: 1;
+}
+
+app-sidebarhome {
+  position: relative;
+  z-index: 2;
+}
+
+app-dialogglobal {
+  z-index: 999; /* nếu muốn overlay modal trên tất cả */
+}
+
+.notification { z-index: 1000; }

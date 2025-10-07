@@ -1,3 +1,4 @@
+import { RelationshipService } from './../../../services/relationship.service';
 import { StorangeService } from './../../../services/storange.service';
 import { Component, OnInit } from '@angular/core';
 import { AcountService } from '../../../services/acount.service';
@@ -24,6 +25,16 @@ export class MyprofileComponent implements OnInit {
 
   id: number = 0;
 
+  idRe: number = 0;
+
+  relationship = null;
+
+  myself: boolean = false;
+
+  follower: boolean = false;
+
+  blocked: boolean = false;
+
   constructor(private storageService: StorangeService,
     private acountservice: AcountService
     , private notificationService: NotificationService
@@ -32,7 +43,8 @@ export class MyprofileComponent implements OnInit {
     , private storangeService: StorangeService
     , private pageservice: PageService
     , private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private relationshipService: RelationshipService
   ) {
 
   }
@@ -40,17 +52,70 @@ export class MyprofileComponent implements OnInit {
   ngOnInit(): void {
     this.id = this.route.snapshot.params['id'];
     this.getPageById();
+    if (this.myself == false) {
+      this.getRelationship();
+    }
+    console.log(this.myself);
   }
 
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({
       next: res => {
         console.log(res);
+        console.log(res.acount.id);
+        console.log(this.storageService.getUser().id);
+        if (res.acount.id == this.storageService.getUser().id) {
+          this.myself = true;
+          console.log(this.myself);
+        }
         this.name = res.name;
         this.idpageacount = res.acount.id;
         this.idaccountlogin = this.storageService.getUser().id;
-        this.storageService.saveItem('displayname', this.name);
+
         console.log("XinCheo:" + this.name);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  getRelationship() {
+    this.relationshipService.get(this.storageService.getUser().id, this.id).subscribe({
+      next: res => {
+        console.log(res);
+        this.relationship = (res as any).type;
+        this.follower = (res as any).follow;
+        this.idRe = (res as any).id;
+
+        if (this.relationship == 'CHAN') {
+         this.blocked = true;
+        this.notificationService.error('Bạn không thể truy cập!');
+          setTimeout(() => {
+            this.router.navigate(['/']);
+          }, 2000);
+        }
+        console.log("XinCheo:" + this.follower);
+
+        console.log("XinCheo:" + this.name);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  follow(follow: boolean) {
+    this.relationshipService.follow(this.idRe, this.storageService.getUser().id, this.id, follow).subscribe({
+      next: res => {
+        console.log(res);
+        this.relationship = (res as any).type;
+        this.follower = (res as any).follow;
+
+        if (follow) {
+          this.notificationService.success('Đã theo dõi');
+        } else {
+          this.notificationService.success('Đã bỏ theo dõi');
+        }
+        this.getPageById();
       }, error: err => {
         console.log(err);
       }

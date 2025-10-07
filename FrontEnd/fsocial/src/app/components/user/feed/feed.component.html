@@ -1,42 +1,102 @@
+<div class="col-lg-8" *ngIf="displayForm" [ngStyle]="{
+    position: 'fixed',
+    top: '0',
+    left: '0',
+    width: '100%',
+    height: '100%',
+    background: 'rgba(0, 0, 0, 0.4)',
+    backdropFilter: 'blur(3px)',
+    zIndex: 999,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transition: 'opacity 0.3s ease, visibility 0.3s ease',
+  }">
+    <div class="modal cmn-modal fade show" id="activityMod" style="display: block;" aria-modal="true" role="dialog"
+        [ngStyle]="{
+      transform: isShowing ? 'translateY(0)' : 'translateY(-20px)',
+      opacity: isShowing ? '1' : '0',
+      transition: 'transform 0.3s ease, opacity 0.3s ease'
+    }">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-5">
+                <div class="modal-header justify-content-center">
+                    <button type="button" class="btn-close" aria-label="Close" (click)="closeForm()">
+                        <i class="material-symbols-outlined mat-icon xxltxt"> close </i>
+                    </button>
+                </div>
+                <div class="top-content pb-5">
+                    <h5>Create post</h5>
+                </div>
+                <div class="mid-area">
+                    <div class="d-flex mb-5 gap-3">
+                        <div class="profile-box">
+                            <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
+                        </div>
+                        <textarea cols="10" rows="2" placeholder="Write something to Lerio.."></textarea>
+                    </div>
+                    <div class="file-upload">
+                        <label>Upload attachment</label>
+                        <label class="file mt-1">
+                            <input type="file">
+                            <span class="file-custom pt-8 pb-8 d-grid text-center">
+                                <i class="material-symbols-outlined mat-icon"> perm_media </i>
+                                <span>Drag here or click to upload photo.</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="tooltips-area d-flex mt-3 gap-2">
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Fallings/Activity">
+                            <i class="material-symbols-outlined mat-icon"> mood </i>
+                        </button>
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Video">
+                            <i class="material-symbols-outlined mat-icon"> movie </i>
+                        </button>
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Maps">
+                            <i class="material-symbols-outlined mat-icon"> location_on </i>
+                        </button>
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Tag">
+                            <i class="material-symbols-outlined mat-icon"> sell </i>
+                        </button>
+                    </div>
+                </div>
+                <div class="footer-area d-flex justify-content-between pt-5">
+                    <div class="left-area">
+                        <select>
+                            <option value="1">Public</option>
+                            <option value="2">Only Me</option>
+                            <option value="3">Friends</option>
+                            <option value="4">Custom</option>
+                        </select>
+                    </div>
+                    <div class="btn-area d-flex justify-content-end gap-2">
+                        <button type="button" class="cmn-btn alt" aria-label="Close"
+                            (click)="closeForm()">Cancel</button>
+                        <button class="cmn-btn">Post</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-   <div class="row">
+<div class="row">
     <div class="col-xxl-8 col-xl-8 col-lg-8 d-flex flex-column gap-7 cus-z">
         <div class="share-post d-flex gap-3 gap-sm-5 p-3 p-sm-5">
             <div class="profile-box">
                 <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
             </div>
-            <form action="#" class="w-100 position-relative">
-                <!-- <textarea cols="10" rows="2" placeholder="Write something to Lerio.."></textarea>
-                        <div class="abs-area position-absolute d-none d-sm-block">
-                            <i class="material-symbols-outlined mat-icon xxltxt"> sentiment_satisfied </i>
-                        </div>
-                        <ul class="d-flex justify-content-between flex-wrap mt-3 gap-3">
-                            <li class="d-flex align-items-center gap-2" data-bs-toggle="modal"
-                                data-bs-target="#goLiveMod">
-                                <img src="assets/images/icon/live-video.png" class="max-un" alt="icon">
-                                <span>Live</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2" data-bs-toggle="modal"
-                                data-bs-target="#photoVideoMod">
-                                <img src="assets/images/icon/vgallery.png" class="max-un" alt="icon">
-                                <span>Photo/Video</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2" data-bs-toggle="modal"
-                                data-bs-target="#activityMod">
-                                <img src="assets/images/icon/emoji-laughing.png" class="max-un" alt="icon">
-                                <span>Fallings/Activity</span>
-                            </li>
-                        </ul> -->
 
-                <ul class="d-flex justify-content-between flex-wrap mt-3 gap-3">
-                    <li class="d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#goLiveMod">
+            <form action="#" class="w-100 position-relative">
+
+                <ul class="d-flex justify-content-between flex-wrap mt-3 gap-3" (click)="showForm()">
+                    <li class="d-flex align-items-center gap-2">
                         <div> What do you have in mind? </div>
                     </li>
-                    <li class="d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#photoVideoMod">
+                    <li class="d-flex align-items-center gap-2">
                         <img src="assets/images/icon/vgallery.png" class="max-un" alt="icon">
 
                     </li>
-
                 </ul>
 
             </form>
@@ -1422,6 +1482,4 @@
             </div>
         </div>
     </div>
-</div> 
-
-
+</div>
