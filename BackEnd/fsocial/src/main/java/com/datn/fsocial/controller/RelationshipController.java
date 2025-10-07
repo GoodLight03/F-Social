@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -54,6 +55,26 @@ public class RelationshipController {
             @PathVariable Long idPag) {
 
         Relationship relation = relationshipService.deleterelation(idAc, idPag);
+        return ResponseEntity.ok(relation);
+    }
+
+     @GetMapping("/get/{idAc}/{idPag}")
+    public ResponseEntity<Relationship> getRelation(
+            @PathVariable Long idAc,
+            @PathVariable Long idPag) {
+
+        Relationship relation = relationshipService.getrelation(idAc, idPag);
+        return ResponseEntity.ok(relation);
+    }
+
+     @PostMapping("/follow/{idAc}/{idPag}/{idRe}/{follow}")
+    public ResponseEntity<Relationship> getRelation(
+            @PathVariable Long idAc,
+            @PathVariable Long idPag,
+            @PathVariable Long idRe,
+            @PathVariable Boolean follow) {
+
+        Relationship relation = relationshipService.follow(idRe,idAc, idPag,follow);
         return ResponseEntity.ok(relation);
     }
 }

@@ -7,7 +7,6 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Classroom;
@@ -20,8 +19,7 @@ import com.datn.fsocial.service.AcountService;
 import com.datn.fsocial.service.PageService;
 import com.datn.fsocial.service.StudentService;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Service

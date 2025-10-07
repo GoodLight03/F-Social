@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.response.MessageResponse;
+import com.datn.fsocial.model.response.MyProfile;
 import com.datn.fsocial.service.PageService;
 
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
@@ -86,7 +87,8 @@ public class PageController {
     @GetMapping("/getbyType/{id}/{type}")
     public ResponseEntity<?> getbyType(@PathVariable Long id, @PathVariable String type) {
         
-        return ResponseEntity.ok(pageService.getbyType(id, type));
+        //return ResponseEntity.ok(pageService.getbyType(id, type));
+        return ResponseEntity.ok(pageService.getbyTypeDto(id, type));
     }
 
     @DeleteMapping("/delete/{id}")
@@ -109,8 +111,9 @@ public class PageController {
     }
 
     @GetMapping("/get/{id}")
-    public ResponseEntity<Page> getById(@PathVariable("id") Long id) {
-        Page Page = pageService.getPage(id);
+    public ResponseEntity<?> getById(@PathVariable("id") Long id) {
+        //Page Page = pageService.getPage(id);
+        MyProfile Page = pageService.getPageDto(id);
         return ResponseEntity.ok(Page);
     }
 
@@ -122,6 +125,15 @@ public class PageController {
 
      @GetMapping("/pages")
     public ResponseEntity<List<Page>> getPagesByAccountAndType(
+            @RequestParam Long idAc,
+            @RequestParam String type) {
+
+        List<Page> pages = pageService.getPagesByAccountAndTypeVerPeople(idAc, type);
+        return ResponseEntity.ok(pages);
+    }
+
+    @GetMapping("/request")
+    public ResponseEntity<List<Page>> getPagesByAccountAndTypeRequest(
             @RequestParam Long idAc,
             @RequestParam String type) {
 

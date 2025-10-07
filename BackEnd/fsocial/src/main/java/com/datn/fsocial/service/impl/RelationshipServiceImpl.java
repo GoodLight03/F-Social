@@ -6,7 +6,6 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Relationship;
 import com.datn.fsocial.repository.AcountRepository;
@@ -33,8 +32,8 @@ public class RelationshipServiceImpl implements RelationshipService {
     public Relationship createrelation(Long idAc, Long idPag, String status) {
         // Lấy page tương ứng với tài khoản gửi
         Optional<Page> pageOfAc = pageRepository.findByAcount_Id(idAc);
-        if(!pageOfAc.isPresent()){
-                throw new RuntimeException("Không tìm thấy page của tài khoản này");
+        if (!pageOfAc.isPresent()) {
+            throw new RuntimeException("Không tìm thấy page của tài khoản này");
         }
 
         Page targetPage = pageRepository.findById(idPag)
@@ -47,7 +46,13 @@ public class RelationshipServiceImpl implements RelationshipService {
                 .findRelationBetween(idAc, pageOfAc.get().getId(), idAcTarget, idPag);
 
         if (existing.isPresent()) {
-            throw new RuntimeException("Quan hệ đã tồn tại giữa hai tài khoản này");
+            if (existing.get().getType().equals("THEO_DOI"))
+                existing.get().setType(status);
+            if (status.equals("BAN_BE")) {
+                existing.get().setFollow(true);
+            }
+            existing.get().setFollow(true);
+            return relationshipRepository.save(existing.get());
         }
 
         Relationship relation = new Relationship();
@@ -66,12 +71,11 @@ public class RelationshipServiceImpl implements RelationshipService {
 
     @Override
     public Relationship updaterelation(Long idAc, Long idPag, String status) {
-        log.info("Old"+idAc+idPag);
+        log.info("Old" + idAc + idPag);
         // Lấy page tương ứng với tài khoản gửi
         Optional<Page> pageOfAc = pageRepository.findByAcount_Id(idAc);
-        if(!pageOfAc.isPresent()){
-                throw new RuntimeException("Không tìm thấy page của tài khoản này");
-
+        if (!pageOfAc.isPresent()) {
+            throw new RuntimeException("Không tìm thấy page của tài khoản này");
         }
 
         Page targetPage = pageRepository.findById(idPag)
@@ -79,7 +83,7 @@ public class RelationshipServiceImpl implements RelationshipService {
 
         Long idAcTarget = targetPage.getAcount().getId();
 
-        log.info("New"+idAcTarget+pageOfAc.get().getId());
+        log.info("New" + idAcTarget + pageOfAc.get().getId());
 
         Optional<Relationship> existing = relationshipRepository
                 .findRelationBetween(idAc, pageOfAc.get().getId(), idAcTarget, idPag);
@@ -101,8 +105,8 @@ public class RelationshipServiceImpl implements RelationshipService {
     @Override
     public Relationship deleterelation(Long idAc, Long idPag) {
         Optional<Page> pageOfAc = pageRepository.findByAcount_Id(idAc);
-        if(!pageOfAc.isPresent()){
-                throw new RuntimeException("Không tìm thấy page của tài khoản này");
+        if (!pageOfAc.isPresent()) {
+            throw new RuntimeException("Không tìm thấy page của tài khoản này");
 
         }
 
@@ -111,7 +115,7 @@ public class RelationshipServiceImpl implements RelationshipService {
 
         Long idAcTarget = targetPage.getAcount().getId();
 
-        log.info("New"+idAcTarget+pageOfAc.get().getId());
+        log.info("New" + idAcTarget + pageOfAc.get().getId());
 
         Optional<Relationship> existing = relationshipRepository
                 .findRelationBetween(idAc, pageOfAc.get().getId(), idAcTarget, idPag);
@@ -122,6 +126,46 @@ public class RelationshipServiceImpl implements RelationshipService {
 
         relationshipRepository.delete(existing.get());
         return existing.get();
+    }
+
+    @Override
+    public Relationship getrelation(Long idAc, Long idPag) {
+        log.info("Old" + idAc + idPag);
+        // Lấy page tương ứng với tài khoản gửi
+        Optional<Page> pageOfAc = pageRepository.findByAcount_Id(idAc);
+        if (!pageOfAc.isPresent()) {
+            throw new RuntimeException("Không tìm thấy page của tài khoản này");
+        }
+
+        Page targetPage = pageRepository.findById(idPag)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy page mục tiêu"));
+
+        Long idAcTarget = targetPage.getAcount().getId();
+
+        // Kiểm tra xem mối quan hệ này đã tồn tại hai chiều chưa
+        Optional<Relationship> existing = relationshipRepository
+                .findRelationBetween(idAc, pageOfAc.get().getId(), idAcTarget, idPag);
+
+        if (!existing.isPresent()) {
+            return new Relationship();
+        }
+        return existing.get();
+    }
+
+    @Override
+    public Relationship follow(Long relation, Long idAc, Long idPag, Boolean follow) {
+        Optional<Relationship> relationship = relationshipRepository.findById(relation);
+        if (!relationship.isPresent()) {
+            if (follow == true) {
+                createrelation(idAc, idPag, "THEO_DOI");
+            }
+        }
+        if(relationship.get().getType().equals("THEO_DOI") && follow==false){
+          relationshipRepository.delete(relationship.get());
+          return relationship.get();
+        }
+        relationship.get().setFollow(follow);
+        return relationshipRepository.save(relationship.get());
     }
 
 }

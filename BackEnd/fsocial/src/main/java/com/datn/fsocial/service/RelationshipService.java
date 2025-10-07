@@ -10,4 +10,7 @@ public interface RelationshipService {
     
     Relationship deleterelation(Long idAc,Long idPag);
 
+    Relationship getrelation(Long idAc,Long idPag);
+
+    Relationship follow(Long relation, Long idAc, Long idPag, Boolean follow);
 }

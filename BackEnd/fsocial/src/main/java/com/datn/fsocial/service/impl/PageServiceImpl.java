@@ -1,6 +1,8 @@
 package com.datn.fsocial.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -8,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.request.UpdatePageRequest;
+import com.datn.fsocial.model.response.MyProfile;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.service.PageService;
@@ -33,25 +36,25 @@ public class PageServiceImpl implements PageService {
 
     @Override
     public Page updatePage(Long id, UpdatePageRequest createPageRequest) {
-        // TODO Auto-generated method stub
+      
         throw new UnsupportedOperationException("Unimplemented method 'updatePage'");
     }
 
     @Override
     public List<Page> getAll() {
-        // TODO Auto-generated method stub
+    
         throw new UnsupportedOperationException("Unimplemented method 'getAll'");
     }
 
     @Override
     public List<Page> search(String key) {
-        // TODO Auto-generated method stub
+       
         throw new UnsupportedOperationException("Unimplemented method 'search'");
     }
 
     @Override
     public void delete(Long id) {
-        // TODO Auto-generated method stub
+        
         throw new UnsupportedOperationException("Unimplemented method 'delete'");
     }
 
@@ -62,7 +65,8 @@ public class PageServiceImpl implements PageService {
 
     @Override
     public List<Page> getbyType(Long id, String status) {
-        return pageRepository.getPagesByAccountAndType(id, status);
+
+       return pageRepository.getPagesByAccountAndType(id, status);
     }
 
     @Override
@@ -80,4 +84,58 @@ public class PageServiceImpl implements PageService {
         return pageRepository.findPagesSentFriendRequestToMe(idAc, type);
     }
 
+    public MyProfile mapPageToMyProfile(Page page) {
+        if (page == null)
+            return null;
+
+        MyProfile profile = new MyProfile();
+
+        profile.setId(page.getId());
+        profile.setName(page.getName());
+        profile.setDescription(page.getDescription());
+        profile.setAvatar(page.getAvatar());
+        profile.setCoverPhoto(page.getCoverPhoto());
+        profile.setCreateDate(page.getCreateDate());
+        profile.setType(page.getType());
+        profile.setRegime(page.getRegime());
+        profile.setStatus(page.getStatus());
+        profile.setPhone(page.getPhone());
+        profile.setWebsite(page.getWebsite());
+        profile.setEmail(page.getEmail());
+        profile.setAddress(page.getAddress());
+        profile.setStartDate(page.getStartDate());
+        profile.setStartTime(page.getStartTime());
+        profile.setEndTime(page.getEndTime());
+
+        Optional<Account> account = acountRepository
+                .findById(pageRepository.findByIdAcount(page.getId(), page.getType()));
+        // Mapping account
+        profile.setAcount(account.get());
+
+        // Mapping relationships và posts
+        profile.setRelationships(page.getRelationships());
+        profile.setPosts(page.getPosts());
+
+        return profile;
+    }
+
+    @Override
+    public List<MyProfile> getbyTypeDto(Long id, String status) {
+        List<MyProfile> myProfiles = new ArrayList<>();
+        List<Page> pages = pageRepository.getPagesByAccountAndType(id, status);
+        for (Page page : pages) {
+            myProfiles.add(mapPageToMyProfile(page));
+        }
+        return myProfiles;
+    }
+
+    @Override
+    public MyProfile getPageDto(Long id) {
+        return mapPageToMyProfile(pageRepository.getById(id));
+    }
+
+    @Override
+    public List<Page> getPagesByAccountAndTypeVerPeople(Long idAc, String type) {
+        return pageRepository.getPagesByAccountAndTypeVerPeople(idAc,type);
+    }
 }

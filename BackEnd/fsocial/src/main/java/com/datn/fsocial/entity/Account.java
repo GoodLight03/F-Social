@@ -70,7 +70,8 @@ public class Account {
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Relationship> relationships;
 
-    @JsonBackReference("page-acount")
+    //@JsonBackReference("page-acount")
+    @JsonManagedReference
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Page> pages;
 

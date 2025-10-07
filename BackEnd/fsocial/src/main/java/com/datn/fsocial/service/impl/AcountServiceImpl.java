@@ -1,7 +1,6 @@
 package com.datn.fsocial.service.impl;
 
 import java.text.Normalizer;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,7 +10,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
-import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.request.UpdateUserRequest;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.service.AcountService;
