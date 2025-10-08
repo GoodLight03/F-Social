@@ -93,6 +93,7 @@ public class MessageController {
 
                 lst.add(chatMessage);
             }
+            log.info(lst.toString());
     
             return lst;
 

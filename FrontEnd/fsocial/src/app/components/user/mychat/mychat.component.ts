@@ -11,6 +11,7 @@ import { ChatService } from '../../../services/chat.service';
 import { CommunitiService } from '../../../services/communiti.service';
 import { Conversation } from '../../../models/conversation';
 import { Contact } from '../../../models/contact';
+import { User } from '../../../models/user';
 
 @Component({
   selector: 'app-mychat',
@@ -25,6 +26,8 @@ export class MychatComponent implements OnInit {
   chatConversation!: Conversation;
   text: string = '';
   idMem: number = 0;
+  user!: User;
+  displayname = "";
 
   constructor(private storageService: StorangeService,
     private chatService: ChatService
@@ -42,6 +45,9 @@ export class MychatComponent implements OnInit {
 
   }
   ngOnInit(): void {
+    this.user = this.storangeService.getUser();
+    this.getInForPage();
+
     this.getMem();
 
     this.searchService.keyword$.subscribe(keyword => {
@@ -62,6 +68,7 @@ export class MychatComponent implements OnInit {
     this.conversations = this.communitiService.getConversations();
     if (!this.chatConversation) {
       this.chatConversation = this.communitiService.getChatConversation();
+      console.log(this.chatConversation);
     }
     if (this.conversations.length <= 0) {
 
@@ -81,7 +88,9 @@ export class MychatComponent implements OnInit {
 
   selectChatConversation(conversation: Conversation) {
     this.chatConversation = conversation;
+    console.log('Conver select'+conversation);
     this.idMem = conversation.contact.id;
+    console.log('ID Cover' + this.idMem);
     this.communitiService.selectChatConversation(conversation);
   }
 
@@ -145,8 +154,12 @@ export class MychatComponent implements OnInit {
   updateConver(res: any) {
     res.forEach((mem: any) => {
       const existingConv = this.conversations.find(c => c.contact.id === mem.id);
+    console.log('trạng thái:', existingConv);
 
       const pageName = mem?.acount?.pages?.[0]?.name ?? mem?.name ?? 'Không rõ tên';
+
+      const idS = existingConv ? existingConv.contact.id : mem.id;
+      console.log('id giữ nguyên:', idS);
 
       if (existingConv) {
         existingConv.contact.name = pageName;
@@ -157,7 +170,7 @@ export class MychatComponent implements OnInit {
       } else {
         this.conversations.push({
           contact: {
-            id: mem.id,
+            id: idS,
             name: pageName,
             nickname: mem.nickname,
             photo: mem.photo ?? 'assets/images/default-avatar.png',
@@ -212,5 +225,33 @@ export class MychatComponent implements OnInit {
 
       }
     });
+  }
+
+  getInForPage() {
+    if (this.user && Array.isArray(this.user) && this.user.length > 0) {
+      this.displayname = this.user[0].name;
+
+    } else {
+      const data = window.sessionStorage.getItem("inforpage");
+
+      if (data) {
+        try {
+          const parsed = JSON.parse(data);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            console.log(parsed);
+
+            this.displayname = parsed[0].name;
+
+
+          } else {
+            console.warn('Dữ liệu inforpage rỗng hoặc không hợp lệ:', parsed);
+          }
+        } catch (error) {
+          console.error('Lỗi parse inforpage:', error);
+        }
+      } else {
+        console.warn(' Không có dữ liệu inforpage trong sessionStorage');
+      }
+    }
   }
 }
