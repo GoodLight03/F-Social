@@ -1,16 +1,39 @@
-import { AfterViewInit, Component, OnDestroy } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { PageService } from '../../../services/page.service';
+import { StorangeService } from '../../../services/storange.service';
+import { RelationshipService } from '../../../services/relationship.service';
+import { NotificationService } from '../../../services/notification.service';
+import { CommunitiService } from '../../../services/communiti.service';
+import { Conversation } from '../../../models/conversation';
+import { ShareDataService } from '../../../services/share-data.service';
+import { User } from '../../../models/user';
 
 @Component({
   selector: 'app-feed',
   templateUrl: './feed.component.html',
   styleUrl: './feed.component.css'
 })
-export class FeedComponent implements AfterViewInit, OnDestroy {
+export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
   isFavorite: boolean = false;
   showComment: boolean = false;
+  countRequest = 0;
 
-  constructor(private router: Router) {
+  listMember: Conversation[] = [];
+  contacts: any = [];
+  conversations: Conversation[] = [];
+  chatConversation!: Conversation;
+  user!: User;
+  listPage: any;
+
+  constructor(private router: Router,
+    private pageservice: PageService,
+    private storageService: StorangeService,
+    private relationshipService: RelationshipService,
+    private notificationService: NotificationService,
+    private communitiService: CommunitiService,
+    private shareData: ShareDataService
+  ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
         // Dọn dẹp modal/backdrop nếu còn sót
@@ -20,6 +43,27 @@ export class FeedComponent implements AfterViewInit, OnDestroy {
         document.body.style.paddingRight = '';
       }
     });
+  }
+  ngOnInit(): void {
+    this.user = this.storageService.getUser();
+    this.getPage();
+    setInterval(() => {
+      this.getPage();
+    }, 30000);
+
+    this.communitiService.logout();
+
+    this.communitiService.getContactS().subscribe(contacts => {
+      this.contacts = contacts;
+    });
+
+    this.communitiService.getConversationS().subscribe(convs => {
+      this.conversations = convs;
+      this.listMember = [...convs];
+    });
+
+
+    console.log(this.conversations);
   }
 
   ngAfterViewInit() {
@@ -103,8 +147,53 @@ export class FeedComponent implements AfterViewInit, OnDestroy {
     this.activePostId = 1;
   }
 
+  getPage() {
+    this.pageservice.getPagesByAccountTypeRequest(this.storageService.getUser().id, 'CHO_KET_BAN').subscribe({
+      next: res => {
+        console.log(res);
+        this.countRequest = res.length;
+        this.listPage = res.length > 2 ? res.slice(0, 2) : res;
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
   private removeBackdrop = () => {
     document.querySelectorAll('.modal-backdrop').forEach(e => e.remove());
     document.body.classList.remove('modal-open');
   };
+
+  confirm(idPage: string) {
+    this.relationshipService.update(this.storageService.getUser().id, idPage, 'BAN_BE').subscribe({
+      next: res => {
+        this.notificationService.success('Đã đồng ý kết bạn');
+        console.log(res);
+        this.getPage();
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  delete(idPage: string) {
+    this.relationshipService.delete(this.storageService.getUser().id, idPage).subscribe({
+      next: res => {
+        this.notificationService.success('Đã từ chối kết bạn');
+        console.log(res);
+        this.getPage();
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  sendData(conversation: Conversation) {
+    console.log(conversation);
+    localStorage.setItem('conversation', JSON.stringify(conversation));
+    console.log('conversation' + localStorage.getItem('conversation'));
+    setTimeout(() => this.router.navigate(['/mychat']), 50);
+    //this.router.navigate(['/mychat']);
+  }
+
 }

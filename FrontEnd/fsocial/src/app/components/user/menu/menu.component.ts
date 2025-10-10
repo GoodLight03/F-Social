@@ -93,6 +93,20 @@ export class MenuComponent
       console.log('Total unread in component:', this.countChat);
     });
 
+    this.communitiService.loadNotifications(this.user.id).subscribe();
+
+    this.communitiService.getNotificationSubject().subscribe((noti) => {
+      if (noti) {
+        console.log('Thông báo mới:', noti);
+        // Có thể đẩy vào array hoặc show toast
+        this.notificationService.success(noti.title + ':' + noti.content);
+        //this.toastr.info(noti.content, noti.title);
+
+        //this.notifications.unshift(noti); // thêm vào đầu danh sách
+
+      }
+    });
+
   }
 
 
@@ -104,6 +118,7 @@ export class MenuComponent
     this.acountService.updatejoin(this.name, true).subscribe({
       next: (res) => {
         this.notificationService.success('Đăng xuất thành công!');
+        this.communitiService.logout();
         this.storageService.clean();
         window.sessionStorage.setItem("userdetails", "");
         window.sessionStorage.setItem("XSRF-TOKEN", "");

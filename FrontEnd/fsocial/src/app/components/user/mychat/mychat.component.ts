@@ -1,6 +1,6 @@
 import { RelationshipService } from './../../../services/relationship.service';
 import { StorangeService } from './../../../services/storange.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AcountService } from '../../../services/acount.service';
 import { NotificationService } from '../../../services/notification.service';
 import { PageService } from '../../../services/page.service';
@@ -12,13 +12,14 @@ import { CommunitiService } from '../../../services/communiti.service';
 import { Conversation } from '../../../models/conversation';
 import { Contact } from '../../../models/contact';
 import { User } from '../../../models/user';
+import { ShareDataService } from '../../../services/share-data.service';
 
 @Component({
   selector: 'app-mychat',
   templateUrl: './mychat.component.html',
   styleUrl: './mychat.component.css'
 })
-export class MychatComponent implements OnInit {
+export class MychatComponent implements OnInit, OnDestroy {
 
   listMember: Conversation[] = [];
   contacts: any = [];
@@ -34,6 +35,8 @@ export class MychatComponent implements OnInit {
 
   isSearching = false;
 
+  conversationSL!: Conversation;
+
   userStatus: { [userId: number]: 'online' | 'offline' } = {};
 
   constructor(private storageService: StorangeService,
@@ -47,20 +50,38 @@ export class MychatComponent implements OnInit {
     private route: ActivatedRoute,
     private relationshipService: RelationshipService
     , private communitiService: CommunitiService
-
+    , private shareData: ShareDataService
   ) {
 
   }
+  ngOnDestroy(): void {
+    try {
+      localStorage.removeItem('conversation');
+    } catch (e) {
+      console.warn('localStorage không khả dụng:', e);
+    }
+  }
+
   ngOnInit(): void {
     this.user = this.storangeService.getUser();
     this.getInForPage();
+
+    const data = localStorage.getItem('conversation');
+    console.log('Data: ' + data);
+    if (data) {
+      const conversation = JSON.parse(data);
+      console.log('Nhận data:', conversation);
+      this.selectChatConversation(conversation);
+
+
+    }
+
 
     this.communitiService.getTotalUnread().subscribe(total => {
       this.totalUnread = total;
       console.log('Total unread in component:', this.totalUnread);
     });
 
-    //this.getMem();
 
     this.searchService.keyword$.subscribe(keyword => {
 
@@ -73,16 +94,8 @@ export class MychatComponent implements OnInit {
       this.search(keyword);
     });
 
-    this.communitiService.getContactS().subscribe(contacts => {
-      this.contacts = contacts;
-    });
+    this.communitiService.logout();
 
-    this.communitiService.getConversationS().subscribe(convs => {
-      this.conversations = convs;
-      this.listMember = [...convs];
-    });
-
-    // Nếu chưa có dữ liệu thì login
     // if (!this.conversations || this.conversations.length === 0) {
     //   this.communitiService.login(this.storageService.getUser().id).subscribe();
     // }
@@ -106,9 +119,16 @@ export class MychatComponent implements OnInit {
     //     }
     //   });;
     // }
-    console.log(this.conversations);
-    /*this.chatConversation = this.conversations[0];*/
-    //this.listMember = [...this.conversations];
+
+    this.communitiService.getContactS().subscribe(contacts => {
+      this.contacts = contacts;
+    });
+
+    this.communitiService.getConversationS().subscribe(convs => {
+      this.conversations = convs;
+      this.listMember = [...convs];
+    });
+
   }
 
 

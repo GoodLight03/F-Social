@@ -126,6 +126,7 @@ export class MyprofileComponent implements OnInit {
   addMem() {
     this.chatService.addMember(this.storageService.getUser().id, this.idpageacount).subscribe({
       next: res => {
+        //localStorage.setItem('pageNameSelected',this.name );
         console.log(res);
         this.router.navigate(['/mychat']);
       }, error: err => {

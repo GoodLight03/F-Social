@@ -85,4 +85,16 @@ export class AllpeopleComponent implements OnInit {
       }
     });
   }
+
+  delete(idPage: string) {
+    this.relationshipService.delete(this.storageService.getUser().id, idPage).subscribe({
+      next: res => {
+        this.notificationService.success('Đã hủy kết bạn');
+        console.log(res);
+        this.getPage();
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
 }

@@ -7,7 +7,7 @@ import SockJS from 'sockjs-client';
 import { BehaviorSubject } from 'rxjs';
 import { Observable, throwError } from 'rxjs';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http'
-import { catchError } from 'rxjs/operators';
+import { catchError, tap } from 'rxjs/operators';
 
 import { Router } from '@angular/router';
 
@@ -26,6 +26,8 @@ export class CommunitiService {
     private contacts: Contact[] = [];
     private conversations: Conversation[] = [];
 
+    private notifications: any[] = [];
+
     private conversationsSubject = new BehaviorSubject<Conversation[]>([]);
     private contactsSubject = new BehaviorSubject<Contact[]>([]);
 
@@ -35,6 +37,7 @@ export class CommunitiService {
 
     private totalUnreadSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
+    private notificationSubject: BehaviorSubject<any | null> = new BehaviorSubject<any | null>(null);
 
     constructor(private httpClient: HttpClient, private router: Router) {
 
@@ -80,8 +83,14 @@ export class CommunitiService {
                 //this.stompClient.send(`/app/status/${id}`, {}, JSON.stringify({ userId: this.id, status: 'online' }));
                 this.joinRoom(id);
                 this.receivedMessage();
-                // this.router.navigate(['']);
-                observer.next(true); // Emite um valor vazio para indicar sucesso
+                this.subscribeNotifications(id);
+
+                // Subscribe các nhóm user thuộc về
+                // const groupIds = this.user.groups.map(g => g.id);
+                // this.subscribeGroups(groupIds);
+
+
+                observer.next(true);
                 observer.complete();
             }, (error) => {
                 observer.error(error);
@@ -175,12 +184,14 @@ export class CommunitiService {
                     this.conversations.unshift(conversation);
                     conversation.viewed = false;
 
+                    this.conversationsSubject.next([...this.conversations]);
+
                     const currentTotal = this.totalUnreadSubject.value;
                     this.totalUnreadSubject.next(currentTotal + 1);
                 }
                 else {
                     this.anonymousContact(message.idConver, this.id).subscribe((data: Contact) => {
-                        if (data) {
+                        if (data && data.id && data.name) {
                             console.log(data);
                             this.addContactInArray(data, true);
                             const conversation: Conversation = {
@@ -190,6 +201,8 @@ export class CommunitiService {
                                 viewed: false
                             }
                             this.conversations.push(conversation);
+                            this.conversationsSubject.next([...this.conversations]);
+
 
                             const currentTotal = this.totalUnreadSubject.value;
                             this.totalUnreadSubject.next(currentTotal + 1);
@@ -305,5 +318,118 @@ export class CommunitiService {
     getChatConversation() {
         return this.chatConversation;
     }
+
+
+    // NOTIFY
+
+
+    getNotificationSubject(): Observable<any> {
+        return this.notificationSubject.asObservable();
+    }
+
+    getNotifications(): Observable<any[]> {
+        return this.notificationSubject.asObservable();
+    }
+
+    loadNotifications(userId: number): Observable<any[]> {
+        return this.httpClient.get<any[]>(`${this.apiURL}api/notifications/${userId}`).pipe(
+            tap((data) => {
+                this.notifications = data;
+                this.notificationSubject.next([...this.notifications]);
+            }),
+            catchError(this.errorHandler)
+        );
+    }
+
+    subscribeNotifications(userId: number) {
+        // Mỗi user sẽ có 1 kênh riêng nhận thông báo
+        console.log(`🛰️ Đăng ký nhận thông báo cho userId: ${userId}`);
+
+        this.stompClient.connect({}, () => {
+            this.stompClient.subscribe(`/topic/notify/${userId}`, (msg: any) => {
+                const notification = JSON.parse(msg.body);
+                console.log(' Nhận thông báo:', notification);
+                this.notificationSubject.next(notification);
+            });
+
+            // Ngoài ra, nếu muốn nhận thông báo chung cho toàn hệ thống
+            this.stompClient.subscribe(`/topic/notify/all`, (msg: any) => {
+                const notification = JSON.parse(msg.body);
+                console.log(' Nhận thông báo toàn hệ thống:', notification);
+                this.notificationSubject.next(notification);
+            });
+        });
+    }
+
+    sendNotificationToUser(userId: number, title: string, content: string) {
+        const notification = {
+            title: title,
+            content: content,
+            time: new Date().toISOString(),
+            toUser: userId
+        };
+        this.stompClient.send(`/app/notify/${userId}`, {}, JSON.stringify(notification));
+    }
+
+    sendNotificationToAll(title: string, content: string) {
+        const notification = {
+            title: title,
+            content: content,
+            time: new Date().toISOString(),
+            toUser: 'ALL'
+        };
+        this.stompClient.send(`/app/notify/all`, {}, JSON.stringify(notification));
+    }
+
+    saveNotificationToServer(notification: any): Observable<any> {
+        return this.httpClient.post(this.apiURL + 'api/notifications/save', notification)
+            .pipe(
+                catchError(this.errorHandler)
+            );
+    }
+
+    //Nhóm??? 
+
+    // this.user.groups.forEach(group => {
+    //     this.subscribeGroupNotifications(group.id);
+    // });
+
+    subscribeGroups(groupIds: number[]) {
+        if (!this.stompClient || !this.stompClient.connected) {
+            console.warn(" Socket chưa sẵn sàng, chưa thể subscribe nhóm.");
+            return;
+        }
+
+        groupIds.forEach(groupId => {
+            console.log(`Đăng ký nhóm ${groupId}`);
+            this.stompClient.subscribe(`/topic/notify/group/${groupId}`, (msg: any) => {
+                const notification = JSON.parse(msg.body);
+                console.log(` Nhận thông báo từ nhóm ${groupId}:`, notification);
+                this.notificationSubject.next(notification);
+            });
+        });
+    }
+
+    sendNotificationToGroup(groupId: number, title: string, content: string) {
+        const notification = {
+            title: title,
+            content: content,
+            time: new Date().toISOString(),
+            toGroup: groupId
+        };
+        this.stompClient.send(`/app/notify/group/${groupId}`, {}, JSON.stringify(notification));
+    }
+
+    //Rời nhóm
+    // unsubscribeGroup(groupId: number) {
+    //     if (this.stompClient) {
+    //         const subscription = this.groupSubscriptions[groupId];
+    //         if (subscription) {
+    //             subscription.unsubscribe();
+    //             delete this.groupSubscriptions[groupId];
+    //             console.log(` Hủy đăng ký nhóm ${groupId}`);
+    //         }
+    //     }
+    // }
 
 }
