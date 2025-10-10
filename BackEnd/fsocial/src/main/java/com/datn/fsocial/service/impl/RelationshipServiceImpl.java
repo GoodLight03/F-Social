@@ -6,11 +6,13 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Relationship;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.RelationshipRepository;
+import com.datn.fsocial.service.MemberService;
 import com.datn.fsocial.service.RelationshipService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +29,9 @@ public class RelationshipServiceImpl implements RelationshipService {
 
     @Autowired
     private PageRepository pageRepository;
+
+    @Autowired
+    private MemberService memberService;
 
     @Override
     public Relationship createrelation(Long idAc, Long idPag, String status) {
@@ -88,15 +93,35 @@ public class RelationshipServiceImpl implements RelationshipService {
         Optional<Relationship> existing = relationshipRepository
                 .findRelationBetween(idAc, pageOfAc.get().getId(), idAcTarget, idPag);
 
+        log.info("Status" + existing.get().getType());
         if (!existing.isPresent()) {
             throw new RuntimeException("Quan hệ không tồn tại giữa hai tài khoản này");
         }
-        existing.get().setType(status);
-        if (status.equals("THEO_DOI") || status.equals("BAN_BE")) {
+        if ("CHAN".equals(status)) {
+            if (existing.get().getAcount().getId() != idAc) {
+                log.info("Hoán đổi: Người chặn phải là acount, hoán đổi lại...");
+                Account tempAcount = existing.get().getAcount();
+                Page tempPage = existing.get().getPage();
+
+                // Đảo ngược
+                existing.get().setAcount(tempPage.getAcount()); // Người thực hiện chặn
+                existing.get().setPage(tempAcount.getPages().get(0)); // Người bị chặn là page của người gửi ban đầu
+
+                log.info("Sau hoán đổi: acountId={}, pageId={}",
+                        existing.get().getAcount().getId(), existing.get().getPage().getId());
+                memberService.removeBothMembers(existing.get().getAcount().getId(), idAc);
+            } else {
+                memberService.removeBothMembers(existing.get().getPage().getAcount().getId(), idAc);
+            }
+
+            existing.get().setFollow(false);
+        } else if (status.equals("THEO_DOI") || status.equals("BAN_BE")) {
             existing.get().setFollow(true);
         } else {
             existing.get().setFollow(false);
         }
+
+        existing.get().setType(status);
         existing.get().setCreateUpdate(new Date());
 
         return relationshipRepository.save(existing.get());
@@ -160,9 +185,9 @@ public class RelationshipServiceImpl implements RelationshipService {
                 createrelation(idAc, idPag, "THEO_DOI");
             }
         }
-        if(relationship.get().getType().equals("THEO_DOI") && follow==false){
-          relationshipRepository.delete(relationship.get());
-          return relationship.get();
+        if (relationship.get().getType().equals("THEO_DOI") && follow == false) {
+            relationshipRepository.delete(relationship.get());
+            return relationship.get();
         }
         relationship.get().setFollow(follow);
         return relationshipRepository.save(relationship.get());

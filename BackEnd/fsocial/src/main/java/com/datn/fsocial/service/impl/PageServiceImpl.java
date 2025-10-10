@@ -138,4 +138,9 @@ public class PageServiceImpl implements PageService {
     public List<Page> getPagesByAccountAndTypeVerPeople(Long idAc, String type) {
         return pageRepository.getPagesByAccountAndTypeVerPeople(idAc,type);
     }
+
+    @Override
+    public List<Page> getPagesByAccountAndTypeAndRelationBlock(Long acountId, String type) {
+        return pageRepository.getPagesByAccountAndTypeAndRelation(acountId,type);
+    }
 }

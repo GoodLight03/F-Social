@@ -17,6 +17,7 @@ import com.datn.fsocial.repository.ConversationRepository;
 import com.datn.fsocial.repository.MemberRepository;
 import com.datn.fsocial.service.ConversationService;
 import com.datn.fsocial.service.MemberService;
+import com.datn.fsocial.service.RelationshipService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -36,8 +37,8 @@ public class MemberServiceImpl implements MemberService {
     public boolean addmember(Long idAc, Long mem2) {
         Optional<Conversation> conversation = conversationService.getConver(idAc, mem2);
         if (conversation.isPresent()) {
-            for(Member member: conversation.get().getMembers()){
-                if(member.getStatus().equals("REMOVE")){
+            for (Member member : conversation.get().getMembers()) {
+                if (member.getStatus().equals("REMOVE")) {
                     member.setStatus("CREATE");
                 }
             }
@@ -64,7 +65,7 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public Member removechat(Long idmem) {
-        log.info("font"+idmem);
+        log.info("font" + idmem);
         Member m1 = memberRepository.findById(idmem).get();
         m1.setStatus("REMOVE");
         return memberRepository.save(m1);
@@ -77,13 +78,25 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public List<Member> search(Long idmem, String name) {
-        List<Member> list= memberRepository.findMembersInSameConversations(idmem);
+        List<Member> list = memberRepository.findMembersInSameConversations(idmem);
 
         List<Member> filteredList = list.stream()
-        .filter(member -> member.getAcount().getPages().get(0).getName() != null && member.getAcount().getPages().get(0).getName().toLowerCase().contains(name.toLowerCase()))
-        .collect(Collectors.toList());
-        
+                .filter(member -> member.getAcount().getPages().get(0).getName() != null
+                        && member.getAcount().getPages().get(0).getName().toLowerCase().contains(name.toLowerCase()))
+                .collect(Collectors.toList());
+
         return filteredList;
+    }
+
+    @Override
+    public void removeBothMembers(Long acc1, Long acc2) {
+        log.info(acc1 + acc2 + "'ACRM'");
+        List<Long> convIds = memberRepository.findConversationIdsByAccounts(acc1, acc2);
+        if (!convIds.isEmpty()) {
+            for (Long convId : convIds) {
+                memberRepository.removeBothMembers(convId, acc1, acc2);
+            }
+        }
     }
 
 }

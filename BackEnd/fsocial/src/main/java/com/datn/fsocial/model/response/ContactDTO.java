@@ -16,5 +16,8 @@ public class ContactDTO {
 	private String name;
 	private String photo;
 	private String status;
+	private Long idCon;
+	private Long idCus;
+	private Long idPg;
 }
 

@@ -2,6 +2,8 @@ package com.datn.fsocial.service;
 
 import java.util.List;
 
+import org.springframework.data.repository.query.Param;
+
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.request.UpdatePageRequest;
 import com.datn.fsocial.model.response.MyProfile;
@@ -32,4 +34,6 @@ public interface PageService {
     public List<Page> getPagesByAccountAndType(Long idAc, String type);
 
     public List<Page> getPagesByAccountAndTypeVerPeople(Long idAc, String type);
+
+     List<Page> getPagesByAccountAndTypeAndRelationBlock(Long acountId,String type);
 }

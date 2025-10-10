@@ -69,7 +69,7 @@ public class PageController {
         page.setEndTime(endTime);
         page.setCreateDate(new Date());
         try {
-            pageService.createPage(idac,page);
+            pageService.createPage(idac, page);
             return ResponseEntity.ok(new MessageResponse("Page registered successfully!"));
 
         } catch (Exception e) {
@@ -80,14 +80,14 @@ public class PageController {
 
     @PutMapping("/update/{id}")
     public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Page page) {
-        //pageService.updatePage(id, page);
+        // pageService.updatePage(id, page);
         return ResponseEntity.ok(new MessageResponse("Page update successfully!"));
     }
 
     @GetMapping("/getbyType/{id}/{type}")
     public ResponseEntity<?> getbyType(@PathVariable Long id, @PathVariable String type) {
-        
-        //return ResponseEntity.ok(pageService.getbyType(id, type));
+
+        // return ResponseEntity.ok(pageService.getbyType(id, type));
         return ResponseEntity.ok(pageService.getbyTypeDto(id, type));
     }
 
@@ -112,18 +112,18 @@ public class PageController {
 
     @GetMapping("/get/{id}")
     public ResponseEntity<?> getById(@PathVariable("id") Long id) {
-        //Page Page = pageService.getPage(id);
+        // Page Page = pageService.getPage(id);
         MyProfile Page = pageService.getPageDto(id);
         return ResponseEntity.ok(Page);
     }
 
     @GetMapping("/search/{id}/{key}")
-    public ResponseEntity<List<Page>> search(@PathVariable("id") Long id,@PathVariable("key") String key) {
-        List<Page> all = pageService.findFriendsOrRelatedProfiles(id,key);
+    public ResponseEntity<List<Page>> search(@PathVariable("id") Long id, @PathVariable("key") String key) {
+        List<Page> all = pageService.findFriendsOrRelatedProfiles(id, key);
         return ResponseEntity.ok(all);
     }
 
-     @GetMapping("/pages")
+    @GetMapping("/pages")
     public ResponseEntity<List<Page>> getPagesByAccountAndType(
             @RequestParam Long idAc,
             @RequestParam String type) {
@@ -138,6 +138,17 @@ public class PageController {
             @RequestParam String type) {
 
         List<Page> pages = pageService.getPagesByAccountAndType(idAc, type);
+        return ResponseEntity.ok(pages);
+    }
+
+    @GetMapping("/block")
+    public ResponseEntity<List<Page>> getPagesByAccountAndTypeuntAndTypeBlock(
+            @RequestParam Long idAc,
+            @RequestParam String type) {
+
+        log.info("type+" + idAc + type);
+
+        List<Page> pages = pageService.getPagesByAccountAndTypeAndRelationBlock(idAc, type);
         return ResponseEntity.ok(pages);
     }
 }

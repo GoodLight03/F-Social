@@ -11,4 +11,6 @@ public interface MemberService {
     List<Member> getMembersWithShareConversations(Long myMemberId);
 
     public List<Member> search(Long idmem, String name);
+
+    void removeBothMembers(Long acc1,Long acc2);
 }

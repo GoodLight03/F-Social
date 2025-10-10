@@ -15,73 +15,73 @@ public interface PageRepository extends JpaRepository<Page, Long> {
             @Param("type") String type);
 
     @Query("""
-                          SELECT p
-                          FROM Page p
-                          JOIN p.acount a
-                          LEFT JOIN Student s ON s.acount = a
-                          LEFT JOIN Lecturer l ON l.acount = a
-                          LEFT JOIN Classroom c ON c = s.classroom
-                          LEFT JOIN Faculty f ON f = c.faculty OR f = l.faculty
-                          WHERE p.type = 'PROFILE'
-                            AND (a.role = 'ROLE_STUDENT' OR a.role = 'ROLE_LECTURER')
-                            AND a.id <> :currentAccountId
-                              AND (
-                                NOT EXISTS (
-                                    SELECT 1
-                                    FROM Relationship r
-                                    WHERE
-                                        (
-                                            (r.acount.id = :currentAccountId AND r.page.id = p.id)
-                                            OR
-                                            (
-                                            r.acount.id = a.id
-                                            AND r.page.id = (
-                                            SELECT p2.id
-                                            FROM Page p2
-                                            WHERE p2.acount.id = :currentAccountId
-                                            AND p2.type = 'PROFILE'
-                                                )
-                                            )
-                                        )
-                                    )
-                            OR EXISTS (
-                                    SELECT 1
-                                    FROM Relationship r2
-                                    WHERE (
-                                        (r2.acount.id = :currentAccountId AND r2.page.id = p.id)
-                                    OR (
-                                        r2.acount.id = a.id
-                                        AND r2.page.id = (
-                                        SELECT p3.id
-                                        FROM Page p3
-                                        WHERE p3.acount.id = :currentAccountId
-                                        AND p3.type = 'PROFILE'
-                                            )
-                                        )
-                                    )
-                                    AND r2.type = 'THEO_DOI'
-                                )
-                            )
-                          ORDER BY
-                              CASE
-                                  WHEN a.role = 'ROLE_STUDENT' AND s.classroom.id = (
-                                      SELECT s2.classroom.id FROM Student s2 WHERE s2.acount.id = :currentAccountId
-                                  ) THEN 1
-                                  WHEN a.role = 'ROLE_STUDENT' AND f.id = (
-                                      SELECT f2.id FROM Faculty f2
-                                      JOIN Student s3 ON s3.classroom.faculty = f2
-                                      WHERE s3.acount.id = :currentAccountId
-                                  ) THEN 2
-                                  WHEN a.role = 'ROLE_LECTURER' AND f.id = (
-                                      SELECT f3.id FROM Faculty f3
-                                      JOIN Student s4 ON s4.classroom.faculty = f3
-                                      WHERE s4.acount.id = :currentAccountId
-                                  ) THEN 3
-                                  ELSE 4
-                              END,
-                              s.classroom.name ASC,
-                              a.username ASC
-                          """)
+            SELECT p
+            FROM Page p
+            JOIN p.acount a
+            LEFT JOIN Student s ON s.acount = a
+            LEFT JOIN Lecturer l ON l.acount = a
+            LEFT JOIN Classroom c ON c = s.classroom
+            LEFT JOIN Faculty f ON f = c.faculty OR f = l.faculty
+            WHERE p.type = 'PROFILE'
+              AND (a.role = 'ROLE_STUDENT' OR a.role = 'ROLE_LECTURER')
+              AND a.id <> :currentAccountId
+                AND (
+                  NOT EXISTS (
+                      SELECT 1
+                      FROM Relationship r
+                      WHERE
+                          (
+                              (r.acount.id = :currentAccountId AND r.page.id = p.id)
+                              OR
+                              (
+                              r.acount.id = a.id
+                              AND r.page.id = (
+                              SELECT p2.id
+                              FROM Page p2
+                              WHERE p2.acount.id = :currentAccountId
+                              AND p2.type = 'PROFILE'
+                                  )
+                              )
+                          )
+                      )
+              OR EXISTS (
+                      SELECT 1
+                      FROM Relationship r2
+                      WHERE (
+                          (r2.acount.id = :currentAccountId AND r2.page.id = p.id)
+                      OR (
+                          r2.acount.id = a.id
+                          AND r2.page.id = (
+                          SELECT p3.id
+                          FROM Page p3
+                          WHERE p3.acount.id = :currentAccountId
+                          AND p3.type = 'PROFILE'
+                              )
+                          )
+                      )
+                      AND r2.type = 'THEO_DOI'
+                  )
+              )
+            ORDER BY
+                CASE
+                    WHEN a.role = 'ROLE_STUDENT' AND s.classroom.id = (
+                        SELECT s2.classroom.id FROM Student s2 WHERE s2.acount.id = :currentAccountId
+                    ) THEN 1
+                    WHEN a.role = 'ROLE_STUDENT' AND f.id = (
+                        SELECT f2.id FROM Faculty f2
+                        JOIN Student s3 ON s3.classroom.faculty = f2
+                        WHERE s3.acount.id = :currentAccountId
+                    ) THEN 2
+                    WHEN a.role = 'ROLE_LECTURER' AND f.id = (
+                        SELECT f3.id FROM Faculty f3
+                        JOIN Student s4 ON s4.classroom.faculty = f3
+                        WHERE s4.acount.id = :currentAccountId
+                    ) THEN 3
+                    ELSE 4
+                END,
+                s.classroom.name ASC,
+                a.username ASC
+            """)
     List<Page> findPersonalPagesOrdered(@Param("currentAccountId") Long currentAccountId);
 
     @Query("""
@@ -209,4 +209,15 @@ public interface PageRepository extends JpaRepository<Page, Long> {
                 )
             """)
     List<Page> getPagesByAccountAndTypeVerPeople(@Param("idAc") Long idAc, @Param("type") String type);
+
+    @Query("""
+                SELECT DISTINCT p
+                FROM Relationship r
+                JOIN r.page p
+                WHERE r.acount.id = :acountId
+                  AND r.type = :type
+            """)
+    List<Page> getPagesByAccountAndTypeAndRelation(
+            @Param("acountId") Long acountId,
+            @Param("type") String type);
 }

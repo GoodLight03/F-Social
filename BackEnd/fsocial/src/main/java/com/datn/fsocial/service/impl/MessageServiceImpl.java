@@ -68,20 +68,14 @@ public class MessageServiceImpl implements MessageService {
         List<ContactDTO> contactDTOList = new ArrayList<>();
         for (Conversation conversation : conversations) {
             for (Member member : conversation.getMembers()) {
-                // if (member.getAcount().equals(idAc)) {
-                //     ContactDTO contactDTO = ContactDTO.builder()
-                //             .id(conversation.getId())
-                //             .name(member.getAcount().getPages().get(0).getName())
-                //             .photo(member.getAcount().getPages().get(0).getAvatar())
-                //             .build();
-
-                //     contactDTOList.add(contactDTO);
-                // } else 
                 if(member.getAcount().getId() !=idAc && member.getStatus().equals("CREATE")){
                     ContactDTO contactDTO = ContactDTO.builder()
-                            .id(conversation.getId())
+                            .id(member.getId())
                             .name(member.getAcount().getPages().get(0).getName())
                             .photo(member.getAcount().getPages().get(0).getAvatar())
+                            .idCon(conversation.getId())
+                            .idPg(member.getAcount().getPages().get(0).getId())
+                            .idCus(member.getAcount().getId())
                             .build();
 
                     contactDTOList.add(contactDTO);
@@ -93,9 +87,28 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
-    public ContactDTO anonymousContact(String telephone) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'anonymousContact'");
+    public ContactDTO anonymousContact(Long idCover,Long idAc) {
+        HashSet<Conversation> conversations = conversationRepository.getConversationsByUser(idAc);
+        if (conversations.isEmpty()) {
+            return null;
+        }
+        ContactDTO contactDTO=new ContactDTO();
+        for (Conversation conversation : conversations) {
+            for (Member member : conversation.getMembers()) {
+                if(member.getAcount().getId() !=idAc && member.getStatus().equals("CREATE")){
+                    contactDTO = ContactDTO.builder()
+                            .id(member.getId())
+                            .name(member.getAcount().getPages().get(0).getName())
+                            .photo(member.getAcount().getPages().get(0).getAvatar())
+                            .idCon(conversation.getId())
+                            .idPg(member.getAcount().getPages().get(0).getId())
+                            .idCus(member.getAcount().getId())
+                            .build();
+
+                }
+            }
+        }
+        return contactDTO;
     }
 
 }

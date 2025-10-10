@@ -63,7 +63,7 @@ public class MessageController {
         message2.setIdacount(idacount);
         message2.setIdchat(chatId);
         message2.setReplymessage(message);
-        log.info(message2.toString());
+        log.info("Add Mess"+message2.toString());
         return new ResponseEntity<Conversation>(messageService.addMessage(message2), org.springframework.http.HttpStatus.OK);
     }
 
@@ -72,14 +72,14 @@ public class MessageController {
         return ResponseEntity.ok(messageService.findUserContacts(id));
     }
 
-    // @GetMapping(path = "/anonymous/{id}")
-    // public ResponseEntity <ContactDTO> getAnonymousContact(@PathVariable String id){
-    //     return ResponseEntity.ok(chatService.anonymousContact(id));
-    // }
+    @GetMapping(path = "/anonymous/{idCover}/{id}")
+    public ResponseEntity <ContactDTO> getAnonymousContact(@PathVariable Long idCover,@PathVariable Long id){
+        return ResponseEntity.ok(messageService.anonymousContact(idCover,id));
+    }
 
     @GetMapping("/getChatMessage/{id}")
     public List<ChatMessage> Getchat(@PathVariable Long id) {
-            
+            log.info(id.toString());
             Conversation chat=conversationService.getById(id);
             List<ChatMessage> lst=new ArrayList<>();
             for (Message message3 : chat.getMessages()) {

@@ -3,6 +3,8 @@ package com.datn.fsocial.service;
 import java.util.HashSet;
 import java.util.List;
 
+import org.springframework.data.repository.query.Param;
+
 import com.datn.fsocial.entity.Conversation;
 import com.datn.fsocial.model.request.CreateMessageRequest;
 import com.datn.fsocial.model.response.ContactDTO;
@@ -13,5 +15,7 @@ public interface MessageService {
 
     List<ContactDTO> findUserContacts(Long idAc);
 
-    ContactDTO anonymousContact(String telephone);
+    ContactDTO anonymousContact(Long idCover,Long idAc);
+
+
 }
