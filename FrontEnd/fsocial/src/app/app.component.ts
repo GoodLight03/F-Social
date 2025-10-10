@@ -44,7 +44,7 @@ export class AppComponent {
         const reloadPatterns: (RegExp | string)[] = [
           /^\/myprofile\/\d+\/mypost$/,
           '/feed',
-          '/group',
+          '/mychat',
           '/post'
         ];
 

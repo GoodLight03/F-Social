@@ -8,6 +8,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { PageService } from '../../../services/page.service';
 import { SearchService } from '../../../services/search.service';
 import { ConfirmDialogService } from '../../../services/dialog.service';
+import { CommunitiService } from '../../../services/communiti.service';
 
 @Component({
   selector: 'app-allpeople',
@@ -28,6 +29,7 @@ export class AllpeopleComponent implements OnInit {
     private searchService: SearchService,
     private relationshipService: RelationshipService
     , private dialogService: ConfirmDialogService
+    , private communitiService: CommunitiService
   ) {
 
   }
@@ -61,6 +63,7 @@ export class AllpeopleComponent implements OnInit {
       next: res => {
         this.notificationService.success('Đã chặn thành công');
         console.log(res);
+        this.communitiService.logout();
         this.getPage();
       }, error: err => {
         this.notificationService.error('Đã chặn thất bại');

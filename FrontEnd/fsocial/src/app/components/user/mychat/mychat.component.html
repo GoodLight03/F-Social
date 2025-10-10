@@ -1,3 +1,6 @@
+<div class="preloader align-items-center justify-content-center">
+    <span class="loader"></span>
+</div>
 <app-dialogglobal></app-dialogglobal>
 <app-menu></app-menu>
 <main class="main-content">
@@ -26,33 +29,61 @@
                                             <img class="avatar-img max-un" src="assets/images/avatar-1.png"
                                                 alt="avatar">
                                         </div>
-                                        <div class="info-area" >
-                                            <h6 class="m-0">Chat by {{displayname}}</h6>
+                                        <div class="info-area">
+                                            <h6 class="m-0">{{displayname}}</h6>
                                         </div>
                                     </div>
-                                 
+
                                 </div>
-                                <!-- <form action="#" class="input-area py-2 d-flex align-items-center">
-                                    <i class="material-symbols-outlined mat-icon">search</i>
-                                    <input type="text" placeholder="Search" autocomplete="off">
-                                </form> -->
                             </div>
                             <div class="header-menu cus-scrollbar">
                                 <div class="single-item messages-area pb-5">
-                                    <div class="text-start d-flex justify-content-between chat-single active p-4 mb-2" *ngFor="let item of conversations"
+                                    <div class="text-start d-flex justify-content-between chat-single active p-4 mb-2"
+                                        *ngFor="let item of (isSearching ? listMember : conversations)"
                                         (click)="selectChatConversation(item); changeToChat()">
-                                        <div class="d-flex gap-2 align-items-center" >
+                                        <div class="d-flex gap-2 align-items-center">
                                             <div class="avatar">
                                                 <img class="avatar-img max-un" src="assets/images/avatar-7.png"
                                                     alt="avatar">
                                             </div>
                                             <div class="text-area">
-                                                <div 
-                                                    class="title-area position-relative d-inline-flex align-items-center" (click)="selectChatConversation(item)">
-                                                    <h6 class="m-0 d-inline-flex">{{item.contact.name}}</h6>
+                                                <div class="title-area position-relative d-inline-flex align-items-center"
+                                                    (click)="selectChatConversation(item)">
+                                                    <h6 class="m-0 d-inline-flex" title="{{item.contact.name}}">{{
+                                                        item.contact.name.length > 20 ?
+                                                        item.contact.name.substring(0, 19) + '...' : item.contact.name
+                                                        }}</h6>
                                                     <span class="abs-area position-absolute d-center mdtxt">3</span>
                                                 </div>
-                                                <p class="mdtxt sms">Amet minim mollit non....</p>
+
+                                                <div
+                                                    style="margin-top: 0.3rem; width: 100%; display: flex; align-items: center;">
+                                                    <div style="width: 10%; margin-right: 20px;">
+                                                        <p *ngIf="item.messages.length>0 && item.messages[item.messages.length-1].iduser != user.id"
+                                                            class="circle blue" style="margin: 0;"></p>
+                                                    </div>
+
+                                                    <div style="width: 90%;">
+                                                        <p class="mdtxt sms" *ngIf="item.messages.length>0"
+                                                            [ngStyle]="{'font-weight': item.messages[item.messages.length - 1].user != user.username ? '600' : '400',
+                                                            'color': item.messages[item.messages.length - 1].iduser != user.id ? '#0085FF':'#9ca3af'}">
+                                                            <ng-container *ngIf="item.lastMessage; else noLast">
+                                                                {{ item.lastMessage.length > 20
+                                                                ? item.lastMessage.substring(0, 20) + '...'
+                                                                : item.lastMessage }}
+                                                            </ng-container>
+                                                            <ng-template #noLast>
+                                                                {{
+                                                                item.messages[item.messages.length - 1].message.length >
+                                                                20
+                                                                ? item.messages[item.messages.length -
+                                                                1].message.substring(0, 20) + '...'
+                                                                : item.messages[item.messages.length - 1].message
+                                                                }}
+                                                            </ng-template>
+                                                        </p>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="btn-group cus-dropdown dropend">
@@ -61,15 +92,9 @@
                                                 <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
                                             </button>
                                             <ul class="dropdown-menu p-4 pt-2">
-                                                <!-- <li>
-                                                    <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                        <i class="material-symbols-outlined mat-icon"> person_remove
-                                                        </i>
-                                                        <span>Unfollow</span>
-                                                    </a>
-                                                </li> -->
                                                 <li>
-                                                    <a class="droplist d-flex align-items-center gap-2" (click)="removeMem(item)">
+                                                    <a class="droplist d-flex align-items-center gap-2"
+                                                        (click)="removeMem(item)">
                                                         <i class="material-symbols-outlined mat-icon"> hide_source </i>
                                                         <span>Hide Contact</span>
                                                     </a>
@@ -90,7 +115,12 @@
                             <div class="d-flex gap-4 align-items-center">
                                 <img src="assets/images/avatar-2.png" alt="image">
                                 <div class="profile-status">
-                                    <h5 class="m-0"><a href="public-profile-post.html" class="m-0" *ngIf="(mobile && chatVisibility) || desktop && chatConversation">{{chatConversation.contact.name}}</a></h5>
+                                    <h5 class="m-0"><a href="public-profile-post.html" class="m-0"
+                                            *ngIf="desktop && !chatConversation">Chat By {{displayname}}</a>
+                                    </h5>
+                                    <h5 class="m-0"><a href="javascript:void(0)" routerLink="/myprofile/{{chatConversation.contact.idPg}}" routerLinkActive="active" class="m-0"
+                                            *ngIf="(mobile && chatVisibility) || desktop && chatConversation">{{chatConversation.contact.name}}</a>
+                                    </h5>
                                     <span class="mdtxt">online</span>
                                 </div>
                             </div>
@@ -99,125 +129,35 @@
                                 <a href="#"><i class="material-symbols-outlined mat-icon"> videocam </i></a>
                             </div>
                         </div>
-                        <ul class="py-4 px-5 cus-scrollbar bottom-0 main-chat-box">
-                            <li class="you">
-                                <div class="entete">
-                                    <img src="assets/images/avatar-2.png" alt="image">
-                                </div>
-                                <div class="message">
-                                    <p>Hello! Have you seen my backpack anywhere in office?</p>
-                                    <span class="mdtxt">10:42</span>
-                                </div>
-                            </li>
-                            <li class="me">
-                                <div class="message">
-                                    <p>No, There is no backpack in office.</p>
-                                    <span class="mdtxt">10:43</span>
-                                </div>
-                                <div class="entete">
-                                    <img src="assets/images/avatar-1.png" alt="image">
-                                </div>
-                            </li>
-                            <li class="me">
-                                <div class="message">
-                                    <p>Thank you for work, see you!</p>
-                                    <span class="mdtxt">10:43</span>
-                                </div>
-                                <div class="entete">
-                                    <img src="assets/images/avatar-1.png" alt="image">
-                                </div>
-                            </li>
-                            <li class="you">
-                                <div class="entete">
-                                    <img src="assets/images/avatar-2.png" alt="image">
-                                </div>
-                                <div class="message">
-                                    <p>It is a long established fact that a reader will be distracted by the readable
-                                        content of
-                                        a page when looking at its layout.</p>
-                                    <span class="mdtxt">10:44</span>
-                                </div>
-                            </li>
-                            <li class="me">
-                                <div class="message">
-                                    <p>Many desktop publishing packages and web page editors now</p>
-                                    <span class="mdtxt">10:45</span>
-                                </div>
-                                <div class="entete">
-                                    <img src="assets/images/avatar-1.png" alt="image">
-                                </div>
-                            </li>
-                            <li class="you">
-                                <div class="entete">
-                                    <img src="assets/images/avatar-2.png" alt="image">
-                                </div>
-                                <div class="message">
-                                    <p>A page when looking at its layout.</p>
-                                    <span class="mdtxt">10:46</span>
-                                </div>
-                            </li>
-                            <li class="me">
-                                <div class="message">
-                                    <p>It was nice talking to you</p>
-                                    <span class="mdtxt">10:47</span>
-                                </div>
-                                <div class="entete">
-                                    <img src="assets/images/avatar-1.png" alt="image">
-                                </div>
-                            </li>
-                            <li class="you">
-                                <div class="entete">
-                                    <img src="assets/images/avatar-2.png" alt="image">
-                                </div>
-                                <div class="message">
-                                    <p>What time is it?</p>
-                                    <span class="mdtxt">10:48</span>
-                                </div>
-                            </li>
-                            <li class="me">
-                                <div class="message">
-                                    <p>It is 11 o'clock</p>
-                                    <span class="mdtxt">11:00</span>
-                                </div>
-                                <div class="entete">
-                                    <img src="assets/images/avatar-1.png" alt="image">
-                                </div>
-                            </li>
-                            <li class="you">
-                                <div class="entete">
-                                    <img src="assets/images/avatar-2.png" alt="image">
-                                </div>
-                                <div class="message">
-                                    <p>I am late</p>
-                                    <span class="mdtxt">11:42</span>
-                                </div>
-                            </li>
-                            <li class="me">
-                                <div class="message">
-                                    <p>I have to go now</p>
-                                    <span class="mdtxt">11:45</span>
-                                </div>
-                                <div class="entete">
-                                    <img src="assets/images/avatar-1.png" alt="image">
-                                </div>
-                            </li>
-                            <li class="you">
-                                <div class="entete">
-                                    <img src="assets/images/avatar-2.png" alt="image">
-                                </div>
-                                <div class="message">
-                                    <p>Are you okay?</p>
-                                    <span class="mdtxt">10:48</span>
-                                </div>
-                            </li>
-                            <li class="you">
-                                <div class="entete">
-                                    <img src="assets/images/avatar-2.png" alt="image">
-                                </div>
-                                <div class="message">
-                                    <p>Can I help you?</p>
-                                    <span class="mdtxt">10:49</span>
-                                </div>
+                        <ul class="py-4 px-5 cus-scrollbar bottom-0 main-chat-box"
+                            *ngIf="chatConversation && chatConversation.messages" #scrollMe
+                            [scrollTop]="scrollMe.scrollHeight">
+                            <li *ngFor="let item of chatConversation.messages ?? []"
+                                [ngClass]="item.iduser === user.id ? 'me' : 'you'">
+
+                                <!-- Tin nhắn của người khác -->
+                                <ng-container *ngIf="item.user !== user.username">
+                                    <div class="entete">
+                                        <img [src]="chatConversation.contact.photo || 'assets/images/avatar-2.png'"
+                                            alt="image">
+                                    </div>
+                                    <div class="message">
+                                        <p>{{ item.message }}</p>
+                                        <span class="mdtxt">{{ item.time | date:'HH:mm' }}</span>
+                                    </div>
+                                </ng-container>
+
+                                <!-- Tin nhắn của chính mình -->
+                                <ng-container *ngIf="item.user === user.username">
+                                    <div class="message">
+                                        <p>{{ item.message }}</p>
+                                        <span class="mdtxt">{{ item.time | date:'HH:mm' }}</span>
+                                    </div>
+                                    <div class="entete">
+                                        <img [src]="user.photo || 'assets/images/avatar-1.png'" alt="image">
+                                    </div>
+                                </ng-container>
+
                             </li>
                         </ul>
                         <div class="m-4 text-end chat-footer" *ngIf="chatConversation">
@@ -226,13 +166,15 @@
                                     class="d-flex align-items-sm-center align-items-end flex-column flex-sm-row mt-2 gap-3">
                                     <div class="form-content p-0 d-flex gap-2 align-items-center w-100">
                                         <div class="file-input d-flex gap-1 gap-md-2">
-                                        
+
                                         </div>
-                                        <input class="py-2" placeholder="Type your message here.." name="text" [(ngModel)]="text" (keyup.enter)="sendMessage(chatConversation.contact)">
+                                        <input class="py-2" placeholder="Type your message here.." name="text"
+                                            [(ngModel)]="text" (keyup.enter)="sendMessage(chatConversation.contact)">
                                         <!-- <textarea rows="4" maxlength="500" spellcheck="false" ></textarea> -->
                                     </div>
                                     <div class="btn-area">
-                                        <button class="cmn-btn px-2 px-sm-5 px-lg-6"  (click)="sendMessage(chatConversation.contact)">
+                                        <button class="cmn-btn px-2 px-sm-5 px-lg-6"
+                                            (click)="sendMessage(chatConversation.contact)">
                                             Send
                                         </button>
                                     </div>

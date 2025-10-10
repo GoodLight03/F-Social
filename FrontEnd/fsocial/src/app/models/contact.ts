@@ -5,4 +5,7 @@ export interface Contact{
     name: string;
     photo: string;
     status: string;
+    idCon:number;
+    idCus:number;
+    idPg:number
 }

@@ -8,6 +8,9 @@ import { NotificationService } from '../../../services/notification.service';
 import { AcountService } from '../../../services/acount.service';
 import { PageService } from '../../../services/page.service';
 import { SearchService } from '../../../services/search.service';
+import { CommunitiService } from '../../../services/communiti.service';
+import { Conversation } from '../../../models/conversation';
+import { User } from '../../../models/user';
 
 
 @Component({
@@ -27,6 +30,18 @@ export class MenuComponent
   idMyPage = 0;
 
   keyword = '';
+
+  listMember: any;
+  contacts: any = [];
+  conversations: Conversation[] = [];
+  chatConversation!: Conversation;
+  text: string = '';
+  idMem: number = 0;
+  users!: User;
+  idConselect: number = 0;
+
+  countChat = 0;
+
   @Output() search = new EventEmitter<string>();
 
   @Input() user: any;
@@ -38,7 +53,8 @@ export class MenuComponent
     private router: Router,
     private notificationService: NotificationService,
     private pageservice: PageService,
-    private searchService: SearchService
+    private searchService: SearchService,
+    private communitiService: CommunitiService
   ) {
   }
 
@@ -52,8 +68,33 @@ export class MenuComponent
     this.role = this.storageService.getUser().roles[0];
     console.log(this.role);
 
+    this.contacts = this.communitiService.getContacts();
+    console.log('Contact: ' + this.contacts)
+
+    this.conversations = this.communitiService.getConversations();
+    if (!this.chatConversation) {
+      this.chatConversation = this.communitiService.getChatConversation();
+      console.log(this.chatConversation);
+    }
+    if (this.conversations.length <= 0) {
+
+      this.communitiService.login(this.storageService.getUser().id).subscribe({
+        next: () => {
+
+        },
+        error: (error) => {
+          //this.warningComponent.updateValues(error, false, false, true, false);
+        }
+      });;
+    }
+
+    this.communitiService.getTotalUnread().subscribe(total => {
+      this.countChat = total;
+      console.log('Total unread in component:', this.countChat);
+    });
 
   }
+
 
   onSubmit() {
     this.searchService.submitKeyword(this.keyword);

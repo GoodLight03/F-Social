@@ -90,7 +90,7 @@ export class MyprofileComponent implements OnInit {
 
         if (this.relationship == 'CHAN') {
           this.blocked = true;
-          this.notificationService.error('Bạn không thể truy cập!');
+          //this.notificationService.error('Bạn không thể truy cập!');
           setTimeout(() => {
             this.router.navigate(['/']);
           }, 2000);

@@ -1,11 +1,11 @@
-<div class="preloader align-items-center justify-content-center">
-    <span class="loader"></span>
-</div>
-<div *ngIf="blocked" class="overlay">
+<div class="overlay" *ngIf="blocked">
   <div class="overlay-content">
     <i class="material-symbols-outlined fs-2 text-danger">block</i>
-    <p>Bạn không thể truy cập trang này</p>
+    <p style="color: red;">Bạn không thể truy cập trang này</p>
   </div>
+</div>
+<div class="preloader align-items-center justify-content-center">
+    <span class="loader"></span>
 </div>
 <app-menu></app-menu>
 <main class="main-content">

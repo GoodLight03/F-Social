@@ -20,7 +20,7 @@ import { User } from '../../../models/user';
 })
 export class MychatComponent implements OnInit {
 
-  listMember: any;
+  listMember: Conversation[] = [];
   contacts: any = [];
   conversations: Conversation[] = [];
   chatConversation!: Conversation;
@@ -28,6 +28,13 @@ export class MychatComponent implements OnInit {
   idMem: number = 0;
   user!: User;
   displayname = "";
+  idConselect: number = 0;
+
+  totalUnread: number = 0;
+
+  isSearching = false;
+
+  userStatus: { [userId: number]: 'online' | 'offline' } = {};
 
   constructor(private storageService: StorangeService,
     private chatService: ChatService
@@ -48,7 +55,12 @@ export class MychatComponent implements OnInit {
     this.user = this.storangeService.getUser();
     this.getInForPage();
 
-    this.getMem();
+    this.communitiService.getTotalUnread().subscribe(total => {
+      this.totalUnread = total;
+      console.log('Total unread in component:', this.totalUnread);
+    });
+
+    //this.getMem();
 
     this.searchService.keyword$.subscribe(keyword => {
 
@@ -61,43 +73,60 @@ export class MychatComponent implements OnInit {
       this.search(keyword);
     });
 
+    this.communitiService.getContactS().subscribe(contacts => {
+      this.contacts = contacts;
+    });
 
-    this.contacts = this.communitiService.getContacts();
-    console.log('Contact: ' + this.contacts)
+    this.communitiService.getConversationS().subscribe(convs => {
+      this.conversations = convs;
+      this.listMember = [...convs];
+    });
 
-    this.conversations = this.communitiService.getConversations();
-    if (!this.chatConversation) {
-      this.chatConversation = this.communitiService.getChatConversation();
-      console.log(this.chatConversation);
-    }
-    if (this.conversations.length <= 0) {
+    // Nếu chưa có dữ liệu thì login
+    // if (!this.conversations || this.conversations.length === 0) {
+    //   this.communitiService.login(this.storageService.getUser().id).subscribe();
+    // }
 
-      this.communitiService.login(this.storangeService.getUser().id).subscribe({
-        next: () => {
+    // this.contacts = this.communitiService.getContacts();
+    // console.log('Contact: ' + this.contacts)
 
-        },
-        error: (error) => {
-          //this.warningComponent.updateValues(error, false, false, true, false);
-        }
-      });;
-    }
+    // this.conversations = this.communitiService.getConversations();
+    // if (!this.chatConversation) {
+    //   this.chatConversation = this.communitiService.getChatConversation();
+    //   console.log(this.chatConversation);
+    // }
+    // if (this.conversations.length <= 0) {
+
+    //   this.communitiService.login(this.storangeService.getUser().id).subscribe({
+    //     next: () => {
+
+    //     },
+    //     error: (error) => {
+    //       //this.warningComponent.updateValues(error, false, false, true, false);
+    //     }
+    //   });;
+    // }
     console.log(this.conversations);
     /*this.chatConversation = this.conversations[0];*/
+    //this.listMember = [...this.conversations];
   }
 
 
   selectChatConversation(conversation: Conversation) {
     this.chatConversation = conversation;
-    console.log('Conver select'+conversation);
+    console.log('Conver select' + this.chatConversation);
     this.idMem = conversation.contact.id;
-    console.log('ID Cover' + this.idMem);
+    this.idConselect = conversation.contact.idCon;
+    console.log('ID Cover' + this.idConselect);
+
     this.communitiService.selectChatConversation(conversation);
   }
 
   sendMessage(friendTelephone: Contact) {
     this.text = this.text.replace(/\n/g, '');
+    console.log(friendTelephone.idCon + 'name');
     if (this.text != '') {
-      this.communitiService.sendMessage(friendTelephone.name, this.text, friendTelephone.id, this.storangeService.getUser().id, this.idMem);
+      this.communitiService.sendMessage(friendTelephone.idCus, this.text, friendTelephone.id, this.storangeService.getUser().id, friendTelephone.idCon, friendTelephone.name);
       this.text = '';
     }
 
@@ -125,7 +154,7 @@ export class MychatComponent implements OnInit {
       next: res => {
         console.log(res);
         this.listMember = res;
-        this.updateConver(res);
+        //this.updateConver(res);
       }, error: err => {
         console.log(err);
       }
@@ -134,79 +163,34 @@ export class MychatComponent implements OnInit {
 
   search(keyword: string) {
     if (!keyword || keyword.trim() === '') {
-      console.log('Nha:' + keyword);
-      this.getMem();
+      this.isSearching = false;
+      this.listMember = [...this.conversations];
     } else {
-      this.chatService.search(this.storageService.getUser().id, keyword).subscribe({
-        next: res => {
-          console.log(res);
-          this.listMember = res;
-          this.updateConver(res);
-
-
-        }, error: err => {
-          console.log(err);
-        }
-      })
+      this.isSearching = true;
+      const lower = keyword.toLowerCase();
+      this.listMember = this.conversations.filter(c =>
+        c.contact.name?.toLowerCase().includes(lower)
+      );
     }
-  }
-
-  updateConver(res: any) {
-    res.forEach((mem: any) => {
-      const existingConv = this.conversations.find(c => c.contact.id === mem.id);
-    console.log('trạng thái:', existingConv);
-
-      const pageName = mem?.acount?.pages?.[0]?.name ?? mem?.name ?? 'Không rõ tên';
-
-      const idS = existingConv ? existingConv.contact.id : mem.id;
-      console.log('id giữ nguyên:', idS);
-
-      if (existingConv) {
-        existingConv.contact.name = pageName;
-        existingConv.contact.nickname = mem.nickname;
-        existingConv.contact.photo = mem.photo;
-        existingConv.contact.telephone = mem.telephone;
-        existingConv.contact.status = mem.status;
-      } else {
-        this.conversations.push({
-          contact: {
-            id: idS,
-            name: pageName,
-            nickname: mem.nickname,
-            photo: mem.photo ?? 'assets/images/default-avatar.png',
-            telephone: mem.telephone,
-            status: mem.status
-          },
-          messages: [],
-          lastMessage: '',
-          viewed: true
-        });
-      }
-    });
-
-    this.conversations = this.conversations.filter(conv =>
-      res.some((mem: any) => mem.id === conv.contact.id)
-    );
   }
 
   delMem(idmem: number) {
     this.chatService.removeChat(idmem).subscribe({
       next: res => {
         this.notificationService.success('Xóa tin nhắn thành công');
-        this.getMem();
 
-        // 🔄 Xóa luôn cuộc hội thoại trong danh sách hiện tại
         this.conversations = this.conversations.filter(
           conv => conv.contact.id !== idmem
         );
 
-        // Nếu đang mở cuộc hội thoại bị xóa thì đóng nó
         if (this.chatConversation && this.chatConversation.contact.id === idmem) {
           this.chatConversation = this.conversations[0] || ({} as Conversation);
         }
 
+        //this.listMember = [...this.conversations];
+
       }, error: err => {
-        this.notificationService.error('Xóa tin nhắn thất bại');
+        this.notificationService.error('Ẩn tin nhắn thất bại');
         console.log(err);
       }
     })

@@ -31,9 +31,9 @@ export class PageService {
     return this.http.get(PAGE_API + "all", httpOptions);
   }
 
-  getListPageAllByKey(id:number, key: String): Observable<any> {
+  getListPageAllByKey(id: number, key: String): Observable<any> {
     console.log('Key' + key);
-    return this.http.get(PAGE_API+'search/' +id+'/' +key, httpOptions);
+    return this.http.get(PAGE_API + 'search/' + id + '/' + key, httpOptions);
   }
 
   getPageName(Pagename: string): Observable<any> {
@@ -73,8 +73,8 @@ export class PageService {
     if (bankName) formData.append('bankName', bankName);
 
 
-   // return this.http.put(Page_API + 'update', formData);
-    return this.http.put(PAGE_API + 'update/'+id, {Pagename, address, password, passwordnew, passwordrepeat, enabled, role, bankNumber, bankName }, httpOptions);
+    // return this.http.put(Page_API + 'update', formData);
+    return this.http.put(PAGE_API + 'update/' + id, { Pagename, address, password, passwordnew, passwordrepeat, enabled, role, bankNumber, bankName }, httpOptions);
 
   }
 
@@ -91,21 +91,26 @@ export class PageService {
   }
 
   getPageByType(id: number, type: String): Observable<any> {
-    return this.http.get(PAGE_API +'getbyType/'+ id +'/' + type, httpOptions);
+    return this.http.get(PAGE_API + 'getbyType/' + id + '/' + type, httpOptions);
   }
 
   getPageById(id: number): Observable<any> {
-    return this.http.get(PAGE_API +'get/'+ id , httpOptions);
+    return this.http.get(PAGE_API + 'get/' + id, httpOptions);
   }
 
   getPageSuggest(id: number): Observable<any> {
-    return this.http.get(PAGE_API +'suggest/'+ id, httpOptions);
+    return this.http.get(PAGE_API + 'suggest/' + id, httpOptions);
   }
 
   getPagesByAccountType(idAc: string, type: string): Observable<any> {
-  return this.http.get(PAGE_API +'pages?idAc='+idAc+'&type='+type,httpOptions);}
+    return this.http.get(PAGE_API + 'pages?idAc=' + idAc + '&type=' + type, httpOptions);
+  }
 
   getPagesByAccountTypeRequest(idAc: string, type: string): Observable<any> {
-  return this.http.get(PAGE_API +'request?idAc='+idAc+'&type='+type,httpOptions);
-}
+    return this.http.get(PAGE_API + 'request?idAc=' + idAc + '&type=' + type, httpOptions);
+  }
+
+  getPagesByAccountTypeccountTypeBlocck(idAc: string, type: string): Observable<any> {
+    return this.http.get(PAGE_API + 'block?idAc=' + idAc + '&type=' + type, httpOptions);
+  }
 }

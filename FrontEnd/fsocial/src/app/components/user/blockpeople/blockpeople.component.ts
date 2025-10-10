@@ -8,6 +8,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { PageService } from '../../../services/page.service';
 import { SearchService } from '../../../services/search.service';
 import { ConfirmDialogService } from '../../../services/dialog.service';
+import { CommunitiService } from '../../../services/communiti.service';
 
 @Component({
   selector: 'app-blockpeople',
@@ -27,7 +28,8 @@ export class BlockpeopleComponent implements OnInit {
     private pageservice: PageService,
     private searchService: SearchService,
     private relationshipService: RelationshipService
-    , private dialogService: ConfirmDialogService
+    , private dialogService: ConfirmDialogService,
+    private communitiService: CommunitiService
   ) {
 
   }
@@ -46,7 +48,7 @@ export class BlockpeopleComponent implements OnInit {
   }
 
   getPage() {
-    this.pageservice.getPagesByAccountType(this.storageService.getUser().id,'CHAN').subscribe({
+    this.pageservice.getPagesByAccountTypeccountTypeBlocck(this.storageService.getUser().id,'CHAN').subscribe({
       next: res => {
         console.log(res);
         this.listPage = res;
