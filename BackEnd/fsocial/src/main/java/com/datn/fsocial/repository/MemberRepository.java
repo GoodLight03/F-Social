@@ -23,13 +23,14 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
   @Transactional
   @Query("""
           UPDATE Member m
-          SET m.status = 'REMOVE'
+          SET m.status = :status
           WHERE m.conversation.id = :conversationId
             AND m.acount.id IN (:acc1, :acc2)
       """)
   void removeBothMembers(@Param("conversationId") Long conversationId,
       @Param("acc1") Long acc1,
-      @Param("acc2") Long acc2);
+      @Param("acc2") Long acc2,
+      @Param("status") String status);
 
   @Query("""
           SELECT DISTINCT m1.conversation.id

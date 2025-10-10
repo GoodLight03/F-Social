@@ -106,6 +106,9 @@ public class MessageServiceImpl implements MessageService {
                             .build();
 
                 }
+                // else{
+                //     throw new IllegalArgumentException("Bị chặn không thể nhắn");
+                // }
             }
         }
         return contactDTO;

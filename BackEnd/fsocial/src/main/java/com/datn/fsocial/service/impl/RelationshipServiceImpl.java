@@ -99,6 +99,8 @@ public class RelationshipServiceImpl implements RelationshipService {
         }
         if ("CHAN".equals(status)) {
             if (existing.get().getAcount().getId() != idAc) {
+                memberService.removeBothMembers(existing.get().getAcount().getId(), idAc, "REMOVE");
+
                 log.info("Hoán đổi: Người chặn phải là acount, hoán đổi lại...");
                 Account tempAcount = existing.get().getAcount();
                 Page tempPage = existing.get().getPage();
@@ -109,13 +111,23 @@ public class RelationshipServiceImpl implements RelationshipService {
 
                 log.info("Sau hoán đổi: acountId={}, pageId={}",
                         existing.get().getAcount().getId(), existing.get().getPage().getId());
-                memberService.removeBothMembers(existing.get().getAcount().getId(), idAc);
+
             } else {
-                memberService.removeBothMembers(existing.get().getPage().getAcount().getId(), idAc);
+                memberService.removeBothMembers(existing.get().getPage().getAcount().getId(), idAc, "REMOVE");
             }
 
             existing.get().setFollow(false);
-        } else if (status.equals("THEO_DOI") || status.equals("BAN_BE")) {
+        } else if (status.equals("BAN_BE")) {
+            if (existing.get().getAcount().getId() != idAc) {
+                memberService.removeBothMembers(existing.get().getAcount().getId(), idAc, "CREATE");
+
+            } else {
+                memberService.removeBothMembers(existing.get().getPage().getAcount().getId(), idAc, "CREATE");
+            }
+
+            existing.get().setFollow(true);
+        } else if (status.equals("THEO_DOI")) {
+
             existing.get().setFollow(true);
         } else {
             existing.get().setFollow(false);

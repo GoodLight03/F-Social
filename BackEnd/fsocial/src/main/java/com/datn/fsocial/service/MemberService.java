@@ -12,5 +12,5 @@ public interface MemberService {
 
     public List<Member> search(Long idmem, String name);
 
-    void removeBothMembers(Long acc1,Long acc2);
+    void removeBothMembers(Long acc1,Long acc2, String status);
 }

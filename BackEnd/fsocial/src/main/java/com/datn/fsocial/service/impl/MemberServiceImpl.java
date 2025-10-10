@@ -89,12 +89,12 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public void removeBothMembers(Long acc1, Long acc2) {
+    public void removeBothMembers(Long acc1, Long acc2, String status) {
         log.info(acc1 + acc2 + "'ACRM'");
         List<Long> convIds = memberRepository.findConversationIdsByAccounts(acc1, acc2);
         if (!convIds.isEmpty()) {
             for (Long convId : convIds) {
-                memberRepository.removeBothMembers(convId, acc1, acc2);
+                memberRepository.removeBothMembers(convId, acc1, acc2, status);
             }
         }
     }
