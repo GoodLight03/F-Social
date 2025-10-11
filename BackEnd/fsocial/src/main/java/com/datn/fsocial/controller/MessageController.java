@@ -39,22 +39,6 @@ public class MessageController {
      @Autowired
     private MessageService messageService;
 
-    // public ResponseEntity<List<Conversation>> getAllChats() {
-    //     try {
-    //         return new ResponseEntity<List<Chat>>(conversationService.findallchats(), HttpStatus.OK);
-    //     } catch (NoChatExistsInTheRepository e) {
-    //        return new ResponseEntity("List not found", HttpStatus.CONFLICT);
-    //     }
-    // }
-
-    // public ResponseEntity<Conversation> getChatById(@PathVariable Long id) {
-    //     try {
-    //         return new ResponseEntity<Chat>(conversationService.getById(id), HttpStatus.OK);
-    //     } catch (ChatNotFoundException e) {
-    //        return new ResponseEntity("Chat Not Found", HttpStatus.NOT_FOUND);
-    //     }
-    // }
-
     @PutMapping("/message/{chatId}")
     @Operation(summary = "Create Mesage")
     public ResponseEntity<Conversation> addMessage(@RequestParam("message") String message ,@RequestParam("acount") Long idacount, @PathVariable Long chatId) {

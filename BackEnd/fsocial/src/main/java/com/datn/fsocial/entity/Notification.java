@@ -28,11 +28,11 @@ public class Notification {
 
     private String content;
 
-    private Date createTime;
+    private Date createTime = new Date(System.currentTimeMillis());
 
     private String status;
 
-    private String targetId;
+    private Long targetId;
 
     private String type;
 

@@ -1,5 +1,54 @@
 package com.datn.fsocial.service.impl;
 
-public class NotificationServiceImpl {
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Notification;
+import com.datn.fsocial.repository.AcountRepository;
+import com.datn.fsocial.repository.MessageRepository;
+import com.datn.fsocial.repository.NotificationRepository;
+import com.datn.fsocial.service.NotificationService;
+import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+public class NotificationServiceImpl implements NotificationService{
+
+    @Autowired
+    private NotificationRepository notificationRepository;
+
+    @Autowired
+    private AcountRepository acountRepository;
+
+    @Override
+    public Notification addNotification(Long idAc, Notification notification) {
+        Account account =acountRepository.findById(idAc).get();
+        notification.setStatus("UNVIEWED");
+        notification.setAcount(account);
+        return notificationRepository.save(notification);
+    }
+
+    @Override
+    public List<Notification> findNotificationbyId(Long idAc) {
+       return notificationRepository.getNotificationByAccount(idAc);
+    }
+
+    @Override
+    public Notification update(Long idNo) {
+       Notification notification=notificationRepository.getById(idNo);
+       notification.setStatus("VIEWED");
+       return notificationRepository.save(notification);
+    }
+
+    @Override
+    public void delete(Long idNo) {
+        Notification notification=notificationRepository.getById(idNo);
+        notificationRepository.delete(notification);
+    }
     
 }

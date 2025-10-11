@@ -8,6 +8,7 @@ import java.util.TimeZone;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
@@ -19,6 +20,7 @@ import com.datn.fsocial.model.request.CreateMessageRequest;
 import com.datn.fsocial.model.request.UserStatusDTO;
 import com.datn.fsocial.service.AcountService;
 import com.datn.fsocial.service.MessageService;
+import com.datn.fsocial.service.NotificationService;
 import com.datn.fsocial.service.PageService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +35,7 @@ public class WebSocketController {
     private SimpMessagingTemplate messagingTemplate;
 
     @Autowired
-    private AcountService acountService;
+    private NotificationService notificationService;
 
     @Autowired
     private PageService pageService;
@@ -60,26 +62,5 @@ public class WebSocketController {
                 message.getIduser().toString());
         // pageService.getPagesByAccountAndType(message.getIduser(),"PROFILE").get(0).getName());
 
-    }
-
-    @MessageMapping("/notify/{userId}")
-    @SendTo("/topic/notify/{userId}")
-    public Notification sendToUser(@DestinationVariable Long userId, Notification notification) {
-        notification.setCreateTime(new Date());
-        return notification;
-    }
-
-    @MessageMapping("/notify/all")
-    @SendTo("/topic/notify/all")
-    public Notification sendToAll(Notification notification) {
-        notification.setCreateTime(new Date());
-        return notification;
-    }
-
-    @MessageMapping("/notify/group/{groupId}")
-    @SendTo("/topic/notify/group/{groupId}")
-    public Notification sendToGroup(@DestinationVariable Long groupId, Notification notification) {
-        // Có thể thêm logic lưu DB, hoặc xử lý ai trong nhóm được nhận
-        return notification;
     }
 }

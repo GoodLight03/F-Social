@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.response.MessageResponse;
 import com.datn.fsocial.model.response.MyProfile;
+import com.datn.fsocial.model.response.PageDTO;
 import com.datn.fsocial.service.PageService;
 
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
@@ -104,9 +105,15 @@ public class PageController {
         return ResponseEntity.ok(all);
     }
 
-    @GetMapping("/suggest/{id}")
+    @GetMapping("/suggestG/{id}")
     public ResponseEntity<List<Page>> suggest(@PathVariable Long id) {
         List<Page> all = pageService.findPersonalPagesOrdered(id);
+        return ResponseEntity.ok(all);
+    }
+
+    @GetMapping("/suggest/{id}")
+    public ResponseEntity<List<PageDTO>> suggestV(@PathVariable Long id) {
+        List<PageDTO> all = pageService.findPersonalPagesOrderedV(id);
         return ResponseEntity.ok(all);
     }
 

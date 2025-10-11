@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.request.UpdatePageRequest;
 import com.datn.fsocial.model.response.MyProfile;
+import com.datn.fsocial.model.response.PageDTO;
 
 public interface PageService {
     Page createPage(Long idac, Page createPageRequest);
@@ -28,6 +29,8 @@ public interface PageService {
     List<MyProfile> getbyTypeDto(Long id, String status);
 
     List<Page> findPersonalPagesOrdered(Long id);
+
+    List<PageDTO> findPersonalPagesOrderedV(Long id);
 
     List<Page> findFriendsOrRelatedProfiles(Long id, String key);
 

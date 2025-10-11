@@ -3,6 +3,7 @@ package com.datn.fsocial.service.impl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.request.UpdatePageRequest;
 import com.datn.fsocial.model.response.MyProfile;
+import com.datn.fsocial.model.response.PageDTO;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.service.PageService;
@@ -36,25 +38,25 @@ public class PageServiceImpl implements PageService {
 
     @Override
     public Page updatePage(Long id, UpdatePageRequest createPageRequest) {
-      
+
         throw new UnsupportedOperationException("Unimplemented method 'updatePage'");
     }
 
     @Override
     public List<Page> getAll() {
-    
+
         throw new UnsupportedOperationException("Unimplemented method 'getAll'");
     }
 
     @Override
     public List<Page> search(String key) {
-       
+
         throw new UnsupportedOperationException("Unimplemented method 'search'");
     }
 
     @Override
     public void delete(Long id) {
-        
+
         throw new UnsupportedOperationException("Unimplemented method 'delete'");
     }
 
@@ -66,7 +68,7 @@ public class PageServiceImpl implements PageService {
     @Override
     public List<Page> getbyType(Long id, String status) {
 
-       return pageRepository.getPagesByAccountAndType(id, status);
+        return pageRepository.getPagesByAccountAndType(id, status);
     }
 
     @Override
@@ -136,11 +138,45 @@ public class PageServiceImpl implements PageService {
 
     @Override
     public List<Page> getPagesByAccountAndTypeVerPeople(Long idAc, String type) {
-        return pageRepository.getPagesByAccountAndTypeVerPeople(idAc,type);
+        return pageRepository.getPagesByAccountAndTypeVerPeople(idAc, type);
     }
 
     @Override
     public List<Page> getPagesByAccountAndTypeAndRelationBlock(Long acountId, String type) {
-        return pageRepository.getPagesByAccountAndTypeAndRelation(acountId,type);
+        return pageRepository.getPagesByAccountAndTypeAndRelation(acountId, type);
+    }
+
+    @Override
+    public List<PageDTO> findPersonalPagesOrderedV(Long id) {
+        List<Page> pages = pageRepository.findPersonalPagesOrdered(id);
+        return pages.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    private PageDTO convertToDTO(Page page) {
+        PageDTO dto = new PageDTO();
+        dto.setId(page.getId());
+        dto.setName(page.getName());
+        dto.setDescription(page.getDescription());
+        dto.setAvatar(page.getAvatar());
+        dto.setCoverPhoto(page.getCoverPhoto());
+        dto.setCreateDate(page.getCreateDate());
+        dto.setType(page.getType());
+        dto.setRegime(page.getRegime());
+        dto.setStatus(page.getStatus());
+        dto.setPhone(page.getPhone());
+        dto.setWebsite(page.getWebsite());
+        dto.setEmail(page.getEmail());
+        dto.setAddress(page.getAddress());
+        dto.setStartDate(page.getStartDate());
+        dto.setStartTime(page.getStartTime());
+        dto.setEndTime(page.getEndTime());
+
+        if (page.getAcount() != null) {
+            dto.setIdacount(page.getAcount().getId());
+        }
+
+        return dto;
     }
 }
