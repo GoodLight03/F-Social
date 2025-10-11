@@ -59,6 +59,7 @@ import { MyeventComponent } from './components/user/myevent/myevent.component';
 import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
 import { PagemanggerComponent } from './components/user/pagemangger/pagemangger.component';
 import { OverviewComponent } from './components/user/overview/overview.component';
+import { FodelComponent } from './components/user/fodel/fodel.component';
 
 @NgModule({
   declarations: [
@@ -99,7 +100,8 @@ import { OverviewComponent } from './components/user/overview/overview.component
     MyphotoComponent,
     PagemanggerComponent,
     OverviewComponent,
-    NotificationComponent
+    NotificationComponent,
+    FodelComponent
   ],
   imports: [
     BrowserModule,

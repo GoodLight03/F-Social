@@ -17,7 +17,7 @@ export class XhrInterceptor implements HttpInterceptor {
     let httpHeaders = new HttpHeaders();
     if(sessionStorage.getItem('userdetails')){
       this.user = JSON.parse(sessionStorage.getItem('userdetails')!);
-      console.log(this.user);
+      //console.log(this.user);
     }
     if(this.user && this.user.password && this.user.username){
       httpHeaders = httpHeaders.append('Authorization', 'Basic ' + window.btoa(this.user.username + ':' + this.user.password));
@@ -26,7 +26,7 @@ export class XhrInterceptor implements HttpInterceptor {
       let authorization = sessionStorage.getItem('Authorization');
       if(authorization){
         httpHeaders = httpHeaders.append('Authorization', authorization); 
-        console.log('jwwt');
+        //console.log('jwwt');
       }
     }
     let xsrf = sessionStorage.getItem('XSRF-TOKEN');

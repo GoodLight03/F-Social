@@ -49,7 +49,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     this.getPage();
     setInterval(() => {
       this.getPage();
-    }, 10000);
+    }, 1000);
 
     this.communitiService.logout();
 
@@ -150,7 +150,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
   getPage() {
     this.pageservice.getPagesByAccountTypeRequest(this.storageService.getUser().id, 'CHO_KET_BAN').subscribe({
       next: res => {
-        console.log(res);
+        //console.log(res);
         this.countRequest = res.length;
         this.listPage = res.length > 2 ? res.slice(0, 2) : res;
       }, error: err => {

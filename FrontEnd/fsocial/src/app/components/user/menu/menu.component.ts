@@ -51,6 +51,8 @@ export class MenuComponent
 
   @Input() user: any;
 
+  private eventSource?: EventSource;
+
   constructor(
     private acountService: AcountService,
     private storageService: StorangeService,
@@ -73,7 +75,10 @@ export class MenuComponent
     this.getPage();
     setInterval(() => {
       this.getPage();
-    }, 10000);
+    }, 1000);
+
+    //this.startListening();
+
 
     this.name = this.storageService.getUser().username;
     console.log(this.name);
@@ -106,6 +111,29 @@ export class MenuComponent
     });
 
   }
+
+  startListening() {
+    this.eventSource = new EventSource('http://localhost:8080/api/notification/stream');
+
+    this.eventSource.onmessage = (event) => {
+      console.log('🔔 Nhận thông báo:', event.data);
+    };
+
+    this.eventSource.addEventListener('notification', (event: MessageEvent) => {
+      console.log('📨 Sự kiện notification:', event.data);
+    });
+
+    this.eventSource.onerror = (err) => {
+      console.error('❌ Lỗi SSE:', err);
+    };
+  }
+
+  stopListening() {
+    if (this.eventSource) {
+      this.eventSource.close();
+    }
+  }
+
 
   splitContent(content: string): { name: string, message: string } {
     const parts = content.split('/');
@@ -192,7 +220,7 @@ export class MenuComponent
   getPage() {
     this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
       next: res => {
-        console.log(res);
+        //console.log(res);
         this.countNoti = res.length;
         const reversed = [...res].reverse();
         this.listNoti = reversed.length > 5 ? reversed.slice(0, 5) : reversed;

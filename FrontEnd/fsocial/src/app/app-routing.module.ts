@@ -34,6 +34,7 @@ import { MyeventComponent } from './components/user/myevent/myevent.component';
 import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
 import { PagemanggerComponent } from './components/user/pagemangger/pagemangger.component';
 import { OverviewComponent } from './components/user/overview/overview.component';
+import { FodelComponent } from './components/user/fodel/fodel.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -80,6 +81,9 @@ const routes: Routes = [
       },
       {
         path: 'setting', component: SettingComponent,
+      },
+      {
+        path: 'fodel', component: FodelComponent,
       },
       {
         path: 'cart', component: CartComponent,
