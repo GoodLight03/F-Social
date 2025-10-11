@@ -1,6 +1,6 @@
 import { RelationshipService } from './../../../services/relationship.service';
 import { StorangeService } from './../../../services/storange.service';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AcountService } from '../../../services/acount.service';
 import { NotificationService } from '../../../services/notification.service';
 import { PageService } from '../../../services/page.service';
@@ -19,7 +19,7 @@ import { ShareDataService } from '../../../services/share-data.service';
   templateUrl: './mychat.component.html',
   styleUrl: './mychat.component.css'
 })
-export class MychatComponent implements OnInit, OnDestroy {
+export class MychatComponent implements OnInit, OnDestroy,AfterViewChecked  {
 
   listMember: Conversation[] = [];
   contacts: any = [];
@@ -39,6 +39,8 @@ export class MychatComponent implements OnInit, OnDestroy {
 
   userStatus: { [userId: number]: 'online' | 'offline' } = {};
 
+  @ViewChild('scrollMe') private scrollContainer!: ElementRef;
+
   constructor(private storageService: StorangeService,
     private chatService: ChatService
     , private notificationService: NotificationService
@@ -54,6 +56,17 @@ export class MychatComponent implements OnInit, OnDestroy {
   ) {
 
   }
+  ngAfterViewChecked(): void {
+    this.scrollToBottom();
+  }
+
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      const el = this.scrollContainer.nativeElement;
+      el.scrollTop = el.scrollHeight;
+    });
+  }
+
   ngOnDestroy(): void {
     try {
       localStorage.removeItem('conversation');

@@ -7,6 +7,9 @@ import { Router } from '@angular/router';
 import { NotificationService } from '../../../services/notification.service';
 import { PageService } from '../../../services/page.service';
 import { SearchService } from '../../../services/search.service';
+import { CommunitiService } from '../../../services/communiti.service';
+import { User } from '../../../models/user';
+import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
 
 @Component({
   selector: 'app-suggestpeople',
@@ -17,6 +20,18 @@ export class SuggestpeopleComponent implements OnInit {
 
   listPage: any;
 
+  authModal: boolean = true;
+  isLoggedIn = false;
+  name = "";
+  displayname = "";
+  role = "";
+
+  idMyPage = 0;
+
+  users!: User;
+
+  keyword = '';
+
   constructor(
     private acountService: AcountService,
     private storageService: StorangeService,
@@ -25,12 +40,15 @@ export class SuggestpeopleComponent implements OnInit {
     private notificationService: NotificationService,
     private pageservice: PageService,
     private searchService: SearchService,
-    private relationshipService: RelationshipService
+    private relationshipService: RelationshipService,
+    private communitiService: CommunitiService,
+    private notificationCallApiService: NotificationCallApiService
   ) {
 
   }
   ngOnInit(): void {
     this.getPage();
+    this.getInForPage();
     this.searchService.keyword$.subscribe(keyword => {
 
       console.log('Search keyword for this child:', keyword);
@@ -70,16 +88,46 @@ export class SuggestpeopleComponent implements OnInit {
     })
   }
 
-  requirFriend(idPage: string) {
+  requirFriend(idPage: number, idAc: number, name: string) {
     this.relationshipService.create(this.storageService.getUser().id, idPage, 'CHO_KET_BAN').subscribe({
       next: res => {
         this.notificationService.success('Gửi kết bạn thành công!');
+        this.notificationCallApiService.createNotification(idAc, this.displayname + '/đã gửi lời mời kết bạn với bạn', idPage, 'CHO_KET_BAN').subscribe({
+          next: res => {
+            this.getPage();
+          }
+        })
         console.log(res);
-        this.getPage();
       }, error: err => {
         console.log(err);
       }
     })
+  }
+
+  getInForPage() {
+
+    const data = window.sessionStorage.getItem("inforpage");
+
+    if (data) {
+      try {
+        const parsed = JSON.parse(data);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          console.log(parsed);
+
+          this.displayname = parsed[0].name;
+          this.idMyPage = parsed[0].id;
+          console.log(this.displayname + this.idMyPage);
+
+        } else {
+          console.warn('Dữ liệu inforpage rỗng hoặc không hợp lệ:', parsed);
+        }
+      } catch (error) {
+        console.error('Lỗi parse inforpage:', error);
+      }
+    } else {
+      console.warn(' Không có dữ liệu inforpage trong sessionStorage');
+    }
+
   }
 
 }

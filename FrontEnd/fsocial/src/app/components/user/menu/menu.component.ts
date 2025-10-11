@@ -1,3 +1,4 @@
+import { NotificationCallApiService } from './../../../services/notificationcallapi.service';
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter } from 'rxjs';
@@ -11,6 +12,7 @@ import { SearchService } from '../../../services/search.service';
 import { CommunitiService } from '../../../services/communiti.service';
 import { Conversation } from '../../../models/conversation';
 import { User } from '../../../models/user';
+import { RelationshipService } from '../../../services/relationship.service';
 
 
 @Component({
@@ -42,6 +44,9 @@ export class MenuComponent
 
   countChat = 0;
 
+  listNoti: any;
+  countNoti = 0;
+
   @Output() search = new EventEmitter<string>();
 
   @Input() user: any;
@@ -54,7 +59,9 @@ export class MenuComponent
     private notificationService: NotificationService,
     private pageservice: PageService,
     private searchService: SearchService,
-    private communitiService: CommunitiService
+    private communitiService: CommunitiService,
+    private notificationCallApiService: NotificationCallApiService,
+    private relationshipService: RelationshipService
   ) {
   }
 
@@ -62,6 +69,11 @@ export class MenuComponent
   ngOnInit(): void {
 
     this.getInForPage();
+
+    this.getPage();
+    setInterval(() => {
+      this.getPage();
+    }, 10000);
 
     this.name = this.storageService.getUser().username;
     console.log(this.name);
@@ -93,22 +105,68 @@ export class MenuComponent
       console.log('Total unread in component:', this.countChat);
     });
 
-    this.communitiService.loadNotifications(this.user.id).subscribe();
+  }
 
-    this.communitiService.getNotificationSubject().subscribe((noti) => {
-      if (noti) {
-        console.log('Thông báo mới:', noti);
-        // Có thể đẩy vào array hoặc show toast
-        this.notificationService.success(noti.title + ':' + noti.content);
-        //this.toastr.info(noti.content, noti.title);
+  splitContent(content: string): { name: string, message: string } {
+    const parts = content.split('/');
+    return {
+      name: parts[0]?.trim() || '',
+      message: parts[1]?.trim() || ''
+    };
+  }
 
-        //this.notifications.unshift(noti); // thêm vào đầu danh sách
-
+  confirm(idPage: string, id: number) {
+    this.relationshipService.update(this.storageService.getUser().id, idPage, 'BAN_BE').subscribe({
+      next: res => {
+        this.notificationService.success('Đã đồng ý kết bạn');
+        console.log(res);
+        this.deleteNotifi(id);
+      }, error: err => {
+        console.log(err);
       }
-    });
+    })
+  }
+
+  delete(idPage: string, id: number) {
+    this.relationshipService.delete(this.storageService.getUser().id, idPage).subscribe({
+      next: res => {
+        this.notificationService.success('Đã từ chối kết bạn');
+        console.log(res);
+        this.deleteNotifi(id);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  deleteNotifi(id: number) {
+    this.notificationCallApiService.deleteNotification(id).subscribe({
+      next: res => {
+        this.getPage();
+      }
+    })
 
   }
 
+  getTimeAgo(date: string | Date): string {
+    const now = new Date();
+    const time = new Date(date);
+    const diffMs = now.getTime() - time.getTime();
+
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (seconds < 60) return 'Vừa xong';
+    if (minutes < 60) return `${minutes} phút trước`;
+    if (hours < 24) return `${hours} giờ trước`;
+    if (days === 1) return 'Hôm qua';
+    if (days < 7) return `${days} ngày trước`;
+
+    // Nếu quá lâu thì trả về định dạng ngày/tháng
+    return time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  }
 
   onSubmit() {
     this.searchService.submitKeyword(this.keyword);
@@ -129,6 +187,19 @@ export class MenuComponent
       }
     });
 
+  }
+
+  getPage() {
+    this.notificationCallApiService.getListNotification(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+        this.countNoti = res.length;
+        const reversed = [...res].reverse();
+        this.listNoti = reversed.length > 5 ? reversed.slice(0, 5) : reversed;
+      }, error: err => {
+        console.log(err);
+      }
+    })
   }
 
   getInForPage() {
@@ -161,41 +232,6 @@ export class MenuComponent
     }
   }
 
-
-  // isFriend: Boolean = false;
-  // isMyPage: Boolean = false;
-  // isMyGroup: Boolean = false;
-
-  // constructor(
-  //   private storange: StorangeserviceService,
-  //   private router: Router
-  // ) {
-
-  // }
-
-  // ngOnInit() {
-  //   this.router.events
-  //     .pipe(
-  //       filter(event => event instanceof NavigationEnd)
-  //     )
-  //     .subscribe(event => {
-  //       const nav = event as NavigationEnd; // ép kiểu
-  //       this.isFriend = nav.urlAfterRedirects.includes('/people');
-  //       if(this.isFriend){
-  //         this.isMyGroup=false;
-  //       }
-  //       // console.log('people'+this.isFriend);
-  //       // this.isHome = ['/feed', '/', '/event'].some(path =>
-  //       //   nav.urlAfterRedirects.includes(path)
-  //       // );
-  //       this.isMyGroup=nav.urlAfterRedirects.includes('/mygroup');
-  //       if(this.isMyGroup){
-  //         this.isFriend=false;
-  //       }
-
-
-  //     });
-  // }
 
 
 

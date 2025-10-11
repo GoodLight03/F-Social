@@ -17,7 +17,6 @@ import { User } from '../../../models/user';
 export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
   isFavorite: boolean = false;
   showComment: boolean = false;
-  countRequest = 0;
 
   listMember: Conversation[] = [];
   contacts: any = [];
@@ -25,6 +24,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
   chatConversation!: Conversation;
   user!: User;
   listPage: any;
+  countRequest = 0;
 
   constructor(private router: Router,
     private pageservice: PageService,
@@ -49,7 +49,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     this.getPage();
     setInterval(() => {
       this.getPage();
-    }, 30000);
+    }, 10000);
 
     this.communitiService.logout();
 

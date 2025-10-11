@@ -14,10 +14,10 @@ export class RelationshipService {
 
   constructor(private http: HttpClient) { }
 
-  create(idAc: string, idPag: string, status: string): Observable<any> {
+  create(idAc: number, idPag: number, status: string): Observable<any> {
     const formData = new FormData();
-    formData.append('idAc', idAc);
-    formData.append('idPag', idPag);
+    formData.append('idAc', idAc.toString());
+    formData.append('idPag', idPag.toString());
     formData.append('status', status);
     return this.http.post(RELATIONSHIP_API + 'create', formData);
   }
