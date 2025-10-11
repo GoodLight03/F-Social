@@ -50,5 +50,25 @@ public class NotificationServiceImpl implements NotificationService{
         Notification notification=notificationRepository.getById(idNo);
         notificationRepository.delete(notification);
     }
+
+    @Override
+    public List<Notification> getNotificationByAccountUnSeen(Long acountId) {
+       return notificationRepository.getNotificationByAccountUnSeen(acountId);
+    }
+
+    @Override
+    public void deleteAllById(List<Long> ids) {
+        notificationRepository.deleteAllById(ids);
+    }
+
+    @Override
+    public Integer UpdateAllById(List<Long> ids, String status) {
+         return notificationRepository.updateStatusByIds(ids, status);
+    }
+
+    @Override
+    public List<Notification> searchByKeyword(String keyword,Long id) {
+       return notificationRepository.searchByKeyword(keyword,id);
+    }
     
 }

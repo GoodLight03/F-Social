@@ -1,6 +1,7 @@
 package com.datn.fsocial.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -49,9 +50,46 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.findNotificationbyId(id));
     }
 
+    @GetMapping(path = "/allunseen/{id}")
+    public ResponseEntity<List<Notification>> listUnread(@PathVariable Long id) {
+        return ResponseEntity.ok(notificationService.getNotificationByAccountUnSeen(id));
+    }
+
+    @GetMapping(path = "/search/{key}/{id}")
+    public ResponseEntity<List<Notification>> listlistbyKeyd(@PathVariable String key,@PathVariable Long id) {
+        return ResponseEntity.ok(notificationService.searchByKeyword(key,id));
+    }
+
     @DeleteMapping(path = "/delete/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id) {
         notificationService.delete(id);
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/delete-multi")
+    public ResponseEntity<?> deleteMultiple(@RequestBody List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Danh sách ID rỗng"));
+        }
+
+        notificationService.deleteAllById(ids);
+        return ResponseEntity.ok(Map.of(
+                "message", "Đã xóa " + ids.size() + " thông báo",
+                "deletedCount", ids.size()));
+    }
+
+    @PostMapping("/update-status-multi/{status}")
+    public ResponseEntity<?> updateStatusMultiple(@RequestBody List<Long> ids, @PathVariable String status) {
+        try {
+
+            int updatedCount = notificationService.UpdateAllById(ids, status);
+            return ResponseEntity.ok(Map.of(
+                    "message", "Đã cập nhật " + updatedCount + " thông báo thành công",
+                    "status", status));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(Map.of(
+                    "error", "Lỗi cập nhật trạng thái",
+                    "details", e.getMessage()));
+        }
     }
 }
