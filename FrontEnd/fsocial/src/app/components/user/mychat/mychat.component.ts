@@ -109,30 +109,6 @@ export class MychatComponent implements OnInit, OnDestroy,AfterViewChecked  {
 
     this.communitiService.logout();
 
-    // if (!this.conversations || this.conversations.length === 0) {
-    //   this.communitiService.login(this.storageService.getUser().id).subscribe();
-    // }
-
-    // this.contacts = this.communitiService.getContacts();
-    // console.log('Contact: ' + this.contacts)
-
-    // this.conversations = this.communitiService.getConversations();
-    // if (!this.chatConversation) {
-    //   this.chatConversation = this.communitiService.getChatConversation();
-    //   console.log(this.chatConversation);
-    // }
-    // if (this.conversations.length <= 0) {
-
-    //   this.communitiService.login(this.storangeService.getUser().id).subscribe({
-    //     next: () => {
-
-    //     },
-    //     error: (error) => {
-    //       //this.warningComponent.updateValues(error, false, false, true, false);
-    //     }
-    //   });;
-    // }
-
     this.communitiService.getContactS().subscribe(contacts => {
       this.contacts = contacts;
     });

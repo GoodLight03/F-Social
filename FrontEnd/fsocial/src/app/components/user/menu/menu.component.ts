@@ -190,7 +190,7 @@ export class MenuComponent
   }
 
   getPage() {
-    this.notificationCallApiService.getListNotification(this.storageService.getUser().id).subscribe({
+    this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
       next: res => {
         console.log(res);
         this.countNoti = res.length;

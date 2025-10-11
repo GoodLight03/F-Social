@@ -80,7 +80,7 @@ export class CommunitiService {
                     this.updateTotalUnread(this.conversations);
                 }
                 this.initConnectionSocket();
-                
+
                 this.joinRoom(id);
                 this.receivedMessage();
 
@@ -147,15 +147,17 @@ export class CommunitiService {
     }
 
     private updateTotalUnread(conversations: Conversation[]) {
+        console.log(conversations);
+
         const total = conversations.reduce((sum, conv) => {
             if (!conv.messages || conv.messages.length === 0) return sum;
 
-            // Đếm tin cuối nếu là của người khác
-            const lastMsg = conv.messages[conv.messages.length - 1];
-            if (lastMsg.iduser !== this.id) {
-                return sum + 1;
-            }
-            return sum;
+            // Đếm số tin chưa đọc trong mỗi conversation
+            const unreadCount = conv.messages.filter(
+                (msg) => msg.iduser !== this.id
+            ).length;
+
+            return sum + unreadCount;
         }, 0);
 
         console.log('🔸 Total unread:', total);

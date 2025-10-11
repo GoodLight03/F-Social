@@ -1,0 +1,54 @@
+.cmn-btn {
+  min-width: 120px; /* 🔹 đặt chiều rộng cố định cho 3 nút */
+  height: 45px; /* 🔹 chiều cao đồng đều */
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  color: #fff;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0; /* bỏ padding mặc định */
+}
+
+
+.viewed-btn {
+  background-color: #06d6a0;
+}
+.viewed-btn:hover {
+  background-color: #05b384;
+}
+
+
+.unviewed-btn {
+  background-color: #0077b6;
+}
+.unviewed-btn:hover {
+  background-color: #005f8e;
+}
+
+
+.delete-btn {
+  background-color: #e63946;
+}
+.delete-btn:hover {
+  background-color: #d62828;
+}
+
+.select-btn {
+  background-color: #8b5cf6; /* tím nhạt */
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.2s ease-in-out;
+}
+
+.select-btn:hover {
+  background-color: #7c3aed;
+  transform: translateY(-2px);
+}

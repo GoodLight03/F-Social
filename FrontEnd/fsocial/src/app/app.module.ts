@@ -99,6 +99,7 @@ import { OverviewComponent } from './components/user/overview/overview.component
     MyphotoComponent,
     PagemanggerComponent,
     OverviewComponent,
+    NotificationComponent
   ],
   imports: [
     BrowserModule,
@@ -138,6 +139,6 @@ import { OverviewComponent } from './components/user/overview/overview.component
     AuthGuardService,
     MessageService
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
 export class AppModule { }
