@@ -2,6 +2,7 @@ package com.datn.fsocial.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -15,10 +16,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.datn.fsocial.entity.Notification;
 import com.datn.fsocial.model.response.ContactDTO;
 import com.datn.fsocial.service.NotificationService;
+
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Sinks;
+import org.springframework.http.MediaType;
+
+import java.io.IOException;
+import java.time.Duration;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -31,6 +40,20 @@ public class NotificationController {
     @Autowired
     private NotificationService notificationService;
 
+    private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
+
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter streamNotifications() {
+        SseEmitter emitter = new SseEmitter(0L); // 0L = không timeout
+        emitters.add(emitter);
+
+        emitter.onCompletion(() -> emitters.remove(emitter));
+        emitter.onTimeout(() -> emitters.remove(emitter));
+        emitter.onError(e -> emitters.remove(emitter));
+
+        return emitter;
+    }
+
     @PostMapping(path = "/create/{id}")
     public ResponseEntity<?> create(@PathVariable Long id, @RequestParam("content") String content,
             @RequestParam("targetId") Long targetId,
@@ -42,6 +65,17 @@ public class NotificationController {
 
         log.info("Notification:", notification);
         notificationService.addNotification(id, notification);
+
+         for (SseEmitter emitter : emitters) {
+            try {
+                emitter.send(SseEmitter.event()
+                        .name("notification")
+                        .data(id));
+            } catch (IOException e) {
+                emitters.remove(emitter);
+            }
+        }
+
         return ResponseEntity.ok().build();
     }
 

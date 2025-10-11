@@ -84,7 +84,7 @@ public class ProjectSecurityConfig {
                                                                 "/chat/**")
                                                 .authenticated()
                                                 .requestMatchers("/chat-socket/**", "/topic/*", "/swagger-ui/**",
-                                                                "/v3/api-docs/**", "/swagger-resources/**","/api/auth/reset/**")
+                                                                "/v3/api-docs/**", "/swagger-resources/**","/api/auth/reset/**","/api/notification/stream")
                                                 .permitAll()
                                 )
                                 .formLogin(Customizer.withDefaults())
