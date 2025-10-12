@@ -29,7 +29,6 @@ import { SaveComponent } from './components/user/save/save.component';
 import { SettingComponent } from './components/user/setting/setting.component';
 import { SuggestpeopleComponent } from './components/user/suggestpeople/suggestpeople.component';
 import { BlockpeopleComponent } from './components/user/blockpeople/blockpeople.component';
-import { CartComponent } from './components/user/cart/cart.component';
 import { MyprofileComponent } from './components/user/myprofile/myprofile.component';
 import { NotificationComponent } from './components/user/notification/notification.component';
 import { ClassComponent } from './components/admin/school/class/class.component';
@@ -60,6 +59,10 @@ import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
 import { PagemanggerComponent } from './components/user/pagemangger/pagemangger.component';
 import { OverviewComponent } from './components/user/overview/overview.component';
 import { FodelComponent } from './components/user/fodel/fodel.component';
+import { TopicComponent } from './components/admin/school/topic/topic.component';
+import { FileComponent } from './components/user/file/file.component';
+import { TransactionComponent } from './components/user/transaction/transaction.component';
+import { ColectionComponent } from './components/user/colection/colection.component';
 
 @NgModule({
   declarations: [
@@ -86,7 +89,6 @@ import { FodelComponent } from './components/user/fodel/fodel.component';
     SettingComponent,
     SuggestpeopleComponent,
     BlockpeopleComponent,
-    CartComponent,
     MyprofileComponent,
     ClassComponent,
     NotifiComponent,
@@ -101,7 +103,11 @@ import { FodelComponent } from './components/user/fodel/fodel.component';
     PagemanggerComponent,
     OverviewComponent,
     NotificationComponent,
-    FodelComponent
+    FodelComponent,
+    TopicComponent,
+    FileComponent,
+    TransactionComponent,
+    ColectionComponent,
   ],
   imports: [
     BrowserModule,

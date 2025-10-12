@@ -1,0 +1,253 @@
+<div class="btn-item" style="text-align: right; margin-bottom: 20px;">
+    <a href="#" class="cmn-btn gap-1" (click)="showForm()" onclick="return false;">
+        <i class="material-symbols-outlined mat-icon"> add </i>
+        Create Acount
+    </a>
+</div>
+
+<p-dialog header="Acount" [(visible)]="displayForm" [modal]="true" [transitionOptions]="'.3s'" [(visible)]="displayForm"
+    *ngIf="displayForm">
+    <form action="" #f="ngForm" (ngSubmit)="onSubmit(f)" style="max-width: 1000px; margin: auto; background-color: #5276b9; padding: 30px;
+         border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+         font-family: Arial, sans-serif; display: flex; gap: 30px;">
+
+        <!-- CỘT TRÁI -->
+        <div style="flex: 1;">
+            <div class="p-field">
+                <label for="username">Name: </label>
+                <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.name" name="name"
+                    [pattern]="namePattern" #name="ngModel">
+                <div *ngIf="name.invalid && name.touched" class="error-box">
+                    Name không được rỗng và không chứa ký tự đặc biệt
+                </div>
+            </div>
+
+            <div class="p-field">
+                <label>Description:</label>
+                <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.description"
+                    name="description" [pattern]="namePattern" #description="ngModel">
+                <div *ngIf="description.invalid && description.touched" class="error-box">
+                    Mo ta không được rỗng và không chứa ký tự đặc biệt
+                </div>
+            </div>
+
+            <div class="p-field">
+                <label>Image:</label>
+                <input type="file" class="w-full mt-2" name="img" (change)="onFileSelectedI($event)">
+            </div>
+
+            <div class="p-field">
+                <label>Note:</label>
+                <textarea pInputTextarea class="w-full mt-2" [(ngModel)]="registerForm.note" name="note"
+                    required></textarea>
+            </div>
+
+            <label>Type:</label>
+            <div style="margin-bottom: 10px;">
+                <select [(ngModel)]="selectedType" name="type" (change)="addType()" #fac="ngModel" required
+                    class="w-full">
+                    <option value="FREE">FREE</option>
+                    <option value="PAY">PAY</option>
+                </select>
+            </div>
+            <div *ngIf="fac.invalid && fac.touched" class="error-box">
+                Bạn phải chọn loại tài liệu
+            </div>
+
+            <div *ngIf="selectedType=='PAY'">
+                <div class="p-field">
+                    <label>Price:</label>
+                    <input type="number" pInputText class="w-full mt-2" [(ngModel)]="registerForm.price" name="price"
+                        required>
+                </div>
+                <div class="p-field">
+                    <label>Quantity:</label>
+                    <input type="number" pInputText class="w-full mt-2" [(ngModel)]="registerForm.quantity"
+                        name="quantity" required>
+                </div>
+            </div>
+
+            <div class="p-field mt-3">
+                <button type="submit" pButton [disabled]="f.invalid"
+                    style="background-color: #42a5f5; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                    onmouseover="this.style.backgroundColor='#1e88e5'" onmouseout="this.style.backgroundColor='#42a5f5'"
+                    *ngIf="!onUpdate">Tạo
+                    mới</button>
+
+                <button type="submit" pButton [disabled]="f.invalid"
+                    style="background-color: #42a5f5; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                    onmouseover="this.style.backgroundColor='#1e88e5'" onmouseout="this.style.backgroundColor='#42a5f5'"
+                    *ngIf="onUpdate">Cập nhật</button>
+
+                <button pButton type="button" class="p-button-danger ml-3" (click)="displayForm=false"
+                    style="background-color: #ef5350; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; margin-left: 12px;"
+                    onmouseover="this.style.backgroundColor='#e53935'"
+                    onmouseout="this.style.backgroundColor='#ef5350'">Hủy</button>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: QUÉT TÀI LIỆU -->
+        <div style="flex: 1; background-color: #fff; color: #333;
+              border-radius: 10px; padding: 20px;">
+            <div class="header">
+                <h1>📄 Quét Tài Liệu</h1>
+            </div>
+
+            <div class="content">
+                <div class="upload-area" (click)="triggerFileInput(fileInput)" (drop)="onDrop($event)"
+                    (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Kéo thả file vào đây hoặc click để chọn</div>
+                    <div class="upload-subtext">Hỗ trợ:PDF, Word, Excel, PowerPoint</div>
+                    <input #fileInput type="file" style="display: none"
+                        accept=".jpg,.jpeg,.png,.tiff,.tif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.bmp,.gif"
+                        (change)="onFileSelected($event)">
+                </div>
+
+                <div class="file-info" *ngIf="showFileInfo">
+                    <div class="file-name">{{ fileName }}</div>
+                    <button class="btn" (click)="scanDocument()" [disabled]="loading">
+                        🔍 Quét Tài Liệu
+                    </button>
+                </div>
+
+                <div class="loading" *ngIf="loading">
+                    <div class="spinner"></div>
+                    <p>Đang xử lý tài liệu, vui lòng đợi...</p>
+                </div>
+
+                <div class="success" *ngIf="showSuccess">{{ successMessage }}</div>
+
+                <div class="error" *ngIf="showError">{{ error }}</div>
+
+                <!-- <div class="result" *ngIf="showResult">
+                    <div class="result-header">
+                        <h3>📝 Nội dung đã trích xuất:</h3>
+                    </div>
+                    <div class="result-content">{{ result }}</div>
+                </div> -->
+
+                <div class="supported-formats">
+                    <h5>Định dạng được hỗ trợ:</h5>
+                    <div class="format-list">
+                        <span class="format-badge">📄 PDF</span>
+                        <span class="format-badge">📝 Word (.doc, .docx)</span>
+                        <span class="format-badge">📊 Excel (.xls, .xlsx)</span>
+                        <span class="format-badge">📽️ PowerPoint (.ppt, .pptx)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</p-dialog>
+
+<div class="row">
+    <div class="col-xxl-12">
+        <div class="single-box text-start p-5">
+            <div class="table-responsive">
+                <div class="title-area mb-3">
+                    <h6>List Class</h6>
+                </div>
+                <p-card>
+                    <p-table [value]="listFile" [rows]="10" [paginator]="true">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                       
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Image</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row" >
+                                    <div class="d-flex gap-3 align-items-center">
+                                        
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Name </p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row" >
+                                    <div class="d-flex gap-3 align-items-center">
+                                        
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Type</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row" >
+                                    <div class="d-flex gap-3 align-items-center">
+                                        
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Time</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Status</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row" >
+                                    <div class="d-flex gap-3 align-items-center">
+                                        
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Action</p>
+                                        </a>
+                                    </div>
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-category>
+                            <tr>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                            <img style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px;"
+                                                src="{{'data:image/jpg;base64,' + category.img}}" alt="avatar">
+                                        </div>
+                                        <a href="public-profile-post.html" class="text-area" style="white-space: nowrap;">
+                                            <p class="m-0">{{category.name}}</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <td>
+                                    <p class="blocked">{{category.type}}</p>
+                                </td>
+                                <td>
+                                    <p class="blocked">{{ getTimeAgo(category.createTime) }}</p>
+                                </td>
+                                <td>
+                                    <span class="badge px-3 py-2 rounded-pill fw-semibold" [ngClass]="{
+              'bg-success text-dark': category.status === 'APPROVAL',
+              'bg-warning text-dark': category.status === 'PENDING',
+              'bg-danger text-dark': category.status === 'REJECT'
+            }">
+                                        {{ category.status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="btn-area d-flex justify-content-end gap-3">
+                                        <button pButton pRipple icon="pi pi-pencil" type="button" icon="pi pi-pencil"
+                                            class="p-button-rounded p-button-primary"
+                                            style="background-color:#007bff; color:white; border:none; border-radius:8px; padding:8px 16px; font-weight:bold;"
+                                            (click)="onUpdateForm(category)">Update</button>
+                                        <button class="d-center cmn-btn alt px-2" (click)="deleteFac(category)"
+                                            *ngIf="(!category.students || category.students.length === 0)">
+                                            <i class="material-symbols-outlined"> delete </i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </p-card>
+            </div>
+        </div>
+    </div>
+</div>

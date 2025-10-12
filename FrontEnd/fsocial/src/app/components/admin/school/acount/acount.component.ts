@@ -94,7 +94,7 @@ export class AcountComponent implements OnInit {
         this.displayForm = false;
         this.getListgetListAcount();
       }, error: err => {
-        this.notificationService.error('Đăng ký thất bại')
+         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
 
       }
     })
@@ -106,7 +106,7 @@ export class AcountComponent implements OnInit {
         this.listAcount = res;
         console.log(res);
       }, error: err => {
-        console.log(err);
+         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }
@@ -122,7 +122,7 @@ export class AcountComponent implements OnInit {
         this.listAcount = res;
         console.log(res);
       }, error: err => {
-        console.log(err);
+         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })}
   }
@@ -136,7 +136,7 @@ export class AcountComponent implements OnInit {
         this.notificationService.success(`${this.lock} thành công`)
         this.lockForm = false;
       }, error: err => {
-        this.notificationService.error('Khóa thất bại')
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }

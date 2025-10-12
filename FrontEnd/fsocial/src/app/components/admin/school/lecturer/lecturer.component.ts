@@ -100,6 +100,20 @@ export class LecturerComponent implements OnInit {
       return;
     }
 
+    const birthDate = new Date(value);
+    const today = new Date();
+
+    const age = today.getFullYear() - birthDate.getFullYear();
+    const hasHadBirthdayThisYear =
+      today.getMonth() > birthDate.getMonth() ||
+      (today.getMonth() === birthDate.getMonth() && today.getDate() >= birthDate.getDate());
+    const realAge = hasHadBirthdayThisYear ? age : age - 1;
+
+    if (realAge < 18) {
+      this.birthError = "Giảng viên phải đủ 18 tuổi trở lên";
+      return;
+    }
+
     this.birthError = ''; // hợp lệ
   }
 
@@ -133,7 +147,7 @@ export class LecturerComponent implements OnInit {
       email,
       phoneNumber).subscribe({
         next: res => {
-          this.notificationService.success('Đăng ký thành công')
+          this.notificationService.success('Thêm giảng viên thành công')
           this.displayForm = false;
           this.getListgetListLecturer();
         }, error: err => {
@@ -141,7 +155,7 @@ export class LecturerComponent implements OnInit {
             this.getListgetListLecturer();
             this.notificationService.success('Đăng ký thành công');
           } else {
-            this.notificationService.error('Đăng ký thất bại');
+            this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
           }
 
         }
@@ -170,7 +184,7 @@ export class LecturerComponent implements OnInit {
           this.listLecturer = res;
           console.log(res);
         }, error: err => {
-          console.log(err);
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
         }
       })
     }
@@ -203,7 +217,7 @@ export class LecturerComponent implements OnInit {
           this.notificationService.success('Cập nhật thành công')
           this.displayForm = false;
         }, error: err => {
-          this.notificationService.error('Cập nhật thất bại')
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
         }
       })
   }
@@ -213,10 +227,10 @@ export class LecturerComponent implements OnInit {
     this.lecturerService.deleteLECTURER(this.registerForm.id).subscribe({
       next: res => {
         this.getListgetListLecturer();
-        this.notificationService.success('Xóa thành công')
+        this.notificationService.success('Xóa giảng viên thành công')
         //this.deleteForm = false;
       }, error: err => {
-        this.notificationService.error('Xóa thất bại')
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
       }
     })
   }
@@ -229,7 +243,7 @@ export class LecturerComponent implements OnInit {
       data: category.id
     }).subscribe(result => {
       if (result) {
-        console.log('Khóa account với id:', category.id);
+        console.log('với id:', category.id);
         this.delete(category.id);
       } else {
         console.log('Cancel khóa');

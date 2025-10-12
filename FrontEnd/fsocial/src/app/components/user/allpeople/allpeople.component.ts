@@ -66,7 +66,7 @@ export class AllpeopleComponent implements OnInit {
         this.communitiService.logout();
         this.getPage();
       }, error: err => {
-        this.notificationService.error('Đã chặn thất bại');
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }

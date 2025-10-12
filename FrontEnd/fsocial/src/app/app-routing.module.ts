@@ -20,7 +20,6 @@ import { MarketComponent } from './components/user/market/market.component';
 import { SettingComponent } from './components/user/setting/setting.component';
 import { SuggestpeopleComponent } from './components/user/suggestpeople/suggestpeople.component';
 import { BlockpeopleComponent } from './components/user/blockpeople/blockpeople.component';
-import { CartComponent } from './components/user/cart/cart.component';
 import { MyprofileComponent } from './components/user/myprofile/myprofile.component';
 import { NotificationComponent } from './components/user/notification/notification.component';
 import { ClassComponent } from './components/admin/school/class/class.component';
@@ -35,6 +34,8 @@ import { MyphotoComponent } from './components/user/myphoto/myphoto.component';
 import { PagemanggerComponent } from './components/user/pagemangger/pagemangger.component';
 import { OverviewComponent } from './components/user/overview/overview.component';
 import { FodelComponent } from './components/user/fodel/fodel.component';
+import { FileComponent } from './components/user/file/file.component';
+import { ColectionComponent } from './components/user/colection/colection.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -86,10 +87,16 @@ const routes: Routes = [
         path: 'fodel', component: FodelComponent,
       },
       {
-        path: 'cart', component: CartComponent,
+        path: 'notification', component: NotificationComponent,
       },
       {
-        path: 'notification', component: NotificationComponent,
+        path: 'file', component: FileComponent,
+      },
+      {
+        path: 'transaction', component: TransformStream,
+      },
+      {
+        path: 'collection', component: ColectionComponent,
       }
     ]
   },
@@ -122,6 +129,9 @@ const routes: Routes = [
       {
         path: 'lecturer', component: LecturerComponent,
       },
+      {
+        path: 'notification', component: NotificationComponent,
+      }
     ]
   },
   {

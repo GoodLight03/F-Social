@@ -1,66 +1,189 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { NotificationService } from '../../../services/notification.service';
+import { StorangeService } from '../../../services/storange.service';
+import { SearchService } from '../../../services/search.service';
+import { ConfirmDialogService } from '../../../services/dialog.service';
+import { FolderService } from '../../../services/fodel.service';
 
 @Component({
   selector: 'app-fodel',
   templateUrl: './fodel.component.html',
   styleUrl: './fodel.component.css'
 })
-export class FodelComponent {
-   displayForm: boolean = false;
+export class FodelComponent implements OnInit {
 
-   registerForm: any = {
-    username: null,
-    address: null,
-    role: null,
+
+  displayForm: boolean = false;
+
+  registerForm: any = {
+    id: null,
+    name: null,
+    description: null,
   }
 
-folders = [
-    { name: 'Main', type: 'special', showMenu: false },
-    { name: 'Transition', type: 'special', showMenu: false },
-    { name: 'Img', showMenu: false },
-    { name: 'Fonts', showMenu: false },
-     { name: 'Img', showMenu: false },
-    { name: 'Fonts', showMenu: false }
-  ];
+  listfolders: any;
 
-  files = [
-    { name: 'main.php', type: 'PHP', showMenu: false },
-    { name: 'preload.js', type: 'JS', showMenu: false }
-  ];
+  onUpdate: boolean = false;
 
-  toggleFolderMenu(folder: any) {
-    this.folders.forEach(f => f.showMenu = false);
-    folder.showMenu = !folder.showMenu;
+
+  constructor(private storageService: StorangeService
+    , private notificationService: NotificationService
+    , private searchService: SearchService
+    , private dialogService: ConfirmDialogService
+    , private folderService: FolderService
+  ) { }
+
+    ngOnInit(): void {
+    this.getListgetListFodel(this.storageService.getUser().id);
+
+    this.searchService.keyword$.subscribe(keyword => {
+
+      console.log('Search keyword for this child:', keyword);
+    });
+
+    this.searchService.submit$.subscribe(keyword => {
+
+      console.log('Child component search submit:', keyword);
+      this.getListFolderByKey(keyword);
+    });
   }
 
-  toggleFileMenu(file: any) {
-    this.files.forEach(f => f.showMenu = false);
-    file.showMenu = !file.showMenu;
-  }
+  onSubmit(form: any) {
 
-  renameItem(item: any) {
-    const newName = prompt('Nhập tên mới:', item.name);
-    if (newName) item.name = newName;
-    item.showMenu = false;
-  }
-
-  deleteItem(list: any[], item: any) {
-    if (confirm(`Bạn có chắc muốn xóa "${item.name}" không?`)) {
-      const index = list.indexOf(item);
-      if (index !== -1) list.splice(index, 1);
-    }
-  }
-
-   showForm() {
-    this.displayForm = true;
-  }
-
-  register(){}
-
-   onSubmit(form: any) {
     if (form.invalid) {
-      //this.notificationService.error('Điền đầy đủ và đúng định dạng thông tin')
       return;
     }
+
+    if (this.onUpdate) {
+      this.update();
+    } else {
+      this.create();
+    }
+  }
+
+  create(): void {
+    const {
+      name,
+      description,
+    } = this.registerForm;
+    console.log(this.registerForm);
+    this.folderService.createFolder(
+      this.storageService.getUser().id,
+      name,
+      description).subscribe({
+        next: res => {
+          this.notificationService.success('Đăng ký thành công')
+          this.displayForm = false;
+          this.getListgetListFodel(this.storageService.getUser().id);
+        }, error: err => {
+          if (err.status === 409) {
+            this.getListgetListFodel(this.storageService.getUser().id);
+            this.notificationService.success('Đăng ký thành công');
+          } else {
+            this.notificationService.error(err.error.message);
+          }
+
+        }
+      })
+  }
+
+  getListgetListFodel(id: number) {
+    this.folderService.getListFolder(id).subscribe({
+      next: res => {
+        this.listfolders = res;
+        console.log(res);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  getListFolderByKey(key: String) {
+    console.log('Keyhi:' + key);
+    if (!key || key.trim() === '') {
+      console.log('Nha:' + key);
+      this.getListgetListFodel(this.storageService.getUser().id);
+    } else {
+      this.folderService.getListFolderAllByKey(key,this.storageService.getUser().id).subscribe({
+        next: res => {
+          this.listfolders = res;
+          console.log(res);
+        }, error: err => {
+          console.log(err);
+        }
+      })
+    }
+
+  }
+  update() {
+    const {
+      id,
+      name,
+      description,
+    } = this.registerForm;
+    this.folderService.updateFolder(
+      id,
+      name,
+      description).subscribe({
+        next: res => {
+          this.getListgetListFodel(this.storageService.getUser().id);
+          this.notificationService.success('Cập nhật thành công')
+          this.displayForm = false;
+        }, error: err => {
+         this.notificationService.error(err.error.message);
+        }
+      })
+  }
+
+  delete(iddl: Number) {
+    const { id } = this.registerForm.id;
+    this.folderService.deleteFolder(this.registerForm.id).subscribe({
+      next: res => {
+
+        this.notificationService.success('Xóa thành công')
+        this.getListgetListFodel(this.storageService.getUser().id);
+        //this.deleteForm = false;
+      }, error: err => {
+        this.notificationService.error('Xóa thất bại')
+      }
+    })
+  }
+
+  deleteFac(category: any) {
+    this.registerForm.id = category.id;
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn có chắc muốn xóa <b>${category.name}</b>?`,
+      data: category.id
+    }).subscribe(result => {
+      if (result) {
+        console.log('Xóa Folder với id:', category.id);
+        this.delete(category.id);
+      } else {
+        console.log('Cancel khóa');
+      }
+    });
+  }
+
+
+
+  onUpdateForm(category: any) {
+    this.onUpdate = true;
+    this.displayForm = true;
+    this.registerForm.id = category.id;
+    this.registerForm.name = category.name;
+    this.registerForm.description = category.description;
+ 
+  }
+
+  showForm() {
+    this.onUpdate = false;
+    this.registerForm = {
+      id: null,
+      name: null,
+      description: null
+    }
+
+    this.displayForm = true;
   }
 }

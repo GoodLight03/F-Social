@@ -71,7 +71,8 @@ export class SuggestpeopleComponent implements OnInit {
           console.log(res);
           this.listPage = res;
         }, error: err => {
-          console.log(err);
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
         }
       })
     }
@@ -83,7 +84,7 @@ export class SuggestpeopleComponent implements OnInit {
         console.log(res);
         this.listPage = res;
       }, error: err => {
-        console.log(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }
@@ -99,7 +100,7 @@ export class SuggestpeopleComponent implements OnInit {
         })
         console.log(res);
       }, error: err => {
-        console.log(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }

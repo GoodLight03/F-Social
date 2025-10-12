@@ -12,9 +12,9 @@ import { ConfirmDialogService } from '../../../../services/dialog.service';
   styleUrl: './students.component.css'
 })
 export class StudentsComponent implements OnInit {
-  
+
   today: string = new Date().toISOString().split('T')[0];
-  
+
   displayForm: boolean = false;
 
   listStudent: any;
@@ -42,7 +42,7 @@ export class StudentsComponent implements OnInit {
 
   lock = '';
 
-   birthError: string = '';
+  birthError: string = '';
 
   ngOnInit(): void {
     this.getListgetListStrudent();
@@ -97,6 +97,20 @@ export class StudentsComponent implements OnInit {
       return;
     }
 
+    const birthDate = new Date(value);
+    const today = new Date();
+
+    const age = today.getFullYear() - birthDate.getFullYear();
+    const hasHadBirthdayThisYear =
+      today.getMonth() > birthDate.getMonth() ||
+      (today.getMonth() === birthDate.getMonth() && today.getDate() >= birthDate.getDate());
+    const realAge = hasHadBirthdayThisYear ? age : age - 1;
+
+    if (realAge < 17) {
+      this.birthError = "Sinh viên phải đủ 17 tuổi trở lên";
+      return;
+    }
+
     this.birthError = ''; // hợp lệ
   }
 
@@ -140,7 +154,7 @@ export class StudentsComponent implements OnInit {
             this.getListgetListStrudent();
             this.notificationService.success('Đăng ký thành công');
           } else {
-            this.notificationService.error('Đăng ký thất bại');
+            this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
           }
 
         }
@@ -169,7 +183,8 @@ export class StudentsComponent implements OnInit {
           this.listStudent = res;
           console.log(res);
         }, error: err => {
-          console.log(err);
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
         }
       })
     }
@@ -196,7 +211,8 @@ export class StudentsComponent implements OnInit {
           this.notificationService.success('Cập nhật thành công')
           this.displayForm = false;
         }, error: err => {
-          this.notificationService.error('Cập nhật thất bại')
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
         }
       })
   }
@@ -210,7 +226,8 @@ export class StudentsComponent implements OnInit {
         this.getListgetListStrudent();
         //this.deleteForm = false;
       }, error: err => {
-        this.notificationService.error('Xóa thất bại')
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
       }
     })
   }
@@ -223,7 +240,7 @@ export class StudentsComponent implements OnInit {
       data: category.id
     }).subscribe(result => {
       if (result) {
-        console.log('Khóa account với id:', category.id);
+        console.log(' với id:', category.id);
         this.delete(category.id);
       } else {
         console.log('Cancel khóa');
@@ -231,7 +248,7 @@ export class StudentsComponent implements OnInit {
     });
   }
 
-   formatDate(date: any): string {
+  formatDate(date: any): string {
     const d = new Date(date);
     const month = ('0' + (d.getMonth() + 1)).slice(-2);
     const day = ('0' + d.getDate()).slice(-2);

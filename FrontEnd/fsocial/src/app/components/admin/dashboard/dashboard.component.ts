@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { NotificationService } from '../../../services/notification.service';
 import { SearchService } from '../../../services/search.service';
 import { AcountService } from '../../../services/acount.service';
+import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -18,11 +19,11 @@ export class DashboardComponent implements OnInit {
   name = "";
   role = "";
 
+  listNoti: any;
+  countNoti = 0;
+
   keyword = '';
   @Output() search = new EventEmitter<string>();
-
-
-
 
   constructor(
     private authService: AuthService,
@@ -30,6 +31,7 @@ export class DashboardComponent implements OnInit {
     private acountService: AcountService,
     private router: Router,
     private notificationService: NotificationService,
+    private notificationCallApiService: NotificationCallApiService, 
     private searchService: SearchService
   ) {
 
@@ -61,6 +63,39 @@ export class DashboardComponent implements OnInit {
     this.role = this.storageService.getUser().roles[0];
     console.log(this.role);
 
+    this.getPage();
+    setInterval(() => {
+      this.getPage();
+    }, 1000);
+
+  }
+
+  splitContent(content: string): { name: string, message: string } {
+    const parts = content.split('/');
+    return {
+      name: parts[0]?.trim() || '',
+      message: parts[1]?.trim() || ''
+    };
+  }
+
+  getTimeAgo(date: string | Date): string {
+    const now = new Date();
+    const time = new Date(date);
+    const diffMs = now.getTime() - time.getTime();
+
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (seconds < 60) return 'Vừa xong';
+    if (minutes < 60) return `${minutes} phút trước`;
+    if (hours < 24) return `${hours} giờ trước`;
+    if (days === 1) return 'Hôm qua';
+    if (days < 7) return `${days} ngày trước`;
+
+    // Nếu quá lâu thì trả về định dạng ngày/tháng
+    return time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
   }
 
   logout(): void {
@@ -76,6 +111,24 @@ export class DashboardComponent implements OnInit {
         this.notificationService.error('Đăng xuất thất bại ');
       }
     });
+  }
+
+  truncate(text: string, limit: number): string {
+  if (!text) return '';
+  return text.length > limit ? text.substring(0, limit) + '...' : text;
+}
+
+  getPage() {
+    this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
+      next: res => {
+        //console.log(res);
+        this.countNoti = res.length;
+        const reversed = [...res].reverse();
+        this.listNoti = reversed.length > 5 ? reversed.slice(0, 5) : reversed;
+      }, error: err => {
+        console.log(err);
+      }
+    })
   }
 
 }

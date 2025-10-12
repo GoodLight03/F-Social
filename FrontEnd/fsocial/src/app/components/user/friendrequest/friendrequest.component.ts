@@ -60,7 +60,7 @@ export class FriendrequestComponent implements OnInit {
         console.log(res);
         this.getPage();
       }, error: err => {
-        console.log(err);
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }

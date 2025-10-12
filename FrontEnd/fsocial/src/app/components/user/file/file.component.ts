@@ -1,0 +1,479 @@
+import { NotificationCallApiService } from './../../../services/notificationcallapi.service';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
+import { filter } from 'rxjs';
+import { AuthService } from '../../../services/auth.service';
+import { StorangeService } from '../../../services/storange.service';
+import { MessageService } from 'primeng/api';
+import { NotificationService } from '../../../services/notification.service';
+import { AcountService } from '../../../services/acount.service';
+import { PageService } from '../../../services/page.service';
+import { SearchService } from '../../../services/search.service';
+import { CommunitiService } from '../../../services/communiti.service';
+import { Conversation } from '../../../models/conversation';
+import { User } from '../../../models/user';
+import { RelationshipService } from '../../../services/relationship.service';
+import { CommonModule, NgFor } from '@angular/common';
+import { ScanResponse } from '../../../models/scan-response.interface';
+import { DocumentScanService } from '../../../services/document-scan.service';
+import { FilesService } from '../../../services/files.service';
+import { ConfirmDialogService } from '../../../services/dialog.service';
+
+
+@Component({
+  selector: 'app-file',
+  templateUrl: './file.component.html',
+  styleUrl: './file.component.css'
+})
+export class FileComponent implements OnInit {
+
+  namePattern = /^[^<>*%$#@!&+=?'";\[\]\(\)\^]+$/;
+
+  dialogStyles = {
+    position: 'fixed',
+    top: '0',
+    left: '0',
+    width: '100%',
+    height: '100%',
+    background: 'rgba(0,0,0,0.4)',
+    'backdrop-filter': 'blur(3px)',
+    'z-index': '999',
+    display: 'flex',
+    'align-items': 'center',
+    'justify-content': 'center'
+  };
+
+  onUpdate: boolean = false;
+
+  keyword = '';
+
+  displayForm: boolean = false;
+
+  countChat = 0;
+
+  selectedType = ''
+
+  listFile: any;
+  selectedIds: number[] = [];
+
+  isAllSelected = false;
+
+  registerForm: any = {
+    id: null,
+    name: null,
+    description: null,
+    file: null,
+    img: null,
+    type: null,
+    price: null,
+    note: null,
+    quantity: null,
+    idAc: null,
+  }
+
+  constructor(
+    private acountService: AcountService,
+    private storageService: StorangeService,
+    private messageService: MessageService,
+    private router: Router,
+    private notificationService: NotificationService,
+    private pageservice: PageService,
+    private searchService: SearchService,
+    private communitiService: CommunitiService,
+    private notificationCallApiService: NotificationCallApiService,
+    private relationshipService: RelationshipService,
+    private documentScanService: DocumentScanService,
+    private fileservice: FilesService,
+    private dialogService: ConfirmDialogService
+
+  ) {
+  }
+  ngOnInit(): void {
+    this.getPage();
+
+    this.searchService.keyword$.subscribe(keyword => {
+
+      console.log('Search keyword for this child:', keyword);
+    });
+
+    this.searchService.submit$.subscribe(keyword => {
+
+      console.log('Child component search submit:', keyword);
+      this.getListgetListNOByKey(keyword);
+    });
+
+  }
+
+  getPage() {
+    this.fileservice.getFileIdAcount(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+        this.listFile = res;
+        console.log(this.listFile);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  addType() {
+    if (this.selectedType) {
+      this.registerForm.type = this.selectedType;
+      console.log(this.registerForm.type);
+    }
+  }
+
+  create(): void {
+    const {
+      name,
+      description,
+      file,
+      img,
+      type,
+      price,
+      note,
+      quantity
+    } = this.registerForm;
+
+    console.log(this.registerForm);
+
+    this.fileservice.createFile(
+      name,
+      description,
+      file,
+      img,
+      type,
+      price,
+      note,
+      quantity,
+      this.storageService.getUser().id
+    ).subscribe({
+      next: res => {
+        this.notificationService.success('Đăng ký thành công');
+        this.displayForm = false;
+        this.getPage(); // giữ nguyên hàm của bạn
+      },
+      error: err => {
+        this.notificationService.error(
+          err.error?.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!'
+        );
+      }
+    });
+  }
+
+  update(): void {
+    const {
+      id,       // id của bản ghi cần update
+      name,
+      description,
+      file,
+      img,
+      type,
+      price,
+      note,
+      quantity,
+    } = this.registerForm;
+
+
+    console.log('Updating record:', this.registerForm);
+
+    this.fileservice.updateFile(
+      id,       // id đầu tiên để service biết update record nào
+      name,
+      description,
+      file,
+      img,
+      type,
+      price,
+      note,
+      quantity,
+      this.storageService.getUser().id
+    ).subscribe({
+      next: res => {
+        this.notificationService.success('Cập nhật thành công');
+        this.displayForm = false;
+        this.getPage(); // reload danh sách
+      },
+      error: err => {
+        this.notificationService.error(
+          err.error?.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!'
+        );
+      }
+    });
+  }
+
+
+
+  showForm() {
+    this.displayForm = true;
+    this.registerForm = {
+      name: null,
+      description: null,
+      file: null,
+      img: null,
+      type: null,
+      price: null,
+      note: null,
+      quantity: null,
+      idAc: null,
+    };
+    this.selectedType = '';
+  }
+
+  onSubmit(form: any) {
+    if (form.invalid) {
+      console.log("Form không hợp lệ");
+      return;
+    }
+
+    if (this.onUpdate) {
+      this.update();
+    } else {
+      this.create();
+    }
+  }
+
+  getTimeAgo(date: string | Date): string {
+    const now = new Date();
+    const time = new Date(date);
+    const diffMs = now.getTime() - time.getTime();
+
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (seconds < 60) return 'Vừa xong';
+    if (minutes < 60) return `${minutes} phút trước`;
+    if (hours < 24) return `${hours} giờ trước`;
+    if (days === 1) return 'Hôm qua';
+    if (days < 7) return `${days} ngày trước`;
+
+    // Nếu quá lâu thì trả về định dạng ngày/tháng
+    return time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  }
+
+
+  isSelected(id: number): boolean {
+    return this.selectedIds.includes(id);
+  }
+
+  toggleSelection(id: number, event: any) {
+    if (event.target.checked) {
+      this.selectedIds.push(id);
+    } else {
+      this.selectedIds = this.selectedIds.filter((i) => i !== id);
+    }
+    console.log(this.selectedIds);
+  }
+
+  deleteSelected(id: number) {
+    this.fileservice.deleteFile(id).subscribe({
+      next: () => {
+        this.notificationService.success('Đã xóa thông báo thành công');
+      },
+    });
+  }
+
+  markAsRead(status: string) {
+    this.notificationCallApiService.updateNotificationsList(this.selectedIds, status).subscribe({
+      next: () => {
+        this.notificationService.success('Đã cập nhật thành công');
+        this.getPage();
+        this.selectedIds = [];
+      },
+    });
+  }
+
+  toggleSelectAll() {
+    if (this.isAllSelected) {
+
+      this.selectedIds = [];
+      this.isAllSelected = false;
+    } else {
+
+      this.selectedIds = this.listFile.map((n: any) => n.id);
+      this.isAllSelected = true;
+    }
+  }
+
+  getListgetListNOByKey(key: string) {
+    console.log('Keyhi:' + key);
+    if (!key || key.trim() === '') {
+      console.log('Nha:' + key);
+      this.getPage();
+    } else {
+      this.notificationCallApiService.getListgetListNOAllByKey(key, this.storageService.getUser().id).subscribe({
+        next: res => {
+          this.listFile = res;
+          console.log(res);
+        }, error: err => {
+          console.log(err);
+        }
+      })
+    }
+  }
+
+  delete(iddl: Number) {
+    const { id } = this.registerForm.id;
+    this.fileservice.deleteFile(this.registerForm.id).subscribe({
+      next: res => {
+        this.getPage();
+        this.notificationService.success('Xóa thành công')
+        //this.deleteForm = false;
+      }, error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    })
+  }
+
+  deleteFac(category: any) {
+    this.registerForm.id = category.id;
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn có chắc muốn xóa<b>${category.name}</b>?`,
+      data: category.id
+    }).subscribe(result => {
+      if (result) {
+        console.log(' id:', category.id);
+        this.delete(category.id);
+      } else {
+        console.log('Cancel khóa');
+      }
+    });
+  }
+
+  onFileSelectedI(event: any): void {
+    this.registerForm.img = event.target.files[0];
+  }
+
+  onUpdateForm(category: any) {
+    this.onUpdate = true;
+    this.displayForm = true;
+
+    this.registerForm.id = category.id;       // id để update
+    this.registerForm.name = category.name || null;
+    this.registerForm.description = category.description || null;
+    this.registerForm.file = category.file || null;
+    this.registerForm.img = category.img || null;
+    this.registerForm.type = category.type || null;
+    this.registerForm.price = category.price || null;
+    this.registerForm.note = category.note || null;
+    this.registerForm.quantity = category.quantity || null;
+
+    this.selectedType = category.type || "";
+  }
+
+
+
+
+  selectedFile: File | null = null;
+  fileName = '';
+  loading = false;
+  error = '';
+  result = '';
+  showFileInfo = false;
+  showError = false;
+  showResult = false;
+  successMessage = '';
+  showSuccess = false;
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.handleFileSelect(input.files[0]);
+    }
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const uploadArea = event.currentTarget as HTMLElement;
+    uploadArea.classList.remove('dragover');
+
+    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+      this.handleFileSelect(event.dataTransfer.files[0]);
+    }
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const uploadArea = event.currentTarget as HTMLElement;
+    uploadArea.classList.add('dragover');
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const uploadArea = event.currentTarget as HTMLElement;
+    uploadArea.classList.remove('dragover');
+  }
+
+  triggerFileInput(fileInput: HTMLInputElement): void {
+    fileInput.click();
+  }
+
+  handleFileSelect(file: File): void {
+    this.selectedFile = file;
+    this.fileName = `📎 ${file.name} (${this.formatFileSize(file.size)})`;
+    this.showFileInfo = true;
+    this.showError = false;
+    this.showResult = false;
+  }
+
+  formatFileSize(bytes: number): string {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  scanDocument(): void {
+    if (!this.selectedFile) return;
+
+    this.loading = true;
+    this.showError = false;
+    this.showResult = false;
+    this.showSuccess = false;
+
+    this.documentScanService.scanDocument(this.selectedFile).subscribe({
+      next: (data: ScanResponse) => {
+        this.loading = false;
+        if (data.success) {
+          this.result = data.extractedText || 'Không tìm thấy nội dung văn bản trong file.';
+          this.showResult = true;
+
+
+          // 🆕 Nếu có danh sách từ vi phạm
+          if (data.violations && data.violations.length > 0) {
+            this.showErrorMessage(
+              `⚠️ Phát hiện ${data.violations.length} từ ngữ vi phạm: ${data.violations.join(', ')}`
+            );
+          }else{
+          this.showSuccessMessage('Nội dung hợp lệ, không có từ vi phạm.');
+
+          }
+
+        } else {
+          this.showResult = false;
+          this.showErrorMessage(data.message || 'Có lỗi xảy ra khi xử lý file.');
+        }
+      },
+      error: (err) => {
+        this.loading = false;
+        this.showErrorMessage('Không thể kết nối đến server. Vui lòng thử lại sau.');
+        console.error('Error:', err);
+      }
+    });
+  }
+
+  showErrorMessage(message: string): void {
+    this.error = '❌ ' + message;
+    this.showError = true;
+  }
+
+  showSuccessMessage(message: string): void {
+    this.successMessage = '✅ ' + message;
+    this.showSuccess = true;
+  }
+}

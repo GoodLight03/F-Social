@@ -91,7 +91,7 @@ export class FacultiesComponent implements OnInit {
         this.getListgetListFaculty();
       }, error: err => {
 
-            this.notificationService.error('Đăng ký thất bại');
+       this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }
@@ -134,7 +134,7 @@ export class FacultiesComponent implements OnInit {
         this.notificationService.success('Cập nhật thành công')
         this.displayForm = false;
       }, error: err => {
-        this.notificationService.error('Cập nhật thất bại')
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
       }
     })
   }
@@ -147,7 +147,7 @@ export class FacultiesComponent implements OnInit {
         this.notificationService.success('Xóa thành công')
         //this.deleteForm = false;
       }, error: err => {
-        this.notificationService.error('Xóa thất bại')
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
       }
     })
   }
@@ -160,7 +160,7 @@ export class FacultiesComponent implements OnInit {
       data: category.id
     }).subscribe(result => {
       if (result) {
-        console.log('Khóa account với id:', category.id);
+        console.log('id:', category.id);
         this.delete(category.id);
       } else {
         console.log('Cancel khóa');

@@ -20,15 +20,17 @@
 
 .folder-item .folder-icon i {
   font-size: 45px;
-  color: #f4b942;
+  color: #f4b942; /* vàng mặc định */
   margin-bottom: 8px;
 }
 
-.folder-item.special-folder .folder-icon i {
+/* Màu xanh cho Main */
+.folder-item.folder-main .folder-icon i {
   color: #4da6ff;
 }
 
-.folder-item.special-folder:nth-child(2) .folder-icon i {
+/* Màu đỏ cho Transaction */
+.folder-item.folder-transaction .folder-icon i {
   color: #ff704d;
 }
 
@@ -55,7 +57,7 @@ tr:hover .menu-btn {
   opacity: 1;
 }
 
-.menu-popup {
+/* .menu-popup {
   position: absolute;
   top: 35px;
   right: 5px;
@@ -79,7 +81,7 @@ tr:hover .menu-btn {
 
 .menu-popup button:hover {
   background: #f2f2f2;
-}
+} */
 
 .file-icon i {
   color: #666;
@@ -107,4 +109,100 @@ tr:hover .menu-btn {
   font-size: 13px;
   font-weight: 500;
 }
+
+.folder-item {
+  position: relative;
+  display: inline-block;
+}
+
+.folder-item {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  padding: 10px;
+  margin: 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+
+.folder-item:hover {
+  transform: translateY(-2px);
+}
+
+.folder-icon i {
+  font-size: 45px;
+  color: #f4b942;
+  margin-bottom: 8px;
+}
+
+/* Màu riêng cho Main và Transaction */
+.main-folder .folder-icon i {
+  color: #4da6ff;
+}
+
+.transaction-folder .folder-icon i {
+  color: #ff704d;
+}
+
+/* 3 chấm góc phải */
+.menu-container {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.menu-btn {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 4px;
+  line-height: 1;
+  color: #666;
+}
+
+.menu-btn:hover {
+  color: #000;
+}
+
+/* Menu xổ xuống */
+.menu-popup {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  min-width: 100px;
+  flex-direction: column;
+  padding: 4px 0;
+}
+
+/* Hover vào menu-container mới hiện */
+.menu-container:hover .menu-popup {
+  display: flex;
+}
+
+.menu-popup button {
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.menu-popup button:hover {
+  background-color: #f0f0f0;
+}
+
+
 

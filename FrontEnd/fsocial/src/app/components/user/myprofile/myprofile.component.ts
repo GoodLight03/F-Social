@@ -8,6 +8,7 @@ import { SearchService } from '../../../services/search.service';
 import { ConfirmDialogService } from '../../../services/dialog.service';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { ChatService } from '../../../services/chat.service';
+import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
 
 @Component({
   selector: 'app-myprofile',
@@ -36,6 +37,12 @@ export class MyprofileComponent implements OnInit {
 
   blocked: boolean = false;
 
+  registerForm: any = {
+    name: null
+  }
+
+  displayForm: boolean = false;
+
   constructor(private storageService: StorangeService,
     private chatService: ChatService
     , private notificationService: NotificationService
@@ -45,7 +52,8 @@ export class MyprofileComponent implements OnInit {
     , private pageservice: PageService
     , private router: Router,
     private route: ActivatedRoute,
-    private relationshipService: RelationshipService
+    private relationshipService: RelationshipService,
+    private notificationCallApiService: NotificationCallApiService
   ) {
 
   }
@@ -80,6 +88,12 @@ export class MyprofileComponent implements OnInit {
     })
   }
 
+  showForm() {
+    this.displayForm = true;
+    this.registerForm.username = '';
+
+  }
+
   getRelationship() {
     this.relationshipService.get(this.storageService.getUser().id, this.id).subscribe({
       next: res => {
@@ -104,6 +118,24 @@ export class MyprofileComponent implements OnInit {
     })
   }
 
+  onSubmit(form: any) {
+    if (form.invalid) {
+      this.notificationService.error('Điền đầy đủ và đúng định dạng thông tin')
+      return;
+    }
+  }
+
+  report() {
+    this.notificationCallApiService.createNotification(-1, this.name + '[' + this.storageService.getUser().username + ']' + '/bị báo cáo với nội dung:' + this.registerForm.name, this.id, 'BAO_CAO_TKHOAN').subscribe({
+      next: res => {
+        this.notificationService.success('Đã báo cáo tài khoản!')
+         this.displayForm = false;
+      }, error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    })
+  }
+
   follow(follow: boolean) {
     this.relationshipService.follow(this.idRe, this.storageService.getUser().id, this.id, follow).subscribe({
       next: res => {
@@ -118,7 +150,7 @@ export class MyprofileComponent implements OnInit {
         }
         this.getPageById();
       }, error: err => {
-        console.log(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }
