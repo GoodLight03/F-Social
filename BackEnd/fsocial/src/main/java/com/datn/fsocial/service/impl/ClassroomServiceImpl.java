@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.datn.fsocial.entity.Classroom;
 import com.datn.fsocial.entity.Faculty;
 import com.datn.fsocial.entity.Lecturer;
+import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.UpdateClassroomRequest;
 import com.datn.fsocial.repository.ClassroomRepository;
 import com.datn.fsocial.repository.FacultyRepository;
@@ -32,15 +33,15 @@ public class ClassroomServiceImpl implements ClassroomService {
     @Override
     public Classroom createClassroom(Long idFac, Long idLec, Classroom createClassroomRequest) {
         Faculty faculty = facultyRepository.findById(idFac)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + idFac));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy Khoa! "));
         createClassroomRequest.setFaculty(faculty);
 
         Lecturer lecturer = lecturerRepository.findById(idLec)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + idFac));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy giảng viên!"));
         createClassroomRequest.setLecturer(lecturer);
 
         if (classroomRepository.existsByName(createClassroomRequest.getName())) {
-            throw new RuntimeException("Classroom name already exists: " + createClassroomRequest.getName());
+            throw new BadRequestException("Đã có lớp tồn tại tên: " + createClassroomRequest.getName());
         }
 
         return classroomRepository.save(createClassroomRequest);
@@ -49,7 +50,7 @@ public class ClassroomServiceImpl implements ClassroomService {
     @Override
     public Classroom updateClassroom(Long id, UpdateClassroomRequest request) {
         Classroom classroom = classroomRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy lớp học!"));
 
         if (request.getName() != null) {
             classroom.setName(request.getName());
@@ -63,13 +64,13 @@ public class ClassroomServiceImpl implements ClassroomService {
 
         if (request.getIdFac() != null) {
             Faculty faculty = facultyRepository.findById(request.getIdFac())
-                    .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + request.getIdFac()));
+                    .orElseThrow(() -> new BadRequestException("Không tìm thấy Khoa!"));
             classroom.setFaculty(faculty);
         }
 
         if (request.getIdLec() != null) {
             Lecturer lecturer = lecturerRepository.findById(request.getIdLec())
-                    .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + request.getIdLec()));
+                    .orElseThrow(() -> new BadRequestException("Không tìm thấy giảng viên! "));
             classroom.setLecturer(lecturer);
         }
         return classroomRepository.save(classroom);
@@ -92,13 +93,13 @@ public class ClassroomServiceImpl implements ClassroomService {
     public void delete(Long id) {
 
         Classroom classroom = classroomRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy lớp học!"));
         ;
 
         if ((classroom.getStudents() != null && !classroom.getStudents().isEmpty())) {
-            throw new RuntimeException(
+            throw new BadRequestException(
                     classroom.getName()
-                            + "Không thể xóa Faculty vì vẫn còn dữ liệu liên quan (lecturers, classrooms hoặc account).");
+                            + "Không thể xóa Lớp vì vẫn còn dữ liệu liên quan!");
         }
 
         log.info("Ten Deale:" + classroom.getName());

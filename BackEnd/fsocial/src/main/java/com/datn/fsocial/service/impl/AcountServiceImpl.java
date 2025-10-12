@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.UpdateUserRequest;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.service.AcountService;
@@ -52,6 +53,10 @@ public class AcountServiceImpl implements AcountService {
 
     @Override
     public Account createuser(Account user) {
+        Optional<Account> account=getUserByUsername(user.getUsername());
+        if(account.isPresent()){
+            throw new BadRequestException("Tài khoản đã tồn tại.");
+        }
         user.setJoindate(new java.util.Date());
         user.setEnabled(true);
         user.setPassword(encoder.encode("123456"));
@@ -68,14 +73,14 @@ public class AcountServiceImpl implements AcountService {
     @Override
     public Optional<Account> updateAccount(Long id, UpdateUserRequest updatedAccount) {
         Account account = acountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Account not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tài khoản!"));
 
         if (updatedAccount.getPasswordnew() != null && !updatedAccount.getPasswordnew().isEmpty()) {
             if (!updatedAccount.getPasswordnew().equals(updatedAccount.getPasswordrepeat())) {
-                throw new RuntimeException("New password and repeat password do not match!");
+                throw new BadRequestException("Mật khẩu mới và cũ không trùng!");
             }
             if (!encoder.matches(updatedAccount.getPassword(), account.getPassword())) {
-                throw new RuntimeException("Old password is incorrect!");
+                throw new BadRequestException("Mật khẩu không đúng!");
             }
             account.setPassword(encoder.encode(updatedAccount.getPasswordnew()));
         }
@@ -111,7 +116,7 @@ public class AcountServiceImpl implements AcountService {
             }
 
             if (email == null || email.isBlank()) {
-                throw new RuntimeException("Không tìm thấy email cho account này");
+                throw new BadRequestException("Không tìm thấy email cho tài khoản này này");
             }
 
             String random = RandomStringUtils.randomAlphanumeric(12);
@@ -124,7 +129,7 @@ public class AcountServiceImpl implements AcountService {
                     "Mật khẩu mới là:" + random + ". Vui lòng đổi lại sau khi nhận");
             return user;
         } else {
-            throw new RuntimeException("Acount is incorrect!");
+            throw new BadRequestException("Tài khoản không tồn tại, vui lòng nhập lại!");
         }
 
     }

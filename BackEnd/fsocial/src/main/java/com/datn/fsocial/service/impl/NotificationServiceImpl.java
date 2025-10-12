@@ -27,6 +27,12 @@ public class NotificationServiceImpl implements NotificationService{
 
     @Override
     public Notification addNotification(Long idAc, Notification notification) {
+        if(idAc==-1){
+        Account account =acountRepository.findByUsername("Admin").get();
+        notification.setStatus("UNVIEWED");
+        notification.setAcount(account);
+        return notificationRepository.save(notification);
+        }
         Account account =acountRepository.findById(idAc).get();
         notification.setStatus("UNVIEWED");
         notification.setAcount(account);

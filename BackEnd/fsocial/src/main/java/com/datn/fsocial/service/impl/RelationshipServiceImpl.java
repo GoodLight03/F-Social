@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Relationship;
+import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.RelationshipRepository;
@@ -38,11 +39,11 @@ public class RelationshipServiceImpl implements RelationshipService {
         // Lấy page tương ứng với tài khoản gửi
         Optional<Page> pageOfAc = pageRepository.findByAcount_Id(idAc);
         if (!pageOfAc.isPresent()) {
-            throw new RuntimeException("Không tìm thấy page của tài khoản này");
+            throw new BadRequestException("Không tìm thấy page của tài khoản này");
         }
 
         Page targetPage = pageRepository.findById(idPag)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy page mục tiêu"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy page mục tiêu"));
 
         Long idAcTarget = targetPage.getAcount().getId();
 
@@ -80,11 +81,11 @@ public class RelationshipServiceImpl implements RelationshipService {
         // Lấy page tương ứng với tài khoản gửi
         Optional<Page> pageOfAc = pageRepository.findByAcount_Id(idAc);
         if (!pageOfAc.isPresent()) {
-            throw new RuntimeException("Không tìm thấy page của tài khoản này");
+            throw new BadRequestException("Không tìm thấy page của tài khoản này");
         }
 
         Page targetPage = pageRepository.findById(idPag)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy page mục tiêu"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy page mục tiêu"));
 
         Long idAcTarget = targetPage.getAcount().getId();
 
@@ -95,7 +96,7 @@ public class RelationshipServiceImpl implements RelationshipService {
 
         log.info("Status" + existing.get().getType());
         if (!existing.isPresent()) {
-            throw new RuntimeException("Quan hệ không tồn tại giữa hai tài khoản này");
+            throw new BadRequestException("Quan hệ không tồn tại giữa hai tài khoản này");
         }
         if ("CHAN".equals(status)) {
             if (existing.get().getAcount().getId() != idAc) {
@@ -143,12 +144,12 @@ public class RelationshipServiceImpl implements RelationshipService {
     public Relationship deleterelation(Long idAc, Long idPag) {
         Optional<Page> pageOfAc = pageRepository.findByAcount_Id(idAc);
         if (!pageOfAc.isPresent()) {
-            throw new RuntimeException("Không tìm thấy page của tài khoản này");
+            throw new BadRequestException("Không tìm thấy page của tài khoản này");
 
         }
 
         Page targetPage = pageRepository.findById(idPag)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy page mục tiêu"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy page mục tiêu"));
 
         Long idAcTarget = targetPage.getAcount().getId();
 
@@ -158,7 +159,7 @@ public class RelationshipServiceImpl implements RelationshipService {
                 .findRelationBetween(idAc, pageOfAc.get().getId(), idAcTarget, idPag);
 
         if (!existing.isPresent()) {
-            throw new RuntimeException("Quan hệ không tồn tại giữa hai tài khoản này");
+            throw new BadRequestException("Quan hệ không tồn tại giữa hai tài khoản này");
         }
 
         relationshipRepository.delete(existing.get());
@@ -171,11 +172,11 @@ public class RelationshipServiceImpl implements RelationshipService {
         // Lấy page tương ứng với tài khoản gửi
         Optional<Page> pageOfAc = pageRepository.findByAcount_Id(idAc);
         if (!pageOfAc.isPresent()) {
-            throw new RuntimeException("Không tìm thấy page của tài khoản này");
+            throw new BadRequestException("Không tìm thấy page của tài khoản này");
         }
 
         Page targetPage = pageRepository.findById(idPag)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy page mục tiêu"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy page mục tiêu"));
 
         Long idAcTarget = targetPage.getAcount().getId();
 

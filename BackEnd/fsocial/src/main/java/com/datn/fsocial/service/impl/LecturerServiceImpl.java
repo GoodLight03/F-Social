@@ -11,6 +11,7 @@ import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Faculty;
 import com.datn.fsocial.entity.Lecturer;
 import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.UpdateLecturerRequest;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.FacultyRepository;
@@ -48,7 +49,7 @@ public class LecturerServiceImpl implements LecturerService {
 
         String baseUsername = acountService.generateFacultyCode(createLecturerRequest.getName());
         if (baseUsername == null || baseUsername.isBlank()) {
-            throw new IllegalArgumentException("Tên giảng viên không hợp lệ, không thể tạo username");
+            throw new BadRequestException("Tên giảng viên không hợp lệ, không thể tạo username");
         }
 
         String username = baseUsername;
@@ -73,8 +74,7 @@ public class LecturerServiceImpl implements LecturerService {
         createLecturerRequest.setAcount(save);
 
         Faculty faculty = facultyRepository.findById(idFac)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " +
-                        idFac));
+                .orElseThrow(() -> new BadRequestException("Khoa không tồn tại!"));
         createLecturerRequest.setFaculty(faculty);
 
         return lecturerRepository.save(createLecturerRequest);
@@ -83,12 +83,12 @@ public class LecturerServiceImpl implements LecturerService {
     @Override
     public Lecturer updateLecturer(Long id, UpdateLecturerRequest request) {
         Lecturer lecturer = lecturerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy giảng viên để cập nhật! "));
         if (request.getName() != null) {
             log.info("Name: " + request.getName());
             String baseUsername = acountService.generateFacultyCode(request.getName());
             if (baseUsername == null || baseUsername.isBlank()) {
-                throw new IllegalArgumentException("Tên giảng viên không hợp lệ, không thể tạo username");
+                throw new BadRequestException("Tên giảng viên không hợp lệ, không thể tạo username");
             }
 
             String username = baseUsername;
@@ -119,7 +119,7 @@ public class LecturerServiceImpl implements LecturerService {
                 birthDate = sdf.parse(request.getBirth());
                 lecturer.setBirth(birthDate);
             } catch (ParseException e) {
-                throw new RuntimeException("Invalid date format, must be yyyy-MM-dd");
+                throw new BadRequestException("Invalid date format, must be yyyy-MM-dd");
             }
         }
         if (request.getDegree() != null) {
@@ -128,7 +128,7 @@ public class LecturerServiceImpl implements LecturerService {
 
         if (request.getIdfaclty() != null) {
             Faculty faculty = facultyRepository.findById(request.getIdfaclty())
-                    .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + request.getIdfaclty()));
+                    .orElseThrow(() -> new BadRequestException("Faculty not found with id: " + request.getIdfaclty()));
             lecturer.setFaculty(faculty);
         }
         return lecturerRepository.save(lecturer);
@@ -150,13 +150,13 @@ public class LecturerServiceImpl implements LecturerService {
     @Override
     public void delete(Long id) {
         Lecturer lecturer = lecturerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy giảng viên để xóa!"));
         ;
 
         if ((lecturer.getClassrooms() != null && !lecturer.getClassrooms().isEmpty())) {
-            throw new RuntimeException(
+            throw new BadRequestException(
                     lecturer.getName()
-                            + "Không thể xóa lecturer vì vẫn còn dữ liệu liên quan classrooms hoặc account).");
+                            + "Không thể xóa giảng viên vì vẫn còn dữ liệu liên quan!");
         }
 
         log.info("Ten Deale:" + lecturer.getName());

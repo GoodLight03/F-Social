@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Faculty;
 import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.FacultyRepository;
 import com.datn.fsocial.service.AcountService;
@@ -35,10 +36,11 @@ public class FacultyServiceImpl implements FacultyService {
     @Override
     public Faculty createFaculty(Faculty createFacultyRequest) {
         log.info("Name:" + createFacultyRequest.getName() + "OK");
+        Faculty exitname=facultyRepository.findbyName(createFacultyRequest.getName()).orElseThrow(() -> new BadRequestException("Khoa này đã tồn tại, vui lòng nhập tên khác"));
 
         String baseUsername = acountService.generateFacultyCode(createFacultyRequest.getName());
         if (baseUsername == null || baseUsername.isBlank()) {
-            throw new IllegalArgumentException("Tên khoa không hợp lệ, không thể tạo username");
+            throw new BadRequestException("Tên khoa không hợp lệ, không thể tạo username");
         }
 
         String username = baseUsername;
@@ -61,7 +63,7 @@ public class FacultyServiceImpl implements FacultyService {
     @Override
     public Faculty updateFaculty(Long id, Faculty createFacultyRequest) {
         Faculty faculty = facultyRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy khoa!"));
         if (createFacultyRequest.getDescription() != null) {
             faculty.setDescription(createFacultyRequest.getDescription());
         }
@@ -84,14 +86,14 @@ public class FacultyServiceImpl implements FacultyService {
     @Override
     public void delete(Long id) {
         Faculty faculty = facultyRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy khoa!"));
         ;
 
         if ((faculty.getLecturers() != null && !faculty.getLecturers().isEmpty())
                 || (faculty.getClassrooms() != null && !faculty.getClassrooms().isEmpty())) {
-            throw new RuntimeException(
+            throw new BadRequestException(
                     faculty.getName()
-                            + "Không thể xóa Faculty vì vẫn còn dữ liệu liên quan (lecturers, classrooms hoặc account).");
+                            + "Không thể xóa Khoa vì vẫn còn dữ liệu liên quan!");
         }
 
         log.info("Ten Deale:" + faculty.getName());

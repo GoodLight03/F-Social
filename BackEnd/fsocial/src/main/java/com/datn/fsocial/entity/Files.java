@@ -48,7 +48,7 @@ public class Files {
 
     private String type;
 
-    private Long price;
+    private Float price;
 
     private String note;
 

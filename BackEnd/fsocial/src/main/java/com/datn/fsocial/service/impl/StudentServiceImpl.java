@@ -10,12 +10,15 @@ import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Classroom;
+import com.datn.fsocial.entity.Folder;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Student;
+import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.UpdateStudentRequest;
 import com.datn.fsocial.repository.ClassroomRepository;
 import com.datn.fsocial.repository.StudentRepository;
 import com.datn.fsocial.service.AcountService;
+import com.datn.fsocial.service.FolderService;
 import com.datn.fsocial.service.PageService;
 import com.datn.fsocial.service.StudentService;
 
@@ -35,8 +38,11 @@ public class StudentServiceImpl implements StudentService {
     @Autowired
     private AcountService acountService;
 
-       @Autowired
+    @Autowired
     private PageService pageService;
+
+    @Autowired
+    private FolderService folderService;
 
     @Override
     public Student createStudent(Long idcl, Student createStudentRequest) {
@@ -51,8 +57,19 @@ public class StudentServiceImpl implements StudentService {
 
         pageService.createPage(save.getId(), page);
 
+        Folder folderMain=new Folder();
+        folderMain.setName("Main");
+        folderMain.setDescription("Folder Main");
+
+        Folder folderTransaction =new Folder();
+        folderTransaction.setName("Transaction");
+        folderTransaction.setDescription("Folder Transaction");
+
+        folderService.createFolder(account.getId(), folderMain);
+        folderService.createFolder(account.getId(), folderTransaction);
+
         Classroom classroom = classroomRepository.findById(idcl)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + idcl));
+                .orElseThrow(() -> new BadRequestException("Lớp không tồn tại!"));
         createStudentRequest.setClassroom(classroom);
 
         createStudentRequest.setAcount(save);
@@ -63,7 +80,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Student updateStudent(String id, UpdateStudentRequest request) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy sinh viên!"));
 
         if (request.getName() != null) {
             student.setName(request.getName());
@@ -82,13 +99,13 @@ public class StudentServiceImpl implements StudentService {
                 birthDate = sdf.parse(request.getBirth());
                 student.setBirth(birthDate);
             } catch (ParseException e) {
-                throw new RuntimeException("Invalid date format, must be yyyy-MM-dd");
+                throw new BadRequestException("Invalid date format, must be yyyy-MM-dd");
             }
         }
 
         if (request.getClass() != null) {
             Classroom classroom = classroomRepository.findById(request.getIdcl())
-                    .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + request.getIdcl()));
+                    .orElseThrow(() -> new BadRequestException("Không tìm thấy lớp! "));
             student.setClassroom(classroom);
         }
         return studentRepository.save(student);
@@ -106,8 +123,8 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public void delete(String id) {
-        // Student student = studentRepository.findById(id)
-        // .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + id));
+        Student student = studentRepository.findById(id)
+        .orElseThrow(() -> new BadRequestException("Không tìm thấy sinh viên!"));
         // student.setAcount(null);
         // studentRepository.save(student);
         // studentRepository.delete(student);
