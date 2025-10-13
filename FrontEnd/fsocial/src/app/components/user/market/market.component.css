@@ -1,0 +1,6 @@
+.fixed-img {
+  width: 100%;
+  height: 500px;         /* hoặc 250px tùy bạn */
+  object-fit: cover;     /* Cắt ảnh để vừa khung mà vẫn giữ tỉ lệ */
+  border-radius: 10px;   /* Tuỳ chọn, cho đẹp */
+}

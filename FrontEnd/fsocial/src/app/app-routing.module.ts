@@ -36,6 +36,8 @@ import { OverviewComponent } from './components/user/overview/overview.component
 import { FodelComponent } from './components/user/fodel/fodel.component';
 import { FileComponent } from './components/user/file/file.component';
 import { ColectionComponent } from './components/user/colection/colection.component';
+import { FilesComponent } from './components/admin/school/files/files.component';
+import { FiledetailComponent } from './components/user/filedetail/filedetail.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -79,21 +81,34 @@ const routes: Routes = [
       },
       {
         path: 'market', component: MarketComponent,
+        canActivate: [RoleGuardService],
+        data: { expectedRole: ['ROLE_STUDENT'] }
       },
       {
         path: 'setting', component: SettingComponent,
       },
       {
         path: 'fodel', component: FodelComponent,
+        canActivate: [RoleGuardService],
+        data: { expectedRole: ['ROLE_STUDENT'] }
       },
       {
         path: 'notification', component: NotificationComponent,
       },
       {
         path: 'file', component: FileComponent,
+        canActivate: [RoleGuardService],
+        data: { expectedRole: ['ROLE_STUDENT'] }
+      },
+      {
+        path: 'filedetail/:id', component: FiledetailComponent,
+        canActivate: [RoleGuardService],
+        data: { expectedRole: ['ROLE_STUDENT'] }
       },
       {
         path: 'transaction', component: TransformStream,
+        canActivate: [RoleGuardService],
+        data: { expectedRole: ['ROLE_STUDENT'] }
       },
       {
         path: 'collection', component: ColectionComponent,
@@ -131,6 +146,9 @@ const routes: Routes = [
       },
       {
         path: 'notification', component: NotificationComponent,
+      },
+      {
+        path: 'files', component: FilesComponent,
       }
     ]
   },

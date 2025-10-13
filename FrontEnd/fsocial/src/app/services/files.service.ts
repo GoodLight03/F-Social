@@ -20,10 +20,10 @@ export class FilesService {
         file: File,
         img: File,
         type: string,
-        price: string,
+        price: number,
         note: string,
-        quantity: string,
-        idAc: string
+        quantity: number,
+        idAc: number
     ): Observable<any> {
         const formData = new FormData();
         formData.append('name', name);
@@ -31,10 +31,10 @@ export class FilesService {
         formData.append('file', file);
         formData.append('img', img);
         formData.append('type', type);
-        formData.append('price', price);
+        formData.append('price', price.toString());
         formData.append('note', note);
-        formData.append('quantity', quantity);
-        formData.append('idAc', idAc);
+        formData.append('quantity', quantity.toString());
+        formData.append('idAc', idAc.toString());
 
         console.log(
             '🧾 Sending:',
@@ -45,8 +45,12 @@ export class FilesService {
         return this.http.post(FILES_API + 'create', formData);
     }
 
-    getListMyfile(): Observable<any> {
-        return this.http.get(FILES_API + "all", httpOptions);
+    getListAllfile(): Observable<any> {
+        return this.http.get(FILES_API + 'all', httpOptions);
+    }
+
+    getListAllfileStatus(status: string): Observable<any> {
+        return this.http.get(FILES_API + 'allbystatus/' + status, httpOptions);
     }
 
     getListFgetListFileAllByKey(key: String): Observable<any> {
@@ -55,15 +59,15 @@ export class FilesService {
     }
 
     updateFile(
-        id:number,
+        id: number,
         name: string,
         description: string,
         file: File,
         img: File,
         type: string,
-        price: string,
+        price: number,
         note: string,
-        quantity: string,
+        quantity: number,
         idAc: string
     ): Observable<any> {
         const formData = new FormData();
@@ -72,9 +76,9 @@ export class FilesService {
         formData.append('file', file);
         formData.append('img', img);
         formData.append('type', type);
-        formData.append('price', price);
+        formData.append('price', price.toString());
         formData.append('note', note);
-        formData.append('quantity', quantity);
+        formData.append('quantity', quantity.toString());
         formData.append('idAc', idAc);
 
         console.log(
@@ -83,7 +87,7 @@ export class FilesService {
             formData.get('idAc')
         );
 
-        return this.http.post(FILES_API + 'update/'+id, formData);
+        return this.http.put(FILES_API + 'update/' + id, formData);
     }
 
     deleteFile(id: Number): Observable<any> {
@@ -95,16 +99,22 @@ export class FilesService {
     }
 
     getFileIdAcount(id: number): Observable<any> {
-        return this.http.get(FILES_API + 'account/'+ id, httpOptions);
+        return this.http.get(FILES_API + 'account/' + id, httpOptions);
     }
 
     getSearchAll(key: string): Observable<any> {
-        return this.http.get(FILES_API + 'search/'+ key, httpOptions);
+        return this.http.get(FILES_API + 'search/' + key, httpOptions);
     }
 
-    getSearchMy(key: string,id: number): Observable<any> {
-        return this.http.get(FILES_API + 'search/'+ key+'/'+id, httpOptions);
+    getSearchMy(key: string, id: number): Observable<any> {
+        return this.http.get(FILES_API + 'mysearch/' + key + '/' + id, httpOptions);
     }
 
+    getSearchStatus(key: string, status: string): Observable<any> {
+        return this.http.get(FILES_API + 'searchStatus/' + key + '/' + status, httpOptions);
+    }
+    updateStatus(id: number, status: string): Observable<any> {
+        return this.http.put(FILES_API + 'updatestatus/' + id + '/' + status, httpOptions);
+    }
 
 }

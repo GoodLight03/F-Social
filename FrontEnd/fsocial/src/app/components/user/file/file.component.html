@@ -33,7 +33,10 @@
 
             <div class="p-field">
                 <label>Image:</label>
-                <input type="file" class="w-full mt-2" name="img" (change)="onFileSelectedI($event)">
+                <input type="file" class="w-full mt-2" name="img" accept="image/*" (change)="onFileSelectedI($event)">
+                <div *ngIf="imgError" class="error-box mt-1">
+                    {{ imgError }}
+                </div>
             </div>
 
             <div class="p-field">
@@ -58,12 +61,18 @@
                 <div class="p-field">
                     <label>Price:</label>
                     <input type="number" pInputText class="w-full mt-2" [(ngModel)]="registerForm.price" name="price"
-                        required>
+                        [required]="selectedType=='PAY'" #priceField="ngModel">
+                </div>
+                <div *ngIf="priceField?.invalid && priceField?.touched && selectedType=='PAY'" class="error-box">
+                    Bạn phải nhập giá
                 </div>
                 <div class="p-field">
                     <label>Quantity:</label>
                     <input type="number" pInputText class="w-full mt-2" [(ngModel)]="registerForm.quantity"
-                        name="quantity" required>
+                        name="quantity" [required]="selectedType=='PAY'" #quantityField="ngModel">
+                </div>
+                <div *ngIf="quantityField?.invalid && quantityField?.touched && selectedType=='PAY'" class="error-box">
+                    Bạn phải nhập số lượng
                 </div>
             </div>
 
@@ -100,7 +109,7 @@
                     <div class="upload-text">Kéo thả file vào đây hoặc click để chọn</div>
                     <div class="upload-subtext">Hỗ trợ:PDF, Word, Excel, PowerPoint</div>
                     <input #fileInput type="file" style="display: none"
-                        accept=".jpg,.jpeg,.png,.tiff,.tif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.bmp,.gif"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
                         (change)="onFileSelected($event)">
                 </div>
 
@@ -108,6 +117,9 @@
                     <div class="file-name">{{ fileName }}</div>
                     <button class="btn" (click)="scanDocument()" [disabled]="loading">
                         🔍 Quét Tài Liệu
+                    </button>
+                    <button class="btn btn-danger" (click)="removeFile()" [disabled]="!registerForm.file">
+                        ❌ Xóa File
                     </button>
                 </div>
 
@@ -146,57 +158,49 @@
         <div class="single-box text-start p-5">
             <div class="table-responsive">
                 <div class="title-area mb-3">
-                    <h6>List Class</h6>
+                    <h6>List File</h6>
                 </div>
                 <p-card>
                     <p-table [value]="listFile" [rows]="10" [paginator]="true">
                         <ng-template pTemplate="header">
                             <tr>
                                 <th scope="row">
-                                    <div class="d-flex gap-3 align-items-center">
-                                       
+                                    <div style="text-align: center;">
+
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Image</p>
+                                            <p class="m-0">Tên </p>
                                         </a>
                                     </div>
                                 </th>
                                 <th scope="row" >
-                                    <div class="d-flex gap-3 align-items-center">
-                                        
+                                    <div style="text-align: center;">
+
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Name </p>
+                                            <p class="m-0">Thể loại</p>
                                         </a>
                                     </div>
                                 </th>
                                 <th scope="row" >
-                                    <div class="d-flex gap-3 align-items-center">
-                                        
+                                    <div style="text-align: center;">
+
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Type</p>
-                                        </a>
-                                    </div>
-                                </th>
-                                <th scope="row" >
-                                    <div class="d-flex gap-3 align-items-center">
-                                        
-                                        <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Time</p>
+                                            <p class="m-0">Thời gian</p>
                                         </a>
                                     </div>
                                 </th>
                                 <th scope="row">
-                                    <div class="d-flex gap-3 align-items-center">
-                                        
+                                    <div style="text-align: center;">
+
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Status</p>
+                                            <p class="m-0">Trạng thái</p>
                                         </a>
                                     </div>
                                 </th>
                                 <th scope="row" >
-                                    <div class="d-flex gap-3 align-items-center">
-                                        
+                                    <div style="text-align: center;">
+
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Action</p>
+                                            <p class="m-0">Hành động</p>
                                         </a>
                                     </div>
                                 </th>
@@ -210,7 +214,8 @@
                                             <img style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px;"
                                                 src="{{'data:image/jpg;base64,' + category.img}}" alt="avatar">
                                         </div>
-                                        <a href="public-profile-post.html" class="text-area" style="white-space: nowrap;">
+                                        <a href="public-profile-post.html" class="text-area"
+                                            style="white-space: nowrap;">
                                             <p class="m-0">{{category.name}}</p>
                                         </a>
                                     </div>
@@ -225,7 +230,7 @@
                                     <span class="badge px-3 py-2 rounded-pill fw-semibold" [ngClass]="{
               'bg-success text-dark': category.status === 'APPROVAL',
               'bg-warning text-dark': category.status === 'PENDING',
-              'bg-danger text-dark': category.status === 'REJECT'
+              'bg-danger text-light': category.status === 'REJECT'
             }">
                                         {{ category.status }}
                                     </span>
@@ -233,7 +238,7 @@
 
                                 <td>
                                     <div class="btn-area d-flex justify-content-end gap-3">
-                                        <button pButton pRipple icon="pi pi-pencil" type="button" icon="pi pi-pencil"
+                                        <button *ngIf="category.status=='PENDING'" pButton pRipple icon="pi pi-pencil" type="button" icon="pi pi-pencil"
                                             class="p-button-rounded p-button-primary"
                                             style="background-color:#007bff; color:white; border:none; border-radius:8px; padding:8px 16px; font-weight:bold;"
                                             (click)="onUpdateForm(category)">Update</button>
@@ -247,6 +252,7 @@
                         </ng-template>
                     </p-table>
                 </p-card>
+
             </div>
         </div>
     </div>

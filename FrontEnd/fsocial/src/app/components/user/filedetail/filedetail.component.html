@@ -1,0 +1,109 @@
+<div class="col-xl-9 col-lg-8">
+    <div class="head-area mb-5">
+        <h5>File Details</h5>
+    </div>
+    <div class="row">
+        <div class="shop-content">
+            <div class="shop-details-content">
+                <div class="row justify-content-center align-items-center">
+                    <div class="col-xl-6 col-md-8">
+                        <div class="slider-for">
+                            <div class="single-slide">
+                                <img class="avatar-img w-100 fixed-img"
+                                    src="{{'data:image/jpg;base64,' + fileDetail.img}}" alt="avatar">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-md-8 mt-7 mt-xl-0">
+                        <form action="https://pixner.net/circlehub/main/cart.html">
+                            <h4>{{fileDetail.name}}</h4>
+                            <div class="star-item my-4 d-flex gap-2 align-items-center">
+                                <div class="star-area">
+                                    <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
+                                    <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
+                                    <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
+                                    <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
+                                    <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
+                                </div>
+                                <p class="mdr">
+                                    <span>{{getTimeAgo(fileDetail.createTime)}}</span>
+                                </p>
+                            </div>
+                            <p>{{fileDetail.name.createTime}}</p>
+                            <div class="price-area d-flex my-4 gap-3 align-items-center">
+                                <h4 class="cur-price"
+                                    [ngClass]="fileDetail.type === 'FREE' ? 'text-success' : 'text-danger'">
+                                    {{ fileDetail.type === 'FREE' ? 'FREE' : (fileDetail.price |
+                                    currency:'VND':'symbol':'1.0-0')
+                                    }}
+                                </h4>
+
+                                <h5 *ngIf="fileDetail.type !== 'FREE'">
+                                    <del>{{ (fileDetail.price + 10000) | currency:'VND':'symbol':'1.0-0' }}</del>
+                                </h5>
+                            </div>
+                            <p class="description">{{fileDetail.description}} </p>
+                            <div class="single-input cart-content my-4">
+                                <div class="d-flex gap-3" *ngIf="fileDetail.type !== 'FREE'">
+                                    <div class="qtySelector px-4 px-3 d-inline-flex  align-items-center text-center">
+                                        <i class="fas fa-minus d-center decreaseQty"
+                                            (click)="decreaseQty(fileDetail)"></i>
+                                        <input type="text" class="qtyValue text-center m-0 xxltxt" [min]="1"
+                                            [max]="fileDetail.quantity" autocomplete="off">
+                                        <i class="fas fa-plus d-center increaseQty"
+                                            (click)="increaseQty(fileDetail)"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <button *ngIf="fileDetail.type !== 'FREE'"
+                                class="cmn-btn w-100 text-center d-flex justify-content-center">Add To Cart</button>
+                            <button *ngIf="fileDetail.type === 'FREE' && fileDetail.file" (click)="downloadFileFromStoredString(fileDetail.file)"
+                                class="cmn-btn w-100 text-center d-flex justify-content-center align-items-center bg-success text-white">
+                                <i class="fas fa-download me-2"></i> Download
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="product-about mt-60">
+                <div class="row">
+                    <div class="col-lg-9">
+                        <div class="shop-section my-8">
+                            <ul class="nav gap-2" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <a href="javascript:void(0)" class="cmn-btn"
+                                         [ngClass]="{ 'active': activeTab === 'description', 'inactive': activeTab !== 'description' }"
+                                        (click)="activeTab = 'description'">Product Description</a>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <a href="javascript:void(0)" class="cmn-btn alt third"
+                                        [ngClass]="{ 'active': activeTab === 'author', 'inactive': activeTab !== 'author' }"
+                                        (click)="activeTab = 'author'">Author</a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="tab-content">
+                            <div class="description" *ngIf="activeTab === 'description'">
+                                <h4 class="mb-4">About this item</h4>
+                                <p>{{fileDetail.note}}</p>
+                            </div>
+                            <div class="author" *ngIf="activeTab === 'author'">
+                                <h5 class="mb-3">Item Author</h5>
+                                <div class="profile-area d-flex my-5 gap-3">
+                                    <div class="img-area">
+                                        <img src="assets/images/avatar-5.png" alt="image">
+                                    </div>
+                                    <div class="text-area">
+                                        <h6>{{fileDetail.acount.pages[0].name}}</h6>
+                                        <span class="fs-6">29 items published</span>
+                                    </div>
+                                </div>
+                                <a class="cmn-btn" href="javascript:void(0)" routerLink="/myprofile/{{fileDetail.acount.pages[0].id}}">View Author's Profile</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

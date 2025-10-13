@@ -43,7 +43,7 @@
                         <a href="javascript:void(0)" routerLink="/group" routerLinkActive="active" class="nav-icon"><i
                                 class="mat-icon fs-xxl material-symbols-outlined mat-icon">workspaces</i></a>
                     </li>
-                    <li>
+                    <li *ngIf="role=='ROLE_STUDENT'">
                         <a href="javascript:void(0)" routerLink="/fodel" routerLinkActive="active" class="nav-icon"><i
                                 class="mat-icon fs-xxl material-symbols-outlined mat-icon">folder</i></a>
                     </li>

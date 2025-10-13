@@ -76,7 +76,7 @@
                 <span>Group</span>
             </a>
         </li>
-        <li>
+        <li *ngIf="role=='ROLE_STUDENT'">
             <a href="marketplace.html" class="d-flex gap-4" href="javascript:void(0)" routerLink="/market"
                 routerLinkActive="active">
                 <i class="material-symbols-outlined mat-icon"> store </i>

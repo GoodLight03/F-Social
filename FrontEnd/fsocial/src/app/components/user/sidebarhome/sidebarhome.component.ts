@@ -34,6 +34,7 @@ export class SidebarhomeComponent implements OnInit {
     , private pageservice: PageService,
   ) { }
   ngOnInit(): void {
+    this.role = this.storageService.getUser().roles[0];
     this.getInForPage();
     console.log(this.name);
   }

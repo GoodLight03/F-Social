@@ -63,6 +63,8 @@ import { TopicComponent } from './components/admin/school/topic/topic.component'
 import { FileComponent } from './components/user/file/file.component';
 import { TransactionComponent } from './components/user/transaction/transaction.component';
 import { ColectionComponent } from './components/user/colection/colection.component';
+import { FilesComponent } from './components/admin/school/files/files.component';
+import { FiledetailComponent } from './components/user/filedetail/filedetail.component';
 
 @NgModule({
   declarations: [
@@ -108,6 +110,8 @@ import { ColectionComponent } from './components/user/colection/colection.compon
     FileComponent,
     TransactionComponent,
     ColectionComponent,
+    FilesComponent,
+    FiledetailComponent,
   ],
   imports: [
     BrowserModule,

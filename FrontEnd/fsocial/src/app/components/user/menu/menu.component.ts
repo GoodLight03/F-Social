@@ -73,9 +73,9 @@ export class MenuComponent
     this.getInForPage();
 
     this.getPage();
-    setInterval(() => {
-      this.getPage();
-    }, 1000);
+    // setInterval(() => {
+    //   this.getPage();
+    // }, 1000);
 
     //this.startListening();
 

@@ -1,7 +1,7 @@
 import { NotificationCallApiService } from './../../../services/notificationcallapi.service';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
-import { filter } from 'rxjs';
+import { filter, Observable } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
 import { StorangeService } from '../../../services/storange.service';
 import { MessageService } from 'primeng/api';
@@ -65,9 +65,9 @@ export class FileComponent implements OnInit {
     file: null,
     img: null,
     type: null,
-    price: null,
+    price: 0,
     note: null,
-    quantity: null,
+    quantity: 0,
     idAc: null,
   }
 
@@ -108,7 +108,8 @@ export class FileComponent implements OnInit {
     this.fileservice.getFileIdAcount(this.storageService.getUser().id).subscribe({
       next: res => {
         console.log(res);
-        this.listFile = res;
+        //this.listFile = res;
+        this.listFile = res.reverse();
         console.log(this.listFile);
       }, error: err => {
         console.log(err);
@@ -212,12 +213,17 @@ export class FileComponent implements OnInit {
       file: null,
       img: null,
       type: null,
-      price: null,
+      price: 0,
       note: null,
-      quantity: null,
+      quantity: 0,
       idAc: null,
     };
     this.selectedType = '';
+    this.fileName = '';
+    this.showFileInfo = false;
+    this.showError = false;
+    this.showResult = false;
+    this.showSuccess = false;
   }
 
   onSubmit(form: any) {
@@ -226,11 +232,69 @@ export class FileComponent implements OnInit {
       return;
     }
 
+    const file = this.registerForm.file;
+
+    if (!file) {
+      this.doCreateOrUpdate();
+      return;
+    }
+
+    // Nếu file đã scan và chưa đổi => gửi luôn
+    if (this.fileScanResult && this.scannedFile === file) {
+      this.doCreateOrUpdate();
+    } else {
+      // Scan trước khi gửi
+      this.scanDocumentF(this.registerForm.file).subscribe({
+        next: () => {
+          this.scannedFile = file; // lưu file đã scan
+          this.doCreateOrUpdate(); // chỉ gọi khi scan thành công
+        },
+        error: err => {
+          console.warn('Scan thất bại, không gửi form:', err);
+          // Người dùng phải sửa file trước khi submit
+        }
+      });
+    }
+
+    // if (this.onUpdate) {
+    //   this.update();
+    // } else {
+    //   this.create();
+    // }
+  }
+
+  private doCreateOrUpdate() {
     if (this.onUpdate) {
       this.update();
     } else {
       this.create();
     }
+  }
+
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+
+  removeFile(): void {
+    // Xóa file khỏi form
+    this.registerForm.file = null;
+
+    // Reset trạng thái scan
+    this.scannedFile = null;
+    this.fileScanResult = null;
+    this.showResult = false;
+    this.showSuccess = false;
+    this.showError = false;
+    this.fileName = '';
+    this.showFileInfo = false;
+
+    if (this.fileInput) {
+      this.fileInput.nativeElement.value = '';
+    }
+
+    // Reset input file HTML nếu muốn
+    // const input = document.querySelector<HTMLInputElement>('input[name="file"]');
+    // if (input) {
+    //   input.value = '';
+    // }
   }
 
   getTimeAgo(date: string | Date): string {
@@ -303,9 +367,10 @@ export class FileComponent implements OnInit {
       console.log('Nha:' + key);
       this.getPage();
     } else {
-      this.notificationCallApiService.getListgetListNOAllByKey(key, this.storageService.getUser().id).subscribe({
+      this.fileservice.getSearchMy(key, this.storageService.getUser().id).subscribe({
         next: res => {
-          this.listFile = res;
+          //this.listFile = res;
+          this.listFile = res.reverse();
           console.log(res);
         }, error: err => {
           console.log(err);
@@ -315,11 +380,11 @@ export class FileComponent implements OnInit {
   }
 
   delete(iddl: Number) {
-    const { id } = this.registerForm.id;
-    this.fileservice.deleteFile(this.registerForm.id).subscribe({
+    //const { id } = this.registerForm.id;
+    this.fileservice.deleteFile(iddl).subscribe({
       next: res => {
         this.getPage();
-        this.notificationService.success('Xóa thành công')
+        this.notificationService.success(res.message || 'Xóa thành công')
         //this.deleteForm = false;
       }, error: err => {
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
@@ -331,7 +396,7 @@ export class FileComponent implements OnInit {
     this.registerForm.id = category.id;
     this.dialogService.openDialog({
       title: 'Xác nhận',
-      message: `Bạn có chắc muốn xóa<b>${category.name}</b>?`,
+      message: `Bạn có chắc muốn xóa <b>${category.name}</b>?`,
       data: category.id
     }).subscribe(result => {
       if (result) {
@@ -344,7 +409,21 @@ export class FileComponent implements OnInit {
   }
 
   onFileSelectedI(event: any): void {
-    this.registerForm.img = event.target.files[0];
+    const input = event.target as HTMLInputElement;
+    this.imgError = null; // reset lỗi
+
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+
+      if (!file.type.startsWith('image/')) {
+        this.imgError = 'Vui lòng chọn file ảnh hợp lệ!';
+        this.registerForm.img = null;
+        return;
+      }
+
+      this.registerForm.img = file;
+    }
+    //this.registerForm.img = event.target.files[0];
   }
 
   onUpdateForm(category: any) {
@@ -354,18 +433,19 @@ export class FileComponent implements OnInit {
     this.registerForm.id = category.id;       // id để update
     this.registerForm.name = category.name || null;
     this.registerForm.description = category.description || null;
-    this.registerForm.file = category.file || null;
-    this.registerForm.img = category.img || null;
+    //this.registerForm.file = category.file || null;
+    //this.registerForm.img = category.img || null;
     this.registerForm.type = category.type || null;
-    this.registerForm.price = category.price || null;
+    this.registerForm.price = category.price || 0;
     this.registerForm.note = category.note || null;
-    this.registerForm.quantity = category.quantity || null;
+    this.registerForm.quantity = category.quantity || 0;
 
     this.selectedType = category.type || "";
   }
 
-
-
+  imgError: string | null = null;
+  fileScanResult: ScanResponse | null = null;
+  scannedFile: File | null = null;
 
   selectedFile: File | null = null;
   fileName = '';
@@ -381,6 +461,10 @@ export class FileComponent implements OnInit {
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+
+      // Lưu file vào registerForm
+      this.registerForm.file = file;
       this.handleFileSelect(input.files[0]);
     }
   }
@@ -417,6 +501,7 @@ export class FileComponent implements OnInit {
   handleFileSelect(file: File): void {
     this.selectedFile = file;
     this.fileName = `📎 ${file.name} (${this.formatFileSize(file.size)})`;
+    console.log(this.fileName);
     this.showFileInfo = true;
     this.showError = false;
     this.showResult = false;
@@ -449,9 +534,10 @@ export class FileComponent implements OnInit {
             this.showErrorMessage(
               `⚠️ Phát hiện ${data.violations.length} từ ngữ vi phạm: ${data.violations.join(', ')}`
             );
-          }else{
-          this.showSuccessMessage('Nội dung hợp lệ, không có từ vi phạm.');
-
+          } else {
+            this.showSuccessMessage('Nội dung hợp lệ, không có từ vi phạm.');
+            this.fileScanResult = data;
+            this.scannedFile = this.selectedFile;
           }
 
         } else {
@@ -466,6 +552,49 @@ export class FileComponent implements OnInit {
       }
     });
   }
+
+  scanDocumentF(file: File): Observable<ScanResponse> {
+    this.loading = true;
+    this.showError = false;
+    this.showResult = false;
+    this.showSuccess = false;
+
+    return new Observable(observer => {
+      this.documentScanService.scanDocument(file).subscribe({
+        next: (data: ScanResponse) => {
+          this.loading = false;
+
+          if (data.success) {
+            this.result = data.extractedText || 'Không tìm thấy nội dung văn bản trong file.';
+            this.showResult = true;
+
+            if (data.violations && data.violations.length > 0) {
+              this.showErrorMessage(
+                `⚠️ Phát hiện ${data.violations.length} từ ngữ vi phạm: ${data.violations.join(', ')}`
+              );
+              observer.error('File chứa từ vi phạm');
+            } else {
+              this.showSuccessMessage('Nội dung hợp lệ, không có từ vi phạm.');
+              this.fileScanResult = data; // lưu trạng thái scan thành công
+              observer.next(data);
+              observer.complete();
+            }
+          } else {
+            this.showResult = false;
+            this.showErrorMessage(data.message || 'Có lỗi xảy ra khi xử lý file.');
+            observer.error(data.message);
+          }
+        },
+        error: err => {
+          this.loading = false;
+          this.showErrorMessage('Không thể kết nối đến server. Vui lòng thử lại sau.');
+          console.error('Error:', err);
+          observer.error(err);
+        }
+      });
+    });
+  }
+
 
   showErrorMessage(message: string): void {
     this.error = '❌ ' + message;

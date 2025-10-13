@@ -180,7 +180,8 @@
                                 </div> -->
                             </div>
                             <div class="btn-area">
-                                <a href="javascript:void(0)" routerLink="/school/notification" routerLinkActive="active">See
+                                <a href="javascript:void(0)" routerLink="/school/notification"
+                                    routerLinkActive="active">See
                                     all notification</a>
                             </div>
                         </div>
@@ -342,41 +343,37 @@
                     <span class="abs-area position-absolute d-center mdtxt">{{countNoti}}</span>
                 </div>
             </div>
-             <div class="main-area p-5 notification-content">
-                            <h5 class="mb-8">Notification</h5>
-                            <div class="single-box p-0 mb-7" *ngFor="let item of listNoti">
-                                <a href="profile-notification.html"
-                                    class="d-flex justify-content-between align-items-center">
-                                    <div class="left-item position-relative d-inline-flex gap-3">
-                                        <div class="avatar position-relative d-inline-flex">
-                                            <img class="avatar-img max-un" src="assets/images/avatar-1.png"
-                                                alt="avatar">
-                                            <img class="abs-item position-absolute max-un"
-                                                *ngIf="item.type=='BINH_LUAN'"
-                                                src="assets/images/icon/speech-bubble.png" alt="icon">
-                                            <img class="abs-item position-absolute max-un"
-                                                *ngIf="item.type!='BINH_LUAN'" src="assets/images/icon/emoji-love.png"
-                                                alt="icon">
-                                        </div>
-                                        <div class="text-area">
-                                            <h6 class="m-0 mb-1">{{ splitContent(item.content).name }}</h6>
-                                            <p class="mdtxt">{{ truncate(splitContent(item.content).message, 20) }}</p>
-                                        </div>
-                                    </div>
-                                    <div class="time-remaining">
-                                        <p class="mdtxt">{{ getTimeAgo(item.createTime) }}</p>
-                                    </div>
-                                </a>
-                                <!-- <div class="d-flex gap-3 mt-4" *ngIf="item.type=='CHO_KET_BAN'">
+            <div class="main-area p-5 notification-content">
+                <h5 class="mb-8">Notification</h5>
+                <div class="single-box p-0 mb-7" *ngFor="let item of listNoti">
+                    <a href="profile-notification.html" class="d-flex justify-content-between align-items-center">
+                        <div class="left-item position-relative d-inline-flex gap-3">
+                            <div class="avatar position-relative d-inline-flex">
+                                <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar">
+                                <img class="abs-item position-absolute max-un" *ngIf="item.type=='BINH_LUAN'"
+                                    src="assets/images/icon/speech-bubble.png" alt="icon">
+                                <img class="abs-item position-absolute max-un" *ngIf="item.type!='BINH_LUAN'"
+                                    src="assets/images/icon/emoji-love.png" alt="icon">
+                            </div>
+                            <div class="text-area">
+                                <h6 class="m-0 mb-1">{{ splitContent(item.content).name }}</h6>
+                                <p class="mdtxt">{{ truncate(splitContent(item.content).message, 20) }}</p>
+                            </div>
+                        </div>
+                        <div class="time-remaining">
+                            <p class="mdtxt">{{ getTimeAgo(item.createTime) }}</p>
+                        </div>
+                    </a>
+                    <!-- <div class="d-flex gap-3 mt-4" *ngIf="item.type=='CHO_KET_BAN'">
                                     <button class="cmn-btn" (click)="confirm(item.targetId,item.id)">Accept</button>
                                     <button class="cmn-btn alt" (click)="delete(item.targetId,item.id)">Delete</button>
                                 </div> -->
-                            </div>
-                            <div class="btn-area">
-                                <a href="javascript:void(0)" routerLink="/school/notification" routerLinkActive="active">See
-                                    all notification</a>
-                            </div>
-                        </div>
+                </div>
+                <div class="btn-area">
+                    <a href="javascript:void(0)" routerLink="/school/notification" routerLinkActive="active">See
+                        all notification</a>
+                </div>
+            </div>
         </div>
         <div class="single-item profile-area position-relative">
             <div class="profile-pic d-flex align-items-center">
@@ -513,9 +510,12 @@
                                 </a>
                             </li>
                             <li>
-                                <a href="group-post-approvals.html" class="d-flex gap-4">
-                                    <i class="material-symbols-outlined mat-icon"> checklist </i>
-                                    <span>Post </span>
+                                <a href="javascript:void(0)" routerLink="/school/files" routerLinkActive="active"
+                                    class="d-flex gap-4">
+                                    <span class="material-symbols-outlined">
+                                        attach_file
+                                    </span>
+                                    <span>Files </span>
                                 </a>
                             </li>
                             <li>

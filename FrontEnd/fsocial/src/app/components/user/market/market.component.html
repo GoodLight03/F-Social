@@ -1,204 +1,48 @@
+<div class="head-area mb-5">
+    <h6>Marketplace</h6>
+</div>
+<div class="row cus-mar">
+    <div class="col-xl-6 col-lg-8 col-md-6" *ngFor="let item of listFile ">
+        <div class="single-box marketplace-item p-2 p-sm-5">
+            <div class="avatar-area position-relative">
+                <img class="avatar-img w-100 fixed-img" [src]="item.img ? 'data:image/jpg;base64,' + item.img : getDefaultImage(item.file)" alt="avatar">
+                <!-- Nếu FREE -->
+                <h5 *ngIf="item.type === 'FREE'"
+                    class="position-absolute price-box bg-success text-light px-3 py-1 rounded">
+                    FREE
+                </h5>
 
-        <div class="head-area mb-5">
-            <h6>Marketplace</h6>
-        </div>
-        <div class="row cus-mar">
-            <div class="col-xl-6 col-lg-8 col-md-6">
-                <div class="single-box marketplace-item p-2 p-sm-5">
-                    <div class="avatar-area position-relative">
-                        <img class="avatar-img w-100" src="assets/images/marketplace-img-1.png" alt="avatar">
-                        <h5 class="position-absolute price-box">$49</h5>
-                    </div>
-                    <div class="info-box mt-12 text-start">
-                        <a href="marketplace-details.html">
-                            <h5>Men's watch</h5>
-                        </a>
-                    </div>
-                    <div class="head-area mt-5 d-flex justify-content-between">
-                        <div class="d-flex w-100 gap-3 align-items-center justify-content-between">
-                            <div class="d-flex gap-3 align-items-center">
-                                <div class="avatar-item">
-                                    <img class="avatar-img max-un" src="assets/images/page-avatar-1.png" alt="avatar">
-                                </div>
-                                <div class="text-area text-start">
-                                    <h6 class="m-0 mb-1"><a href="public-profile-post.html">Travel Moon</a></h6>
-                                    <p class="mdtxt">Zara</p>
-                                </div>
-                            </div>
-                            <div class="star-area">
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <!-- Nếu có giá -->
+                <h5 *ngIf="item.type !== 'FREE'"
+                    class="position-absolute price-box bg-warning text-dark px-3 py-1 rounded">
+                    {{ item.price | currency:'VND':'symbol':'1.0-0' }}
+                </h5>
             </div>
-            <div class="col-xl-6 col-lg-8 col-md-6">
-                <div class="single-box marketplace-item p-2 p-sm-5">
-                    <div class="avatar-area position-relative">
-                        <img class="avatar-img w-100" src="assets/images/marketplace-img-2.png" alt="avatar">
-                        <h5 class="position-absolute price-box">$49</h5>
-                    </div>
-                    <div class="info-box mt-12 text-start">
-                        <a href="marketplace-details.html">
-                            <h5>Digital Camera</h5>
-                        </a>
-                    </div>
-                    <div class="head-area mt-5 d-flex justify-content-between">
-                        <div class="d-flex w-100 gap-3 align-items-center justify-content-between">
-                            <div class="d-flex gap-3 align-items-center">
-                                <div class="avatar-item">
-                                    <img class="avatar-img max-un" src="assets/images/page-avatar-1.png" alt="avatar">
-                                </div>
-                                <div class="text-area text-start">
-                                    <h6 class="m-0 mb-1"><a href="public-profile-post.html">Travel Moon</a></h6>
-                                    <p class="mdtxt">Zara</p>
-                                </div>
-                            </div>
-                            <div class="star-area">
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="info-box mt-12 text-start">
+                <a  href="javascript:void(0)" routerLink="/filedetail/{{item.id}}">
+                    <h5>{{ item.name }}</h5>
+                </a>
             </div>
-            <div class="col-xl-6 col-lg-8 col-md-6">
-                <div class="single-box marketplace-item p-2 p-sm-5">
-                    <div class="avatar-area position-relative">
-                        <img class="avatar-img w-100" src="assets/images/marketplace-img-3.png" alt="avatar">
-                        <h5 class="position-absolute price-box">$49</h5>
-                    </div>
-                    <div class="info-box mt-12 text-start">
-                        <a href="marketplace-details.html">
-                            <h5>Laptop</h5>
-                        </a>
-                    </div>
-                    <div class="head-area mt-5 d-flex justify-content-between">
-                        <div class="d-flex w-100 gap-3 align-items-center justify-content-between">
-                            <div class="d-flex gap-3 align-items-center">
-                                <div class="avatar-item">
-                                    <img class="avatar-img max-un" src="assets/images/page-avatar-1.png" alt="avatar">
-                                </div>
-                                <div class="text-area text-start">
-                                    <h6 class="m-0 mb-1"><a href="public-profile-post.html">Travel Moon</a></h6>
-                                    <p class="mdtxt">Zara</p>
-                                </div>
-                            </div>
-                            <div class="star-area">
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                            </div>
+            <div class="head-area mt-5 d-flex justify-content-between">
+                <div class="d-flex w-100 gap-3 align-items-center justify-content-between">
+                    <div class="d-flex gap-3 align-items-center">
+                        <div class="avatar-item">
+                            <img class="avatar-img max-un" src="assets/images/page-avatar-1.png" alt="avatar">
+                        </div>
+                        <div class="text-area text-start">
+                            <h6 class="m-0 mb-1"><a>{{item.acount.pages[0].name}}</a></h6>
+                            <p class="mdtxt">{{getTimeAgo(item.createTime)}}</p>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="col-xl-6 col-lg-8 col-md-6">
-                <div class="single-box marketplace-item p-2 p-sm-5">
-                    <div class="avatar-area position-relative">
-                        <img class="avatar-img w-100" src="assets/images/marketplace-img-4.png" alt="avatar">
-                        <h5 class="position-absolute price-box">$49</h5>
-                    </div>
-                    <div class="info-box mt-12 text-start">
-                        <a href="marketplace-details.html">
-                            <h5>Schoolchild Backpack</h5>
-                        </a>
-                    </div>
-                    <div class="head-area mt-5 d-flex justify-content-between">
-                        <div class="d-flex w-100 gap-3 align-items-center justify-content-between">
-                            <div class="d-flex gap-3 align-items-center">
-                                <div class="avatar-item">
-                                    <img class="avatar-img max-un" src="assets/images/page-avatar-1.png" alt="avatar">
-                                </div>
-                                <div class="text-area text-start">
-                                    <h6 class="m-0 mb-1"><a href="public-profile-post.html">Travel Moon</a></h6>
-                                    <p class="mdtxt">Zara</p>
-                                </div>
-                            </div>
-                            <div class="star-area">
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-6 col-lg-8 col-md-6">
-                <div class="single-box marketplace-item p-2 p-sm-5">
-                    <div class="avatar-area position-relative">
-                        <img class="avatar-img w-100" src="assets/images/marketplace-img-5.png" alt="avatar">
-                        <h5 class="position-absolute price-box">$49</h5>
-                    </div>
-                    <div class="info-box mt-12 text-start">
-                        <a href="marketplace-details.html">
-                            <h5>Women Heeled Shoes</h5>
-                        </a>
-                    </div>
-                    <div class="head-area mt-5 d-flex justify-content-between">
-                        <div class="d-flex w-100 gap-3 align-items-center justify-content-between">
-                            <div class="d-flex gap-3 align-items-center">
-                                <div class="avatar-item">
-                                    <img class="avatar-img max-un" src="assets/images/page-avatar-1.png" alt="avatar">
-                                </div>
-                                <div class="text-area text-start">
-                                    <h6 class="m-0 mb-1"><a href="public-profile-post.html">Travel Moon</a></h6>
-                                    <p class="mdtxt">Zara</p>
-                                </div>
-                            </div>
-                            <div class="star-area">
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-xl-6 col-lg-8 col-md-6">
-                <div class="single-box marketplace-item p-2 p-sm-5">
-                    <div class="avatar-area position-relative">
-                        <img class="avatar-img w-100" src="assets/images/marketplace-img-6.png" alt="avatar">
-                        <h5 class="position-absolute price-box">$49</h5>
-                    </div>
-                    <div class="info-box mt-12 text-start">
-                        <a href="marketplace-details.html">
-                            <h5>Headphone</h5>
-                        </a>
-                    </div>
-                    <div class="head-area mt-5 d-flex justify-content-between">
-                        <div class="d-flex w-100 gap-3 align-items-center justify-content-between">
-                            <div class="d-flex gap-3 align-items-center">
-                                <div class="avatar-item">
-                                    <img class="avatar-img max-un" src="assets/images/page-avatar-1.png" alt="avatar">
-                                </div>
-                                <div class="text-area text-start">
-                                    <h6 class="m-0 mb-1"><a href="public-profile-post.html">Travel Moon</a></h6>
-                                    <p class="mdtxt">Zara</p>
-                                </div>
-                            </div>
-                            <div class="star-area">
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                                <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
-                            </div>
-                        </div>
+                    <div class="star-area">
+                        <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
+                        <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
+                        <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
+                        <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
+                        <a href="javascript:void(0)"><i class="fas fa-star"></i></a>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+</div>
