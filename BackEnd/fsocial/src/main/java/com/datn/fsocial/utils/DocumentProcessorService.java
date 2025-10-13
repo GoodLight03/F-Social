@@ -52,15 +52,15 @@ public class DocumentProcessorService {
             int pageCount = 1;
 
             switch (extension) {
-                case ".jpg":
-                case ".jpeg":
-                case ".png":
-                case ".tiff":
-                case ".tif":
-                case ".bmp":
-                case ".gif":
-                    extractedText = ocrService.extractTextFromImage(tempFile);
-                    break;
+                // case ".jpg":
+                // case ".jpeg":
+                // case ".png":
+                // case ".tiff":
+                // case ".tif":
+                // case ".bmp":
+                // case ".gif":
+                //     extractedText = ocrService.extractTextFromImage(tempFile);
+                //     break;
 
                 case ".pdf":
                     extractedText = pdfService.extractTextFromPdf(tempFile);

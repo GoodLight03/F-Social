@@ -11,8 +11,7 @@ import com.datn.fsocial.entity.Files;
 public interface FilesRepository extends JpaRepository<Files, Long> {
     @Query("""
             SELECT f FROM Files f
-            WHERE f.status = 'APPROVED' AND (
-                 LOWER(f.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            WHERE (LOWER(f.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
               OR LOWER(f.description) LIKE LOWER(CONCAT('%', :keyword, '%'))
               OR LOWER(f.type) LIKE LOWER(CONCAT('%', :keyword, '%'))
               OR LOWER(f.note) LIKE LOWER(CONCAT('%', :keyword, '%'))
@@ -20,7 +19,7 @@ public interface FilesRepository extends JpaRepository<Files, Long> {
               OR STR(f.quantity) LIKE CONCAT('%', :keyword, '%')
             )
             """)
-    List<Files> searchApprovedFiles(@Param("keyword") String keyword);
+    List<Files> searchFiles(@Param("keyword") String keyword);
 
     @Query("""
             SELECT f FROM Files f
@@ -37,6 +36,24 @@ public interface FilesRepository extends JpaRepository<Files, Long> {
 
     @Query("""
             SELECT f FROM Files f
+            WHERE f.status = :status AND (
+                 LOWER(f.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+              OR LOWER(f.description) LIKE LOWER(CONCAT('%', :keyword, '%'))
+              OR LOWER(f.type) LIKE LOWER(CONCAT('%', :keyword, '%'))
+              OR LOWER(f.note) LIKE LOWER(CONCAT('%', :keyword, '%'))
+              OR STR(f.price) LIKE CONCAT('%', :keyword, '%')
+              OR STR(f.quantity) LIKE CONCAT('%', :keyword, '%')
+            )
+            """)
+    List<Files> searchAllStatus(@Param("keyword") String keyword, @Param("status") String status);
+
+    @Query("""
+            SELECT f FROM Files f
             WHERE f.acount.id = :id """)
     List<Files> findbyIdAC(@Param("id") Long id);
+
+    @Query("""
+            SELECT f FROM Files f
+            WHERE f.status = :status """)
+    List<Files> findbyStatus(@Param("status") String status);
 }

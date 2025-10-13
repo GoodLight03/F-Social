@@ -39,7 +39,11 @@ public class FilesServiceImpl implements FilesService {
     public Files create(Files file, MultipartFile fileData, MultipartFile imgData) {
         try {
             if (fileData != null && !fileData.isEmpty()) {
-                file.setFile(Base64.getEncoder().encodeToString(fileData.getBytes()));
+                String stored = fileData.getOriginalFilename() + "::" +
+                        fileData.getContentType() + "::" +
+                        Base64.getEncoder().encodeToString(fileData.getBytes());
+                file.setFile(stored);
+                // file.setFile(Base64.getEncoder().encodeToString(fileData.getBytes()));
             }
             if (imgData != null && !imgData.isEmpty()) {
                 file.setImg(Base64.getEncoder().encodeToString(imgData.getBytes()));
@@ -74,7 +78,10 @@ public class FilesServiceImpl implements FilesService {
 
         try {
             if (fileData != null && !fileData.isEmpty()) {
-                existing.setFile(Base64.getEncoder().encodeToString(fileData.getBytes()));
+                String stored = fileData.getOriginalFilename() + "::" +
+                        fileData.getContentType() + "::" +
+                        Base64.getEncoder().encodeToString(fileData.getBytes());
+                existing.setFile(stored);
             }
             if (imgData != null && !imgData.isEmpty()) {
                 existing.setImg(Base64.getEncoder().encodeToString(imgData.getBytes()));
@@ -114,7 +121,7 @@ public class FilesServiceImpl implements FilesService {
 
     @Override
     public List<Files> searchAll(String keyword) {
-        return filesRepository.searchApprovedFiles(keyword);
+        return filesRepository.searchFiles(keyword);
     }
 
     @Override
@@ -125,5 +132,24 @@ public class FilesServiceImpl implements FilesService {
     @Override
     public List<Files> searchMy(String keyword, Long id) {
         return filesRepository.searchMyFiles(keyword, id);
+    }
+
+    @Override
+    public Files updateSTT(Long id, String status) {
+        Files file = filesRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tài liệu! "));
+
+        file.setStatus(status);
+        return filesRepository.save(file);
+    }
+
+    @Override
+    public List<Files> findbyStatus(String status) {
+        return filesRepository.findbyStatus(status);
+    }
+
+    @Override
+    public List<Files> searchStatus(String keyword, String status) {
+        return filesRepository.searchAllStatus(keyword, status);
     }
 }

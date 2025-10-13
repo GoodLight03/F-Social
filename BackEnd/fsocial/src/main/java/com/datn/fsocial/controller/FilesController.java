@@ -1,6 +1,9 @@
 package com.datn.fsocial.controller;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Files;
+import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.CreateFileRequest;
 import com.datn.fsocial.model.response.MessageResponse;
 import com.datn.fsocial.service.FilesService;
@@ -74,6 +78,7 @@ public class FilesController {
             fileDetails.setName(name);
             fileDetails.setDescription(description);
             fileDetails.setType(type);
+
             fileDetails.setPrice(Float.parseFloat(price));
             fileDetails.setNote(note);
             fileDetails.setQuantity(Integer.parseInt(quantity));
@@ -99,6 +104,17 @@ public class FilesController {
         return ResponseEntity.ok(filesService.getByAccountId(idAc));
     }
 
+    @GetMapping("/all")
+    public ResponseEntity<?> getByAll() {
+        return ResponseEntity.ok(filesService.getAll());
+    }
+
+    @GetMapping("/allbystatus/{status}")
+    public ResponseEntity<?> getByAllStatus(@PathVariable String status) {
+        return ResponseEntity.ok(filesService.findbyStatus(status));
+    }
+
+
     @GetMapping("/{id}")
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return filesService.getById(id)
@@ -106,19 +122,38 @@ public class FilesController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/search/{key}")
+    @GetMapping("/search/{keyword}")
     public ResponseEntity<?> search(@PathVariable String keyword) {
         return ResponseEntity.ok(filesService.searchAll(keyword));
     }
 
-    @GetMapping("/mysearch/{key}/{id}")
-    public ResponseEntity<?> searchMy(@PathVariable String keyword,@PathVariable Long id) {
-        return ResponseEntity.ok(filesService.searchMy(keyword,id));
+    @GetMapping("/searchStatus/{keyword}/{status}")
+    public ResponseEntity<?> search(@PathVariable String keyword,@PathVariable String status) {
+        return ResponseEntity.ok(filesService.searchStatus(keyword,status));
+    }
+
+    @PutMapping("/updatestatus/{id}/{status}")
+    public ResponseEntity<?> statusUD(@PathVariable Long id, @PathVariable String status) {
+        return ResponseEntity.ok(filesService.updateSTT(id,status));
+    }
+
+    @GetMapping("/mysearch/{keyword}/{id}")
+    public ResponseEntity<?> searchMy(@PathVariable String keyword, @PathVariable Long id) {
+        return ResponseEntity.ok(filesService.searchMy(keyword, id));
     }
 
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id) {
-        filesService.delete(id);
-        return ResponseEntity.ok("Deleted successfully");
+        try {
+            filesService.delete(id);
+            return ResponseEntity.ok(Map.of("message", "Xóa thành công"));
+        } catch (BadRequestException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "Lỗi hệ thống khi xóa file"));
+        }
     }
+
 }
