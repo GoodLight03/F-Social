@@ -1,6 +1,8 @@
 package com.datn.fsocial.service.impl;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,8 @@ import com.datn.fsocial.service.NotificationService;
 import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 
 import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Sinks;
 
 @Service
 @Slf4j
@@ -24,6 +28,19 @@ public class NotificationServiceImpl implements NotificationService{
 
     @Autowired
     private AcountRepository acountRepository;
+
+    private final Map<String, Sinks.Many<Notification>> userSinks = new ConcurrentHashMap<>();
+
+    // Client subscribe SSE
+    @Override
+    public Flux<Notification> subscribeToNotifications(Long userId) {
+        // Lấy sink của user, nếu chưa có thì tạo
+        Sinks.Many<Notification> sink = userSinks.computeIfAbsent(userId.toString(), k ->
+            Sinks.many().multicast().onBackpressureBuffer()
+        );
+        return sink.asFlux();
+    }
+    
 
     @Override
     public Notification addNotification(Long idAc, Notification notification) {
@@ -36,7 +53,16 @@ public class NotificationServiceImpl implements NotificationService{
         Account account =acountRepository.findById(idAc).get();
         notification.setStatus("UNVIEWED");
         notification.setAcount(account);
-        return notificationRepository.save(notification);
+
+        Notification saved = notificationRepository.save(notification);
+
+        //Long userId = account.getId();
+        Sinks.Many<Notification> sink = userSinks.get(idAc.toString());
+        if (sink != null) {
+            sink.tryEmitNext(saved);
+        }
+
+        return saved;
     }
 
     @Override

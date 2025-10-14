@@ -40,18 +40,10 @@ public class NotificationController {
     @Autowired
     private NotificationService notificationService;
 
-    private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
-
-    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter streamNotifications() {
-        SseEmitter emitter = new SseEmitter(0L); // 0L = không timeout
-        emitters.add(emitter);
-
-        emitter.onCompletion(() -> emitters.remove(emitter));
-        emitter.onTimeout(() -> emitters.remove(emitter));
-        emitter.onError(e -> emitters.remove(emitter));
-
-        return emitter;
+    @GetMapping(value = "/stream/{userId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<Notification> streamNotifications(@PathVariable Long userId) {
+        log.info("IDSR"+userId);
+        return notificationService.subscribeToNotifications(userId);
     }
 
     @PostMapping(path = "/create/{id}")
@@ -65,16 +57,6 @@ public class NotificationController {
 
         log.info("Notification:", notification);
         notificationService.addNotification(id, notification);
-
-         for (SseEmitter emitter : emitters) {
-            try {
-                emitter.send(SseEmitter.event()
-                        .name("notification")
-                        .data(id));
-            } catch (IOException e) {
-                emitters.remove(emitter);
-            }
-        }
 
         return ResponseEntity.ok().build();
     }
@@ -90,8 +72,8 @@ public class NotificationController {
     }
 
     @GetMapping(path = "/search/{key}/{id}")
-    public ResponseEntity<List<Notification>> listlistbyKeyd(@PathVariable String key,@PathVariable Long id) {
-        return ResponseEntity.ok(notificationService.searchByKeyword(key,id));
+    public ResponseEntity<List<Notification>> listlistbyKeyd(@PathVariable String key, @PathVariable Long id) {
+        return ResponseEntity.ok(notificationService.searchByKeyword(key, id));
     }
 
     @DeleteMapping(path = "/delete/{id}")

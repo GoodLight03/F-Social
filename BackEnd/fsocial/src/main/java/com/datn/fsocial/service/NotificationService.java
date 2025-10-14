@@ -9,7 +9,11 @@ import com.datn.fsocial.entity.Notification;
 import com.datn.fsocial.model.request.CreateMessageRequest;
 import com.datn.fsocial.model.response.ContactDTO;
 
+import reactor.core.publisher.Flux;
+
 public interface NotificationService {
+    public Flux<Notification> subscribeToNotifications(Long userId);
+
     Notification addNotification(Long idAc, Notification notification);
 
     List<Notification> findNotificationbyId(Long idAc);
