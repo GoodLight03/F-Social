@@ -78,6 +78,19 @@ export class MenuComponent
     // }, 1000);
 
     //this.startListening();
+    const userId = this.storageService.getUser().id;
+    const self = this;
+
+    console.log(userId+'SR')
+
+    const eventSource = new EventSource('http://localhost:8080/api/notification/stream/' + userId);
+
+    eventSource.onmessage = function (event) {
+      const notification = JSON.parse(event.data);
+      console.log("Notification mới:", notification);
+
+      self.getPage();
+    };
 
 
     this.name = this.storageService.getUser().username;
