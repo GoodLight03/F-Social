@@ -1,5 +1,7 @@
 package com.datn.fsocial.controller;
 
+import java.io.ByteArrayInputStream;
+import java.util.Base64;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,8 @@ import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.CreateFileRequest;
 import com.datn.fsocial.model.response.MessageResponse;
 import com.datn.fsocial.service.FilesService;
+
+import org.springframework.http.HttpHeaders;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -114,7 +118,6 @@ public class FilesController {
         return ResponseEntity.ok(filesService.findbyStatus(status));
     }
 
-
     @GetMapping("/{id}")
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return filesService.getById(id)
@@ -128,13 +131,13 @@ public class FilesController {
     }
 
     @GetMapping("/searchStatus/{keyword}/{status}")
-    public ResponseEntity<?> search(@PathVariable String keyword,@PathVariable String status) {
-        return ResponseEntity.ok(filesService.searchStatus(keyword,status));
+    public ResponseEntity<?> search(@PathVariable String keyword, @PathVariable String status) {
+        return ResponseEntity.ok(filesService.searchStatus(keyword, status));
     }
 
     @PutMapping("/updatestatus/{id}/{status}")
     public ResponseEntity<?> statusUD(@PathVariable Long id, @PathVariable String status) {
-        return ResponseEntity.ok(filesService.updateSTT(id,status));
+        return ResponseEntity.ok(filesService.updateSTT(id, status));
     }
 
     @GetMapping("/mysearch/{keyword}/{id}")
@@ -153,6 +156,25 @@ public class FilesController {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("message", "Lỗi hệ thống khi xóa file"));
+        }
+    }
+
+    @GetMapping("/view/{id}")
+    public ResponseEntity<byte[]> viewAsPdf(@PathVariable Long id) {
+        try {
+            byte[] pdfBytes = filesService.getFileAsPdf(id);
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_TYPE, "application/pdf")
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"viewed.pdf\"")
+                    .body(pdfBytes);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(("Định dạng không được hỗ trợ: " + e.getMessage()).getBytes());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(("Lỗi khi xem file: " + e.getMessage()).getBytes());
         }
     }
 

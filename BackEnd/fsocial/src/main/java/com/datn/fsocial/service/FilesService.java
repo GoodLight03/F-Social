@@ -30,4 +30,6 @@ public interface FilesService {
     Files updateSTT(Long id, String status);
 
      List<Files> findbyStatus(String status);
+
+     public byte[] getFileAsPdf(Long id) throws Exception;
 }

@@ -95,4 +95,9 @@ public class FolderServiceImpl implements FolderService {
                 .orElseThrow(() -> new BadRequestException("Không tìm thấy folder có id=" + id));
     }
 
+    @Override
+    public List<Folder> findAllByAccountIdExcludeMainAndTransiton(Long accountId) {
+        return folderRepository.findAllByAccountIdExcludeMainAndTransiton(accountId);
+    }
+
 }

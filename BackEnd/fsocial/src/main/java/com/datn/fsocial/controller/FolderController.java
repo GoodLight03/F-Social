@@ -21,7 +21,6 @@ import com.datn.fsocial.service.FolderService;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import lombok.extern.slf4j.Slf4j;
 
-
 @RestController
 @RequestMapping("/api/folder")
 @CrossOrigin(origins = "*", maxAge = 3600)
@@ -69,8 +68,14 @@ public class FolderController {
     }
 
     @GetMapping("/search/{key}/{id}")
-    public ResponseEntity<List<Folder>> search(@PathVariable("key") String key,@PathVariable("id") Long id) {
-        List<Folder> all = folderService.search(key,id);
+    public ResponseEntity<List<Folder>> search(@PathVariable("key") String key, @PathVariable("id") Long id) {
+        List<Folder> all = folderService.search(key, id);
         return ResponseEntity.ok(all);
+    }
+
+    @GetMapping("/foldersnot/{accountId}")
+    public ResponseEntity<List<Folder>> getAllFoldersNot(@PathVariable Long accountId) {
+        List<Folder> folders = folderService.findAllByAccountIdExcludeMainAndTransiton(accountId);
+        return ResponseEntity.ok(folders);
     }
 }

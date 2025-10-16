@@ -26,7 +26,9 @@ public class Collection {
 
     private String status;
 
-    private Date updateTime;
+    private Integer quantity;
+
+    private Date updateTime = new Date(System.currentTimeMillis());
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "folder_id", referencedColumnName = "folder_id")

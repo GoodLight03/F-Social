@@ -12,7 +12,7 @@ import com.datn.fsocial.model.response.ContactDTO;
 import reactor.core.publisher.Flux;
 
 public interface NotificationService {
-    public Flux<Notification> subscribeToNotifications(Long userId);
+    public Flux<Notification> subscribeToNotifications(String userId);
 
     Notification addNotification(Long idAc, Notification notification);
 

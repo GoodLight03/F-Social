@@ -1,8 +1,11 @@
 package com.datn.fsocial.service.impl;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,9 +22,12 @@ import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 @Service
 @Slf4j
-public class NotificationServiceImpl implements NotificationService{
+public class NotificationServiceImpl implements NotificationService {
 
     @Autowired
     private NotificationRepository notificationRepository;
@@ -29,37 +35,30 @@ public class NotificationServiceImpl implements NotificationService{
     @Autowired
     private AcountRepository acountRepository;
 
-    private final Map<String, Sinks.Many<Notification>> userSinks = new ConcurrentHashMap<>();
+    // private final Map<String, Sinks.Many<Notification>> userSinks = new
+    // ConcurrentHashMap<>();
 
-    // Client subscribe SSE
-    @Override
-    public Flux<Notification> subscribeToNotifications(Long userId) {
-        // Lấy sink của user, nếu chưa có thì tạo
-        Sinks.Many<Notification> sink = userSinks.computeIfAbsent(userId.toString(), k ->
-            Sinks.many().multicast().onBackpressureBuffer()
-        );
-        return sink.asFlux();
-    }
-    
+    private final Map<String, List<Sinks.Many<Notification>>> userSinks = new ConcurrentHashMap<>();
 
     @Override
     public Notification addNotification(Long idAc, Notification notification) {
-        if(idAc==-1){
-        Account account =acountRepository.findByUsername("Admin").get();
-        notification.setStatus("UNVIEWED");
-        notification.setAcount(account);
-        return notificationRepository.save(notification);
+        if (idAc == -1) {
+            Account account = acountRepository.findByUsername("Admin").get();
+            notification.setStatus("UNVIEWED");
+            notification.setAcount(account);
+            return notificationRepository.save(notification);
         }
-        Account account =acountRepository.findById(idAc).get();
+        Account account = acountRepository.findById(idAc).get();
         notification.setStatus("UNVIEWED");
         notification.setAcount(account);
 
         Notification saved = notificationRepository.save(notification);
 
-        //Long userId = account.getId();
-        Sinks.Many<Notification> sink = userSinks.get(idAc.toString());
-        if (sink != null) {
-            sink.tryEmitNext(saved);
+        List<Sinks.Many<Notification>> receiverSinks = userSinks.get(String.valueOf(idAc));
+        if (receiverSinks != null) {
+            for (Sinks.Many<Notification> sink : receiverSinks) {
+                sink.tryEmitNext(saved);
+            }
         }
 
         return saved;
@@ -67,25 +66,25 @@ public class NotificationServiceImpl implements NotificationService{
 
     @Override
     public List<Notification> findNotificationbyId(Long idAc) {
-       return notificationRepository.getNotificationByAccount(idAc);
+        return notificationRepository.getNotificationByAccount(idAc);
     }
 
     @Override
     public Notification update(Long idNo) {
-       Notification notification=notificationRepository.getById(idNo);
-       notification.setStatus("VIEWED");
-       return notificationRepository.save(notification);
+        Notification notification = notificationRepository.getById(idNo);
+        notification.setStatus("VIEWED");
+        return notificationRepository.save(notification);
     }
 
     @Override
     public void delete(Long idNo) {
-        Notification notification=notificationRepository.getById(idNo);
+        Notification notification = notificationRepository.getById(idNo);
         notificationRepository.delete(notification);
     }
 
     @Override
     public List<Notification> getNotificationByAccountUnSeen(Long acountId) {
-       return notificationRepository.getNotificationByAccountUnSeen(acountId);
+        return notificationRepository.getNotificationByAccountUnSeen(acountId);
     }
 
     @Override
@@ -95,12 +94,50 @@ public class NotificationServiceImpl implements NotificationService{
 
     @Override
     public Integer UpdateAllById(List<Long> ids, String status) {
-         return notificationRepository.updateStatusByIds(ids, status);
+        return notificationRepository.updateStatusByIds(ids, status);
     }
 
     @Override
-    public List<Notification> searchByKeyword(String keyword,Long id) {
-       return notificationRepository.searchByKeyword(keyword,id);
+    public List<Notification> searchByKeyword(String keyword, Long id) {
+        return notificationRepository.searchByKeyword(keyword, id);
     }
-    
+
+    private void removeSink(String userId, Sinks.Many<Notification> sink) {
+        List<Sinks.Many<Notification>> sinks = userSinks.get(userId);
+        if (sinks != null) {
+            sinks.remove(sink);
+            if (sinks.isEmpty()) {
+                userSinks.remove(userId);
+            }
+        }
+    }
+
+    @Override
+    public Flux<Notification> subscribeToNotifications(String userId) {
+        // Sinks.Many<Notification> sink =
+        // Sinks.many().multicast().onBackpressureBuffer();
+
+        Sinks.Many<Notification> sink = Sinks.many().replay().limit(1);
+        userSinks.computeIfAbsent(userId, k -> new CopyOnWriteArrayList<>()).add(sink);
+
+        Flux<Notification> heartbeat = Flux.interval(Duration.ofSeconds(15))
+                .map(tick -> {
+                    Notification ping = new Notification();
+                    ping.setId(-1L); // ID = -1 đánh dấu là ping
+                    ping.setStatus("PING"); // trạng thái “PING”
+                    return ping;
+                });
+
+        // --- merge dữ liệu thật + heartbeat ---
+        // return Flux.merge(sink.asFlux(), heartbeat)
+        //         .doOnCancel(() -> removeSink(userId, sink));
+
+                return Flux.mergeSequential(sink.asFlux(), heartbeat)
+           .doOnCancel(() -> removeSink(userId, sink));
+
+        // return sink.asFlux()
+        // .doOnCancel(() -> removeSink(userId, sink));
+        // .doOnTerminate(() -> removeSink(userId, sink));
+    }
+
 }

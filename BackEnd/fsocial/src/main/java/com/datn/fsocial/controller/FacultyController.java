@@ -39,16 +39,16 @@ public class FacultyController {
         Faculty factory=new Faculty();
         factory.setName(name);
         factory.setDescription(description);
-        //facultyService.createFaculty(factory);
-        try {
-            facultyService.createFaculty(factory);
-            return ResponseEntity.ok(new MessageResponse("Faculty registered successfully!"));
+        facultyService.createFaculty(factory);
+        // try {
+        //     facultyService.createFaculty(factory);
+        //     return ResponseEntity.ok(new MessageResponse("Faculty registered successfully!"));
 
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new MessageResponse("Đăng ký Khoa thất bại: " + e.getMessage()));
-        }
-        //return ResponseEntity.ok(new MessageResponse("Faculty registered successfully!"));
+        // } catch (Exception e) {
+        //     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        //             .body(new MessageResponse("Đăng ký Khoa thất bại: " + e.getMessage()));
+        // }
+        return ResponseEntity.ok(new MessageResponse("Faculty registered successfully!"));
     }
 
     @PutMapping("/update/{id}")

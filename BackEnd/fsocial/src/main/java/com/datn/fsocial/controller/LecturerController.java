@@ -87,6 +87,12 @@ public class LecturerController {
         return ResponseEntity.ok(all);
     }
 
+    @GetMapping("/allbyFac/{id}")
+    public ResponseEntity<List<Lecturer>> getAllByFac(@PathVariable("id") Long id) {
+        List<Lecturer> all = lecturerService.getAllByFac(id);
+        return ResponseEntity.ok(all);
+    }
+
     @GetMapping("/get/{id}")
     public ResponseEntity<Lecturer> getById(@PathVariable("id") Long id) {
         Lecturer Lecturer = lecturerService.getLecturer(id);

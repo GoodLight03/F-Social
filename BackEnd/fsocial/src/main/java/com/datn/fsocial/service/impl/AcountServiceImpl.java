@@ -53,9 +53,11 @@ public class AcountServiceImpl implements AcountService {
 
     @Override
     public Account createuser(Account user) {
-        Optional<Account> account=getUserByUsername(user.getUsername());
-        if(account.isPresent()){
-            throw new BadRequestException("Tài khoản đã tồn tại.");
+        Optional<Account> account = getUserByUsername(user.getUsername());
+        if (account.isPresent()) {
+            log.info("Tài khoản đã tồn tại: " + user.getUsername());
+            return account.get();
+            // throw new BadRequestException("Tài khoản đã tồn tại.");
         }
         user.setJoindate(new java.util.Date());
         user.setEnabled(true);

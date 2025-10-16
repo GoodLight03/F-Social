@@ -1,5 +1,17 @@
 package com.datn.fsocial.service;
 
+import java.util.List;
+
+import org.springframework.data.repository.query.Param;
+
+import com.datn.fsocial.entity.Collection;
+
 public interface CollectionService {
-    
+    Collection create(Long idAC, Long idFodel,Long idF,Integer quantity) ;
+
+    void delete(Long idF);
+
+    Collection update(Long idColec, Long idFodel, Long idF, String status,Integer quantity) ;
+
+    List<Collection> findAllByFolderId(Long folderId);
 }

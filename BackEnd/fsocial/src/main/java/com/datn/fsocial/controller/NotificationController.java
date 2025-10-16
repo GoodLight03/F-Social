@@ -41,7 +41,7 @@ public class NotificationController {
     private NotificationService notificationService;
 
     @GetMapping(value = "/stream/{userId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<Notification> streamNotifications(@PathVariable Long userId) {
+    public Flux<Notification> streamNotifications(@PathVariable String userId) {
         log.info("IDSR"+userId);
         return notificationService.subscribeToNotifications(userId);
     }

@@ -71,6 +71,7 @@ public class ProjectSecurityConfig {
                                                 BasicAuthenticationFilter.class)
                                 .authorizeHttpRequests((requests) -> requests
                                                 .requestMatchers("/api/notification/stream/**").permitAll()
+                                                .requestMatchers("/api/document/view/**").permitAll()
                                                 .requestMatchers("/api/acount/username**", "/api/acount/update/**",
                                                                 "/api/acount/updatejoin/**", "/api/acount/page/**",
                                                                 "/api/relationship/**", "/api/member/**",
@@ -84,7 +85,7 @@ public class ProjectSecurityConfig {
                                                 .hasAnyRole("SCHOOL", "FACULTY")
                                                 .requestMatchers("/api/comment/**", "/api/reply/**", "api/chats/**")
                                                 .hasAnyRole("STUDENT", "LECTURER")
-                                                .requestMatchers("/api/files/**", "/api/folder/**", "/api/document/**")
+                                                .requestMatchers("/api/files/**", "/api/folder/**", "/api/document/**", "/api/collection/**")
                                                 .hasAnyRole("STUDENT", "SCHOOL")
                                                 .requestMatchers("/api/auth/login", "/api/page/**", "/api/post/**",
                                                                 "/chat/**")

@@ -12,6 +12,8 @@ public interface LecturerService {
 
     List<Lecturer> getAll();
 
+    List<Lecturer> getAllByFac(Long id);
+
     List<Lecturer> search(String key);
 
     void delete(Long id);

@@ -2,6 +2,8 @@ package com.datn.fsocial.service;
 
 import java.util.List;
 
+import org.springframework.data.repository.query.Param;
+
 import com.datn.fsocial.entity.Classroom;
 import com.datn.fsocial.entity.Folder;
 import com.datn.fsocial.model.request.UpdateClassroomRequest;
@@ -18,4 +20,6 @@ public interface FolderService {
     void delete(Long id);
 
     Folder getFolder(Long id);
+
+    List<Folder> findAllByAccountIdExcludeMainAndTransiton(Long accountId);
 }

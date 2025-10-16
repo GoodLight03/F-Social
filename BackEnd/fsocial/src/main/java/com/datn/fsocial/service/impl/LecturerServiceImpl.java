@@ -3,6 +3,7 @@ package com.datn.fsocial.service.impl;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -168,6 +169,14 @@ public class LecturerServiceImpl implements LecturerService {
     @Override
     public Lecturer getLecturer(Long id) {
         return lecturerRepository.findById(id).get();
+    }
+
+    @Override
+    public List<Lecturer> getAllByFac(Long id) {
+         return lecturerRepository.findAll()
+            .stream()
+            .filter(l -> l.getFaculty() != null && l.getFaculty().getId() == id)
+            .collect(Collectors.toList());
     }
 
 }

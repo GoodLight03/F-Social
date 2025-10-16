@@ -15,6 +15,7 @@ import com.datn.fsocial.service.AcountService;
 import com.datn.fsocial.service.FacultyService;
 import com.datn.fsocial.service.PageService;
 
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -36,7 +37,9 @@ public class FacultyServiceImpl implements FacultyService {
     @Override
     public Faculty createFaculty(Faculty createFacultyRequest) {
         log.info("Name:" + createFacultyRequest.getName() + "OK");
-        Faculty exitname=facultyRepository.findbyName(createFacultyRequest.getName()).orElseThrow(() -> new BadRequestException("Khoa này đã tồn tại, vui lòng nhập tên khác"));
+        if (facultyRepository.findbyName(createFacultyRequest.getName()).isPresent()) {
+            throw new BadRequestException("Khoa này đã tồn tại, vui lòng nhập tên khác");
+        }
 
         String baseUsername = acountService.generateFacultyCode(createFacultyRequest.getName());
         if (baseUsername == null || baseUsername.isBlank()) {
@@ -83,6 +86,7 @@ public class FacultyServiceImpl implements FacultyService {
         return facultyRepository.searchByKeyword(key);
     }
 
+    @Transactional
     @Override
     public void delete(Long id) {
         Faculty faculty = facultyRepository.findById(id)
@@ -97,7 +101,11 @@ public class FacultyServiceImpl implements FacultyService {
         }
 
         log.info("Ten Deale:" + faculty.getName());
-        faculty.setAcount(null);
+        // faculty.setAcount(null);
+        if (faculty.getAcount() != null) {
+            acountRepository.delete(faculty.getAcount());
+            faculty.setAcount(null);
+        }
         facultyRepository.delete(faculty);
     }
 
