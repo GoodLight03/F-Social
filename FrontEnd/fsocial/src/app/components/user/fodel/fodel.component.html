@@ -1,7 +1,7 @@
 <div class="btn-item" style="text-align: right; margin-bottom: 20px;">
   <a href="#" class="cmn-btn gap-1" (click)="showForm()" onclick="return false;">
     <i class="material-symbols-outlined mat-icon"> add </i>
-    Create Fodel
+    Tạo thư mục
   </a>
 </div>
 
@@ -12,19 +12,19 @@
   <form action="" #f="ngForm" (ngSubmit)="onSubmit(f)"
     style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
     <div class="p-field">
-      <label for="username">Name: </label>
+      <label for="username">Tên thư mục: </label>
       <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.name" name="username" required
         pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #name="ngModel">
       <div *ngIf="name.invalid && name.touched" class="error-box">
-        Name không được rỗng và không chứa ký tự đặc biệt
+        Tên thư mục không được rỗng và không chứa ký tự đặc biệt
       </div>
     </div>
     <div class="p-field">
-      <label for="username">Description: </label>
+      <label for="username">Mô tả: </label>
       <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.description" name="address" required
         pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #description="ngModel">
       <div *ngIf="description.invalid && description.touched" class="error-box">
-        Address không được rỗng và không chứa ký tự đặc biệt
+        Mô tả không được rỗng và không chứa ký tự đặc biệt
       </div>
     </div>
 

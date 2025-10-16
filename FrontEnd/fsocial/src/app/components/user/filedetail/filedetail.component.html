@@ -1,7 +1,37 @@
 <div class="col-xl-9 col-lg-8">
     <div class="head-area mb-5">
-        <h5>File Details</h5>
+        <h5>Tài liệu chi tiết</h5>
     </div>
+    <p-dialog header="Acount" [(visible)]="displayForm" [style]="{width: '30vw'}" [modal]="true"
+        [transitionOptions]="'.3s'" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+         background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); 
+         z-index: 999; display: flex; align-items: center; justify-content: center;" *ngIf="displayForm">
+        <form action="" #f="ngForm" (ngSubmit)="onSubmit(f)"
+            style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
+            <label for="name">Thư mục: </label>
+            <select pDropdown [(ngModel)]="select" (change)="addFo()" name="idfac" class="form-select"
+                aria-label="Default select example" required #fac="ngModel" class="w-full">
+                <option *ngFor="let cate of listF" [value]="cate.id">
+                    {{cate.name}}
+                </option>
+            </select>
+            <div *ngIf="fac.invalid && fac.touched" class="error-box">
+                Bạn phải chọn thư mục
+            </div>
+            <div class="p-field mt-3">
+                <button [disabled]="f.invalid" type="submit" pButton
+                    style="background-color: #42a5f5; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                    onmouseover="this.style.backgroundColor='#1e88e5'"
+                    onmouseout="this.style.backgroundColor='#42a5f5'">Thêm</button>
+                <!-- <button type="submit" pButton  *ngIf="onUpdate">Cập nhật</button> -->
+                <button [disabled]="f.invalid" pButton type="button" class="p-button-danger ml-3"
+                    (click)="displayForm=false"
+                    style="background-color: #ef5350; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; margin-left: 12px;"
+                    onmouseover="this.style.backgroundColor='#e53935'"
+                    onmouseout="this.style.backgroundColor='#ef5350'">Hủy</button>
+            </div>
+        </form>
+    </p-dialog>
     <div class="row">
         <div class="shop-content">
             <div class="shop-details-content">
@@ -10,7 +40,8 @@
                         <div class="slider-for">
                             <div class="single-slide">
                                 <img class="avatar-img w-100 fixed-img"
-                                    src="{{'data:image/jpg;base64,' + fileDetail.img}}" alt="avatar">
+                                    [src]="fileDetail.img ? 'data:image/jpg;base64,' + fileDetail.img : getDefaultImage(fileDetail.file)"
+                                    alt="avatar">
                             </div>
                         </div>
                     </div>
@@ -33,7 +64,7 @@
                             <div class="price-area d-flex my-4 gap-3 align-items-center">
                                 <h4 class="cur-price"
                                     [ngClass]="fileDetail.type === 'FREE' ? 'text-success' : 'text-danger'">
-                                    {{ fileDetail.type === 'FREE' ? 'FREE' : (fileDetail.price |
+                                    {{ fileDetail.type === 'FREE' ? 'Miễn phí' : (fileDetail.price |
                                     currency:'VND':'symbol':'1.0-0')
                                     }}
                                 </h4>
@@ -48,16 +79,19 @@
                                     <div class="qtySelector px-4 px-3 d-inline-flex  align-items-center text-center">
                                         <i class="fas fa-minus d-center decreaseQty"
                                             (click)="decreaseQty(fileDetail)"></i>
-                                        <input type="text" class="qtyValue text-center m-0 xxltxt" [min]="1"
-                                            [max]="fileDetail.quantity" autocomplete="off">
+                                        <input type="number" class="qtyValue text-center m-0 xxltxt"
+                                            [(ngModel)]="fileDetail.selectedQty" [min]="1" [max]="fileDetail.quantity" (input)="validateQty(fileDetail)"
+                                            autocomplete="off">
                                         <i class="fas fa-plus d-center increaseQty"
                                             (click)="increaseQty(fileDetail)"></i>
                                     </div>
                                 </div>
                             </div>
-                            <button *ngIf="fileDetail.type !== 'FREE'"
-                                class="cmn-btn w-100 text-center d-flex justify-content-center">Add To Cart</button>
-                            <button *ngIf="fileDetail.type === 'FREE' && fileDetail.file" (click)="downloadFileFromStoredString(fileDetail.file)"
+                            <button *ngIf="fileDetail.type !== 'FREE'" (click)="showForm()"
+                                class="cmn-btn w-100 text-center d-flex justify-content-center">Thêm vào thư
+                                mục</button>
+                            <button *ngIf="fileDetail.type === 'FREE' && fileDetail.file"
+                                (click)="downloadFileFromStoredString(fileDetail.file)"
                                 class="cmn-btn w-100 text-center d-flex justify-content-center align-items-center bg-success text-white">
                                 <i class="fas fa-download me-2"></i> Download
                             </button>
@@ -72,33 +106,34 @@
                             <ul class="nav gap-2" role="tablist">
                                 <li class="nav-item" role="presentation">
                                     <a href="javascript:void(0)" class="cmn-btn"
-                                         [ngClass]="{ 'active': activeTab === 'description', 'inactive': activeTab !== 'description' }"
-                                        (click)="activeTab = 'description'">Product Description</a>
+                                        [ngClass]="{ 'active': activeTab === 'description', 'inactive': activeTab !== 'description' }"
+                                        (click)="activeTab = 'description'">Ghi chú</a>
                                 </li>
                                 <li class="nav-item" role="presentation">
                                     <a href="javascript:void(0)" class="cmn-btn alt third"
                                         [ngClass]="{ 'active': activeTab === 'author', 'inactive': activeTab !== 'author' }"
-                                        (click)="activeTab = 'author'">Author</a>
+                                        (click)="activeTab = 'author'">Tác giả</a>
                                 </li>
                             </ul>
                         </div>
                         <div class="tab-content">
                             <div class="description" *ngIf="activeTab === 'description'">
-                                <h4 class="mb-4">About this item</h4>
+                                <h4 class="mb-4">Thông tin ghi chú</h4>
                                 <p>{{fileDetail.note}}</p>
                             </div>
                             <div class="author" *ngIf="activeTab === 'author'">
-                                <h5 class="mb-3">Item Author</h5>
+                                <h5 class="mb-3">Thông tin tác giả</h5>
                                 <div class="profile-area d-flex my-5 gap-3">
                                     <div class="img-area">
                                         <img src="assets/images/avatar-5.png" alt="image">
                                     </div>
                                     <div class="text-area">
                                         <h6>{{fileDetail.acount.pages[0].name}}</h6>
-                                        <span class="fs-6">29 items published</span>
+                                        <span class="fs-6">29 tài liệu công khai</span>
                                     </div>
                                 </div>
-                                <a class="cmn-btn" href="javascript:void(0)" routerLink="/myprofile/{{fileDetail.acount.pages[0].id}}">View Author's Profile</a>
+                                <a class="cmn-btn" href="javascript:void(0)"
+                                    routerLink="/myprofile/{{fileDetail.acount.pages[0].id}}">Xem trang cá nhân</a>
                             </div>
                         </div>
                     </div>

@@ -1,7 +1,7 @@
 <div class="btn-item" style="text-align: right; margin-bottom: 20px;">
     <a href="#" class="cmn-btn gap-1" (click)="showForm()" onclick="return false;">
         <i class="material-symbols-outlined mat-icon"> add </i>
-        Create Student
+        Tạo sinh viên
     </a>
 </div>
 
@@ -13,7 +13,7 @@
         style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;"
         #f="ngForm" (ngSubmit)="onSubmit(f)">
         <div class="p-field">
-            <label for="name">Class: </label>
+            <label for="name">Lớp: </label>
             <select pDropdown [(ngModel)]="select" (change)="addClass()" name="idcl" class="form-select" required
                 #fac="ngModel" class="w-full" aria-label="Default select example">
                 <option *ngFor="let cate of listClass" [value]="cate.id">
@@ -26,25 +26,25 @@
         </div>
 
         <div class="p-field">
-            <label for="position">ID_Student: </label>
+            <label for="position">Mã sinh viên: </label>
             <input [disabled]="onUpdate" type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.id"
                 name="id" required pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #id="ngModel">
             <div *ngIf="id.invalid && id.touched" class="error-box">
-                Id không được rỗng và không chứa ký tự đặc biệt
+                Mã sinh viên không được rỗng và không chứa ký tự đặc biệt
             </div>
         </div>
 
         <div class="p-field">
-            <label for="name">Name: </label>
+            <label for="name">Tên sinh viên: </label>
             <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.name" name="name" required
                 pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #name="ngModel">
             <div *ngIf="name.invalid && name.touched" class="error-box">
-                Name không được rỗng và không chứa ký tự đặc biệt
+                Tên sinh viên không được rỗng và không chứa ký tự đặc biệt
             </div>
         </div>
 
         <div class="p-field">
-            <label for="birth">Birth (yyyy-MM-dd): </label>
+            <label for="birth">Ngày sinh (yyyy-MM-dd): </label>
             <input type="date" pInputText class="w-full mt-2" [(ngModel)]="registerForm.birth" name="birth" required
                 (ngModelChange)="validateBirth($event)">
             <div *ngIf="birthError" class="error-box">
@@ -62,7 +62,7 @@
         </div>
 
         <div class="p-field">
-            <label for="phoneNumber">Phone Number: </label>
+            <label for="phoneNumber">Số điện thoại: </label>
             <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.phoneNumber" name="phoneNumber"
                 required pattern="^(0[0-9]{9,10})$" #phone="ngModel">
             <div *ngIf="phone.invalid && phone.touched" class="error-box">
@@ -96,7 +96,7 @@
         <div class="single-box text-start p-5">
             <div class="table-responsive">
                 <div class="title-area mb-3">
-                    <h6>List Student</h6>
+                    <h6>Danh sách sinh viên</h6>
                 </div>
                 <p-card>
                     <p-table [value]="listStudent" [rows]="10" [paginator]="true">
@@ -108,7 +108,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">ID_Student</p>
+                                            <p class="m-0">Mã sinh viên</p>
                                         </a>
                                     </div>
                                 </th>
@@ -118,7 +118,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Name</p>
+                                            <p class="m-0">Tên </p>
                                         </a>
                                     </div>
                                 </th>
@@ -128,7 +128,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Birth </p>
+                                            <p class="m-0">Ngày sinh </p>
                                         </a>
                                     </div>
                                 </th>
@@ -150,7 +150,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Phone</p>
+                                            <p class="m-0">Số điện thoại</p>
                                         </a>
                                     </div>
                                 </th>
@@ -160,7 +160,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Action</p>
+                                            <p class="m-0">Hành động</p>
                                         </a>
                                     </div>
                                 </th>
@@ -196,10 +196,10 @@
                                         <button pButton pRipple icon="pi pi-pencil" type="button" icon="pi pi-pencil"
                                             class="p-button-rounded p-button-primary"
                                             style="background-color:#007bff; color:white; border:none; border-radius:8px; padding:8px 16px; font-weight:bold;"
-                                            (click)="onUpdateForm(category)">Update</button>
+                                            (click)="onUpdateForm(category)">Cập nhật</button>
                                         <button class="d-center cmn-btn alt px-2" (click)="deleteFac(category)"
                                             *ngIf="(!category.classrooms || category.classrooms.length === 0) ">
-                                            <i class="material-symbols-outlined"> delete </i>
+                                            <i class="material-symbols-outlined"> delete  </i>
                                         </button>
                                     </div>
                                 </td>

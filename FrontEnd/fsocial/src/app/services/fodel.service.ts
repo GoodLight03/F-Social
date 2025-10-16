@@ -29,6 +29,10 @@ export class FolderService {
         return this.http.get(FOLDER_API + "all/"+id, httpOptions);
     }
 
+    getListFoldernot(id: number): Observable<any> {
+        return this.http.get(FOLDER_API + "foldersnot/"+id, httpOptions);
+    }
+
     getListFolderAllByKey(key: String,id: number): Observable<any> {
         console.log('Key' + key);
         return this.http.get(FOLDER_API + 'search/' + key+'/'+id, httpOptions);

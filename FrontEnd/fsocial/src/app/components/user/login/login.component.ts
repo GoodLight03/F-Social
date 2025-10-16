@@ -179,6 +179,29 @@ export class LoginComponent implements OnDestroy, OnInit {
     });
   }
 
+//   validateUserBeforeLogin() {
+//   if (!this.model.username || !this.model.password) {
+//     this.notificationService.error('Vui lòng nhập đủ thông tin!');
+//     return;
+//   }
+
+//   // 🔹 B1: Kiểm tra tài khoản
+//   this.authService.validateUser(this.model).subscribe({
+//     next: (response) => {
+//       const body = response.body as any;
+
+//       if (body.valid) {
+//         // Nếu hợp lệ, gọi tiếp hàm login để lấy JWT
+//         this.doLogin();
+//       }
+//     },
+//     error: (error) => {
+//       const msg = error.error?.error || 'Đăng nhập thất bại!';
+//       this.notificationService.error(msg);
+//     }
+//   });
+// }
+
 
 
   validateUser(loginForm: NgForm) {
@@ -193,12 +216,17 @@ export class LoginComponent implements OnDestroy, OnInit {
         //window.localStorage.setItem("Authorization", responseData.headers.get('Authorization')!);
 
         console.log('jwt:' + responseData.headers.get('Authorization'));
+        
         this.model = <any>responseData.body;
         console.log(this.model);
         const decodedToken: Users = jwtDecode(responseData.headers.get('Authorization')!);
         if (!this.model.roles) {
           this.model.roles = [];
         }
+        console.log(decodedToken.exp);
+        console.log(new Date(decodedToken.exp * 1000));
+
+
         this.model.roles.push(decodedToken.authorities);
         this.model.role = decodedToken.authorities;
         this.model.authStatus = 'AUTH';
@@ -242,13 +270,15 @@ export class LoginComponent implements OnDestroy, OnInit {
           window.sessionStorage.setItem("userdetails", "");
           window.sessionStorage.setItem("XSRF-TOKEN", "");
           this.router.navigate(['/']);
-          this.notificationService.error('Khóa tài khoản!');
+          this.notificationService.error('Tài khoản đã bị khóa, không thể đăng nhập và người dùng không thể truy cập vào hệ thống!');
         }
 
       },
       error => {
-        console.error("Đăng nhập thất bại!", error);
-        this.notificationService.error("Sai tài khoản hoặc mật khẩu!");
+        console.error(error.message);
+        const msg = error.error?.error || 'Đăng nhập thất bại!';
+        //this.notificationService.error("Sai tài khoản hoặc mật khẩu!");
+        this.notificationService.error(msg);
         this.isLoginFailed = true;
       }
     );

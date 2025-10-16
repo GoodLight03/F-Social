@@ -1,7 +1,7 @@
 <div class="btn-item" style="text-align: right; margin-bottom: 20px;">
     <a href="#" class="cmn-btn gap-1" (click)="showForm()" onclick="return false;">
         <i class="material-symbols-outlined mat-icon"> add </i>
-        Create Acount
+        Thêm tài liệu
     </a>
 </div>
 
@@ -14,25 +14,25 @@
         <!-- CỘT TRÁI -->
         <div style="flex: 1;">
             <div class="p-field">
-                <label for="username">Name: </label>
+                <label for="username">Tên tài liệu: </label>
                 <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.name" name="name"
                     [pattern]="namePattern" #name="ngModel">
                 <div *ngIf="name.invalid && name.touched" class="error-box">
-                    Name không được rỗng và không chứa ký tự đặc biệt
+                    Tên tài liệu không được rỗng và không chứa ký tự đặc biệt
                 </div>
             </div>
 
             <div class="p-field">
-                <label>Description:</label>
+                <label>Mô tả:</label>
                 <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.description"
                     name="description" [pattern]="namePattern" #description="ngModel">
                 <div *ngIf="description.invalid && description.touched" class="error-box">
-                    Mo ta không được rỗng và không chứa ký tự đặc biệt
+                    Mô tả không được rỗng và không chứa ký tự đặc biệt
                 </div>
             </div>
 
             <div class="p-field">
-                <label>Image:</label>
+                <label>Hình ảnh:</label>
                 <input type="file" class="w-full mt-2" name="img" accept="image/*" (change)="onFileSelectedI($event)">
                 <div *ngIf="imgError" class="error-box mt-1">
                     {{ imgError }}
@@ -40,17 +40,17 @@
             </div>
 
             <div class="p-field">
-                <label>Note:</label>
+                <label>Ghi chú:</label>
                 <textarea pInputTextarea class="w-full mt-2" [(ngModel)]="registerForm.note" name="note"
                     required></textarea>
             </div>
 
-            <label>Type:</label>
+            <label>Thể loại:</label>
             <div style="margin-bottom: 10px;">
                 <select [(ngModel)]="selectedType" name="type" (change)="addType()" #fac="ngModel" required
                     class="w-full">
-                    <option value="FREE">FREE</option>
-                    <option value="PAY">PAY</option>
+                    <option value="FREE">Miễn phí</option>
+                    <option value="PAY">Trả phí</option>
                 </select>
             </div>
             <div *ngIf="fac.invalid && fac.touched" class="error-box">
@@ -59,7 +59,7 @@
 
             <div *ngIf="selectedType=='PAY'">
                 <div class="p-field">
-                    <label>Price:</label>
+                    <label>Giá:</label>
                     <input type="number" pInputText class="w-full mt-2" [(ngModel)]="registerForm.price" name="price"
                         [required]="selectedType=='PAY'" #priceField="ngModel">
                 </div>
@@ -67,7 +67,7 @@
                     Bạn phải nhập giá
                 </div>
                 <div class="p-field">
-                    <label>Quantity:</label>
+                    <label>Số lượng:</label>
                     <input type="number" pInputText class="w-full mt-2" [(ngModel)]="registerForm.quantity"
                         name="quantity" [required]="selectedType=='PAY'" #quantityField="ngModel">
                 </div>
@@ -108,8 +108,7 @@
                     <div class="upload-icon">📁</div>
                     <div class="upload-text">Kéo thả file vào đây hoặc click để chọn</div>
                     <div class="upload-subtext">Hỗ trợ:PDF, Word, Excel, PowerPoint</div>
-                    <input #fileInput type="file" style="display: none"
-                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                    <input #fileInput type="file" style="display: none" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
                         (change)="onFileSelected($event)">
                 </div>
 
@@ -120,6 +119,9 @@
                     </button>
                     <button class="btn btn-danger" (click)="removeFile()" [disabled]="!registerForm.file">
                         ❌ Xóa File
+                    </button>
+                    <button class="btn btn-info" (click)="openPolicy()">
+                        📜 Đọc Chính Sách
                     </button>
                 </div>
 
@@ -153,12 +155,18 @@
     </form>
 </p-dialog>
 
+<p-dialog header="Chính Sách Sử Dụng" [(visible)]="displayPolicy" [modal]="true" [closable]="true"
+  [dismissableMask]="true"
+    [style]="{width: '70vw', height: '90vh'}">
+    <iframe src="assets/Chinh_sach_cong_dong.pdf" width="100%" height="100%" style="border: none;"></iframe>
+</p-dialog>
+
 <div class="row">
     <div class="col-xxl-12">
         <div class="single-box text-start p-5">
             <div class="table-responsive">
                 <div class="title-area mb-3">
-                    <h6>List File</h6>
+                    <h6>Danh sách tài liệu</h6>
                 </div>
                 <p-card>
                     <p-table [value]="listFile" [rows]="10" [paginator]="true">
@@ -172,7 +180,7 @@
                                         </a>
                                     </div>
                                 </th>
-                                <th scope="row" >
+                                <th scope="row">
                                     <div style="text-align: center;">
 
                                         <a href="" class="text-area" onclick="return false;">
@@ -180,7 +188,7 @@
                                         </a>
                                     </div>
                                 </th>
-                                <th scope="row" >
+                                <th scope="row">
                                     <div style="text-align: center;">
 
                                         <a href="" class="text-area" onclick="return false;">
@@ -196,7 +204,7 @@
                                         </a>
                                     </div>
                                 </th>
-                                <th scope="row" >
+                                <th scope="row">
                                     <div style="text-align: center;">
 
                                         <a href="" class="text-area" onclick="return false;">
@@ -212,7 +220,7 @@
                                     <div class="d-flex gap-3 align-items-center">
                                         <div class="avatar-item">
                                             <img style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px;"
-                                                src="{{'data:image/jpg;base64,' + category.img}}" alt="avatar">
+                                                [src]="category.img ? 'data:image/jpg;base64,' + category.img : getDefaultImage(category.file)" alt="avatar">
                                         </div>
                                         <a href="public-profile-post.html" class="text-area"
                                             style="white-space: nowrap;">
@@ -238,10 +246,10 @@
 
                                 <td>
                                     <div class="btn-area d-flex justify-content-end gap-3">
-                                        <button *ngIf="category.status=='PENDING'" pButton pRipple icon="pi pi-pencil" type="button" icon="pi pi-pencil"
-                                            class="p-button-rounded p-button-primary"
+                                        <button *ngIf="category.status=='PENDING'" pButton pRipple icon="pi pi-pencil"
+                                            type="button" icon="pi pi-pencil" class="p-button-rounded p-button-primary"
                                             style="background-color:#007bff; color:white; border:none; border-radius:8px; padding:8px 16px; font-weight:bold;"
-                                            (click)="onUpdateForm(category)">Update</button>
+                                            (click)="onUpdateForm(category)">Cập nhật</button>
                                         <button class="d-center cmn-btn alt px-2" (click)="deleteFac(category)"
                                             *ngIf="(!category.students || category.students.length === 0)">
                                             <i class="material-symbols-outlined"> delete </i>

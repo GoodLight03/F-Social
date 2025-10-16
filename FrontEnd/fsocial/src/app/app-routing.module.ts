@@ -111,7 +111,9 @@ const routes: Routes = [
         data: { expectedRole: ['ROLE_STUDENT'] }
       },
       {
-        path: 'collection', component: ColectionComponent,
+        path: 'collection/:id', component: ColectionComponent,
+        canActivate: [RoleGuardService],
+        data: { expectedRole: ['ROLE_STUDENT'] }
       }
     ]
   },

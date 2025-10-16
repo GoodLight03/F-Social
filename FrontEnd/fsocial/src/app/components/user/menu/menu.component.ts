@@ -1,3 +1,4 @@
+import { NotificationSSEService } from '../../../services/notificationsse.service';
 import { NotificationCallApiService } from './../../../services/notificationcallapi.service';
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
@@ -13,6 +14,7 @@ import { CommunitiService } from '../../../services/communiti.service';
 import { Conversation } from '../../../models/conversation';
 import { User } from '../../../models/user';
 import { RelationshipService } from '../../../services/relationship.service';
+import { Notificationsse } from '../../../models/notification.model';
 
 
 @Component({
@@ -46,6 +48,9 @@ export class MenuComponent
 
   listNoti: any;
   countNoti = 0;
+  unreadCount = 0;
+
+  notifications: Notificationsse[] = [];
 
   @Output() search = new EventEmitter<string>();
 
@@ -63,7 +68,8 @@ export class MenuComponent
     private searchService: SearchService,
     private communitiService: CommunitiService,
     private notificationCallApiService: NotificationCallApiService,
-    private relationshipService: RelationshipService
+    private relationshipService: RelationshipService,
+    private notificationServicesse: NotificationSSEService
   ) {
   }
 
@@ -73,23 +79,31 @@ export class MenuComponent
     this.getInForPage();
 
     this.getPage();
-    // setInterval(() => {
-    //   this.getPage();
-    // }, 1000);
+    setInterval(() => {
+      this.getPage();
+    }, 100000);
 
     //this.startListening();
     const userId = this.storageService.getUser().id;
     const self = this;
 
-    console.log(userId+'SR')
+    console.log(userId + 'SR')
 
     const eventSource = new EventSource('http://localhost:8080/api/notification/stream/' + userId);
 
-    eventSource.onmessage = function (event) {
-      const notification = JSON.parse(event.data);
-      console.log("Notification mới:", notification);
+    // eventSource.onmessage = function (event) {
+    //   const notification = JSON.parse(event.data);
+    //   console.log("Notification mới:", notification);
 
-      self.getPage();
+    //   self.getPage();
+    // };
+
+    eventSource.onopen = () => console.log('✅ SSE connected');
+    eventSource.onmessage = (event) => {
+      console.log('📩 Notification received:', event.data);
+    };
+    eventSource.onerror = (err) => {
+      console.error('❌ SSE error:', err);
     };
 
 
@@ -123,29 +137,35 @@ export class MenuComponent
       console.log('Total unread in component:', this.countChat);
     });
 
+    // this.loadNotifications();
+    // this.subscribeToNotifications();
+
   }
 
-  startListening() {
-    this.eventSource = new EventSource('http://localhost:8080/api/notification/stream');
-
-    this.eventSource.onmessage = (event) => {
-      console.log('🔔 Nhận thông báo:', event.data);
-    };
-
-    this.eventSource.addEventListener('notification', (event: MessageEvent) => {
-      console.log('📨 Sự kiện notification:', event.data);
-    });
-
-    this.eventSource.onerror = (err) => {
-      console.error('❌ Lỗi SSE:', err);
-    };
+  subscribeToNotifications() {
+    this.notificationServicesse.subscribeToNotifications(this.storageService.getUser().id).subscribe(
+      (notification) => {
+        this.notifications.unshift(notification);
+        this.updateUnreadCount();
+        this.showNotificationToast(notification);
+      }
+    );
   }
 
-  stopListening() {
-    if (this.eventSource) {
-      this.eventSource.close();
-    }
+  async loadNotifications() {
+    this.notifications = await this.notificationServicesse.getNotifications(this.storageService.getUser().id);
+    this.updateUnreadCount();
   }
+
+  updateUnreadCount() {
+    this.unreadCount = this.notifications.filter(n => !n.read).length;
+  }
+
+  showNotificationToast(notification: Notificationsse) {
+    console.log('New notification:', notification);
+  }
+
+
 
 
   splitContent(content: string): { name: string, message: string } {

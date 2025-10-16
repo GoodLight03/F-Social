@@ -11,7 +11,7 @@
                 <div class="d-block d-lg-none">
                     <button class="button profile-active mb-4 mb-lg-0 d-flex align-items-center gap-2">
                         <i class="material-symbols-outlined mat-icon"> tune </i>
-                        <span>Chat List</span>
+                        <span>Danh sách trò chuyện</span>
                     </button>
                 </div>
                 <div class="profile-sidebar">
@@ -96,7 +96,7 @@
                                                     <a class="droplist d-flex align-items-center gap-2"
                                                         (click)="removeMem(item)">
                                                         <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                        <span>Hide Contact</span>
+                                                        <span>Ẩn trò chuyện</span>
                                                     </a>
                                                 </li>
                                             </ul>
@@ -121,12 +121,12 @@
                                     <h5 class="m-0"><a href="javascript:void(0)" routerLink="/myprofile/{{chatConversation.contact.idPg}}" routerLinkActive="active" class="m-0"
                                             *ngIf="(mobile && chatVisibility) || desktop && chatConversation">{{chatConversation.contact.name}}</a>
                                     </h5>
-                                    <span class="mdtxt">online</span>
+                                    <!-- <span class="mdtxt">online</span> -->
                                 </div>
                             </div>
                             <div class="d-flex gap-3 align-items-center">
-                                <a href="#"><i class="material-symbols-outlined mat-icon fw-600"> call </i></a>
-                                <a href="#"><i class="material-symbols-outlined mat-icon"> videocam </i></a>
+                                <!-- <a href="#"><i class="material-symbols-outlined mat-icon fw-600"> call </i></a>
+                                <a href="#"><i class="material-symbols-outlined mat-icon"> videocam </i></a> -->
                             </div>
                         </div>
                         <ul class="py-4 px-5 cus-scrollbar bottom-0 main-chat-box"
@@ -175,7 +175,7 @@
                                     <div class="btn-area">
                                         <button class="cmn-btn px-2 px-sm-5 px-lg-6"
                                             (click)="sendMessage(chatConversation.contact)">
-                                            Send
+                                            Gửi
                                         </button>
                                     </div>
                                 </div>

@@ -45,7 +45,7 @@ export class ClassComponent implements OnInit {
   listClass: any;
 
   ngOnInit(): void {
-    this.getListgetListLecturer();
+    //this.getListgetListLecturer();
     this.getListgetListFaculty();
     this.getListgetLististgetListClass();
 
@@ -241,8 +241,8 @@ export class ClassComponent implements OnInit {
     })
   }
 
-  getListgetListLecturer() {
-    this.lecturerService.getListLecturer().subscribe({
+  getListgetListLecturer(id:string) {
+    this.lecturerService.getListLecturerAllByFac(id).subscribe({
       next: res => {
         this.listLecturer = res;
         console.log(res);
@@ -259,6 +259,7 @@ export class ClassComponent implements OnInit {
 
     if (this.selectF) {
       this.registerForm.idfac = this.selectF;
+      this.getListgetListLecturer(this.selectF);
       console.log("Hello" + this.registerForm.idfac)
     }
   }

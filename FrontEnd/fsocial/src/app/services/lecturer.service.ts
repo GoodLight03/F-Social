@@ -43,6 +43,11 @@ export class LecturerService {
         return this.http.get(LECTURER_API + 'search/' + key, httpOptions);
     }
 
+    getListLecturerAllByFac(id: string): Observable<any> {
+        console.log('Key' + id);
+        return this.http.get(LECTURER_API + 'allbyFac/' + id, httpOptions);
+    }
+
     updateLecturer(id: number,idfaclty: number,
         name: string,
         birth: string,        // yyyy-MM-dd

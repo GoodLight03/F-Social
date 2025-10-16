@@ -1,7 +1,7 @@
 <div class="btn-item" style="text-align: right; margin-bottom: 20px;">
     <a href="#" class="cmn-btn gap-1" (click)="showForm()" onclick="return false;">
         <i class="material-symbols-outlined mat-icon"> add </i>
-        Create Acount
+        Tạo tài khoản
     </a>
 </div>
 
@@ -12,30 +12,30 @@
     <form action="" #f="ngForm" (ngSubmit)="onSubmit(f)"
         style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
         <div class="p-field">
-            <label for="username">Name: </label>
+            <label for="username">Tên đăng nhập: </label>
             <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.username" name="username"
                 required pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]{8,}$" #username="ngModel">
             <div *ngIf="username.invalid && username.touched" class="error-box">
-                Name không hợp lệ: phải >= 8 ký tự, không được rỗng và không chứa ký tự đặc biệt
+                Tên đăng nhập không hợp lệ: phải >= 8 ký tự, không được rỗng và không chứa ký tự đặc biệt
             </div>
         </div>
         <div class="p-field">
-            <label for="username">Address: </label>
+            <label for="username">Địa chỉ: </label>
             <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.address" name="address" required
                 pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #address="ngModel">
             <div *ngIf="address.invalid && address.touched" class="error-box">
-                Address không được rỗng và không chứa ký tự đặc biệt
+                Địa chỉ không được rỗng và không chứa ký tự đặc biệt
             </div>
         </div>
 
-        <label for="username">Role: </label>
+        <label for="username">Quyền: </label>
         <div
             style="margin-bottom: 10px; width: 100%; padding: 10px; text-align: left; background-color: #eee; border: none;">
             <select style="width: 100%;text-align: left; background-color: #eee; border: none;"
                 [(ngModel)]="selectedRole" name="role" (change)="addRole()" required #fac="ngModel" class="w-full">
-                <option value="ROLE_FACULTY">FACULTY</option>
-                <option value="ROLE_LECTURER">LECTURER</option>
-                <option value="ROLE_STUDENT">STUDENT</option>
+                <option value="ROLE_FACULTY">Khoa</option>
+                <option value="ROLE_LECTURER">Giảng viên</option>
+                <option value="ROLE_STUDENT">Sinh viên</option>
             </select>
 
         </div>
@@ -62,7 +62,7 @@
         <div class="single-box text-start p-5">
             <div class="table-responsive">
                 <div class="title-area mb-3">
-                    <h6>List Acount</h6>
+                    <h6>Danh sách tài khoản</h6>
                 </div>
                 <p-card>
                     <p-table [value]="listAcount" [rows]="10" [paginator]="true">
@@ -74,27 +74,26 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Name</p>
+                                            <p class="m-0">Tên đăng nhập</p>
                                         </a>
                                     </div>
                                 </th>
+                                <!-- <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                        </div>
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Địa chỉ</p>
+                                        </a>
+                                    </div>
+                                </th> -->
                                 <th scope="row">
                                     <div class="d-flex gap-3 align-items-center">
                                         <div class="avatar-item">
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Address</p>
-                                        </a>
-                                    </div>
-                                </th>
-                                <th scope="row">
-                                    <div class="d-flex gap-3 align-items-center">
-                                        <div class="avatar-item">
-                                            <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
-                                        </div>
-                                        <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Action</p>
+                                            <p class="m-0">Hành động</p>
                                         </a>
                                     </div>
                                 </th>
@@ -113,16 +112,16 @@
                                         </a>
                                     </div>
                                 </th>
-                                <td>
+                                <!-- <td>
                                     <p class="blocked">{{category.address}}</p>
-                                </td>
+                                </td> -->
                                 <td>
                                     <div class="btn-area d-flex justify-content-end gap-3">
                                         <button class="cmn-btn" *ngIf="category.username!='Admin'"
                                             [ngClass]="category.enabled ? 'p-button-primary' : 'p-button-danger'"
                                             (click)="lockAccounts(category)">
-                                            <span *ngIf="category.enabled">Lock</span>
-                                            <span *ngIf="!category.enabled">UnLock</span>
+                                            <span *ngIf="category.enabled">Khóa</span>
+                                            <span *ngIf="!category.enabled">Mở khóa</span>
                                         </button>
                                         <!-- <button class="d-center cmn-btn alt px-2">
                                             <i class="material-symbols-outlined"> delete </i>

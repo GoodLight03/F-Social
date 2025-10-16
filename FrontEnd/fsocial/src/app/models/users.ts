@@ -9,10 +9,11 @@ export class Users {
     public authorities: string;
     public statusMsg : string;
     public authStatus : string;
+    public exp : number;
     
   
     constructor(id?: number,username?: string, mobileNumber?: string, email?: string,  password?: string,roles?: [],role?: string, 
-        authorities?:string,statusMsg?:string, authStatus?:string){
+        authorities?:string,statusMsg?:string, authStatus?:string, exp? : number){
           this.id = id || 0;
           this.username = username || '';
           this.mobileNumber = mobileNumber || '';
@@ -23,6 +24,7 @@ export class Users {
           this.authorities = authorities || '';
           this.statusMsg = statusMsg || '';
           this.authStatus = authStatus || '';
+          this.exp =exp || 0
     }
   
 }

@@ -57,7 +57,8 @@
                                     <div class="d-flex gap-3 align-items-center">
                                         <div class="avatar-item">
                                             <img style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px;"
-                                                src="{{'data:image/jpg;base64,' + category.img}}" alt="avatar">
+                                                [src]="category.img ? 'data:image/jpg;base64,' + category.img : getDefaultImage(category.file)"
+                                                alt="avatar">
                                         </div>
                                         <a href="public-profile-post.html" class="text-area"
                                             style="white-space: nowrap;">
@@ -84,14 +85,36 @@
                                 <td>
                                     <div class="btn-area d-flex justify-content-end gap-3"
                                         *ngIf="category.status=='PENDING'">
-                                        <button class="cmn-btn" (click)="confirmUpdate(category, 'APPROVAL')">Duyệt</button>
-                                        <button class="cmn-btn alt" (click)="confirmUpdate(category, 'REJECT')">Từ chối</button>
+                                        <button class="cmn-btn"
+                                            (click)="confirmUpdate(category, 'APPROVAL')">Duyệt</button>
+                                        <button class="cmn-btn alt" (click)="confirmUpdate(category, 'REJECT')">Từ
+                                            chối</button>
+                                        <button class="d-center cmn-btn alt px-2" (click)="deleteFac(category)">
+                                            <i class="material-symbols-outlined"> delete </i>
+                                        </button>
+                                    </div>
+
+                                    <div *ngIf="category.file" class="mt-2 text-end">
+                                        <button class="btn btn-info btn-sm"
+                                            (click)="viewFileFromStoredString(category.file)">
+                                            📖 Đọc File
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
                         </ng-template>
                     </p-table>
                 </p-card>
+
+                <p-dialog header="Xem File" [(visible)]="displayPolicy" [modal]="true" [closable]="true"
+                    [dismissableMask]="true" [style]="{ width: '80vw', height: '90vh' }">
+                    <iframe *ngIf="policyFileUrl" [src]="policyFileUrl" width="100%" height="100%"
+                        style="border:none;"></iframe>
+                    <div *ngIf="!policyFileUrl" class="p-4 text-center">
+                        <p>Không có file để hiển thị.</p>
+                    </div>
+                </p-dialog>
+
 
             </div>
         </div>

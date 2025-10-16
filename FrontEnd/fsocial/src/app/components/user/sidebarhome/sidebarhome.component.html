@@ -26,13 +26,13 @@
             <a href="javascript:void(0)" routerLink="/feed" routerLinkActive="active"
                 [routerLinkActiveOptions]="{ exact: true }" class="d-flex gap-4">
                 <i class="material-symbols-outlined mat-icon"> home </i>
-                <span>Home</span>
+                <span>Trang chủ</span>
             </a>
         </li>
         <li>
             <a href="javascript:void(0)" routerLink="/people" routerLinkActive="active" class="d-flex gap-4">
                 <i class="material-symbols-outlined mat-icon"> person </i>
-                <span>Friend</span>
+                <span>Bạn bè</span>
             </a>
         </li>
         <li>
@@ -40,101 +40,73 @@
                 class="d-flex gap-4 active">
 
                 <i class="material-symbols-outlined mat-icon">conditions</i>
-                <span>Friend Request</span>
+                <span>Duyệt bạn bè</span>
             </a>
         </li>
         <li>
             <a href="javascript:void(0)" routerLink="/suggestpeople" routerLinkActive="active" class="d-flex gap-4">
                 <i class="material-symbols-outlined mat-icon"> person_add </i>
-                <span>Suggestions</span>
+                <span>Gợi ý kết bạn</span>
             </a>
         </li>
 
         <li>
             <a href="javascript:void(0)" routerLink="/blockpeople" routerLinkActive="active" class="d-flex gap-4">
                 <i class="material-symbols-outlined mat-icon"> lock </i>
-                <span>Block List</span>
+                <span>Chặn bạn bè</span>
             </a>
         </li>
         <li>
             <a href="javascript:void(0)" routerLink="/event" routerLinkActive="active" class="d-flex gap-4">
                 <i class="material-symbols-outlined mat-icon"> workspace_premium </i>
-                <span>Event</span>
+                <span>Sự kiện</span>
             </a>
         </li>
         <li>
             <a href="pages.html" class="d-flex gap-4" href="javascript:void(0)" routerLink="/page"
                 routerLinkActive="active">
                 <i class="material-symbols-outlined mat-icon"> perm_media </i>
-                <span>Pages</span>
+                <span>Trang</span>
             </a>
         </li>
         <li>
             <a href="group.html" class="d-flex gap-4" href="javascript:void(0)" routerLink="/group"
                 routerLinkActive="active">
                 <i class="material-symbols-outlined mat-icon"> workspaces </i>
-                <span>Group</span>
+                <span>Nhóm</span>
             </a>
         </li>
         <li *ngIf="role=='ROLE_STUDENT'">
             <a href="marketplace.html" class="d-flex gap-4" href="javascript:void(0)" routerLink="/market"
                 routerLinkActive="active">
                 <i class="material-symbols-outlined mat-icon"> store </i>
-                <span>Marketplace</span>
+                <span>Trao đổi tài liệu</span>
             </a>
         </li>
         <li>
             <a href="saved-post.html" class="d-flex gap-4" href="javascript:void(0)" routerLink="/blog"
                 routerLinkActive="active">
                 <i class="material-symbols-outlined mat-icon"> sync_saved_locally </i>
-                <span>Blog</span>
+                <span>Diễn đàn</span>
             </a>
         </li>
         <li>
             <a href="favorites.html" class="d-flex gap-4" href="javascript:void(0)" routerLink="/save"
                 routerLinkActive="active">
                 <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
-                <span>Favorites</span>
+                <span>Yêu thích</span>
             </a>
         </li>
         <li>
             <a href="setting.html" class="d-flex gap-4" href="javascript:void(0)" routerLink="/setting"
                 routerLinkActive="active">
                 <i class="material-symbols-outlined mat-icon"> settings </i>
-                <span>Settings</span>
+                <span>Cài đặt</span>
             </a>
         </li>
 
     </ul>
-    <div class="your-shortcuts">
-        <h6>Your shortcuts</h6>
-        <ul>
-            <li>
-                <a href="public-profile-post.html" class="d-flex align-items-center gap-3">
-                    <img src="assets/images/shortcuts-1.png" alt="icon">
-                    <span>Game Community</span>
-                </a>
-            </li>
-            <li>
-                <a href="public-profile-post.html" class="d-flex align-items-center gap-3">
-                    <img src="assets/images/shortcuts-2.png" alt="icon">
-                    <span>Pixel Think (Member)</span>
-                </a>
-            </li>
-            <li>
-                <a href="public-profile-post.html" class="d-flex align-items-center gap-3">
-                    <img src="assets/images/shortcuts-3.png" alt="icon">
-                    <span>8 Ball Pool</span>
-                </a>
-            </li>
-            <li>
-                <a href="public-profile-post.html" class="d-flex align-items-center gap-3">
-                    <img src="assets/images/shortcuts-4.png" alt="icon">
-                    <span>Gembio</span>
-                </a>
-            </li>
-        </ul>
-    </div>
+    
 </div>
 <!-- </div>
 

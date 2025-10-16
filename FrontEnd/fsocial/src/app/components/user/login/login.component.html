@@ -6,22 +6,22 @@
           [dismissableMask]="true">
 
   <!-- Tiêu đề -->
-  <h2 style="color:#2563eb; font-weight:700; margin-bottom:0.5rem;">Forgot Password</h2>
+  <h2 style="color:#2563eb; font-weight:700; margin-bottom:0.5rem;">Quên mật khẩu</h2>
 
   <!-- Mô tả -->
   <p style="color:#6b7280; font-size:0.9rem; margin-bottom:1.5rem;">
-    Nhập mã sinh viên của bạn để đặt lại mật khẩu
+    Nhập tên đăng nhập của bạn để đặt lại mật khẩu
   </p>
 
   <!-- Input -->
   <div style="margin-bottom:1.5rem;">
     <input type="email" pInputText [(ngModel)]="forgotId"
-           placeholder="Your e-mail address"
+           placeholder="Tên đăng nhập của bạn"
            style="width:100%; padding:0.75rem; border:1px solid #d1d5db; border-radius:6px; font-size:0.95rem;">
   </div>
 
   <!-- Button -->
-  <button pButton label="Reset my Password"
+  <button pButton label="Đặt lại mật khẩu"
           style="width:100%; background:#2563eb; border:none; color:#fff; font-weight:600;
                  padding:0.75rem; border-radius:6px; font-size:1rem;"
           (click)="submitForgotPassword()" [disabled]="!forgotId">
@@ -44,8 +44,7 @@
                         <div class="cmp-info">
                             <div class="cm-logo">
                                 <img src="assets/login/images/cm-logo.png" alt="">
-                                <p>Workwise, is a global freelancing platform and social networking where businesses and
-                                    independent professionals connect and collaborate remotely</p>
+                                <p>F-Social là nền tảng mạng xã hội dành cho sinh viên, nơi mọi người có thể kết nối, chia sẻ và hợp tác trong học tập và dự án.</p>
                             </div><!--cm-logo end-->
                             <img src="assets/login/images/cm-main-img.png" alt="">
                         </div><!--cmp-info end-->
@@ -58,7 +57,7 @@
                             </ul>
                             <div class="sign_in_sec current" id="tab-1">
 
-                                <h3>Sign in</h3>
+                                <h3>Đăng nhập</h3>
                                 <form (ngSubmit)="validateUser(loginForm)" #loginForm="ngForm">
                                     <div class="row">
                                         <div class="col-lg-12 no-pdd">
@@ -78,18 +77,17 @@
                                         <div class="col-lg-12 no-pdd">
                                             <div class="checky-sec">
                                                 <div class="fgt-sec">
-                                                    <input type="checkbox" name="cc" id="c1">
+                                                    <!-- <input type="checkbox" name="cc" id="c1">
                                                     <label for="c1">
                                                         <span></span>
                                                     </label>
-                                                    <small>Remember me</small>
+                                                    <small>Remember me</small> -->
                                                 </div><!--fgt-sec end-->
-                                                <a href="javascript:void(0)" title="" (click)="openForgotPasswordDialog()">Forgot Password?</a>
+                                                <a href="javascript:void(0)" title="" (click)="openForgotPasswordDialog()">Quên mật khẩu?</a>
                                             </div>
                                         </div>
                                         <div class="col-lg-12 no-pdd">
-                                            <button type="submit" value="submit" style="background-color: #007bff;">Sign
-                                                in</button>
+                                            <button type="submit" value="submit" style="background-color: #007bff;">Đăng nhập</button>
                                         </div>
                                     </div>
                                 </form>

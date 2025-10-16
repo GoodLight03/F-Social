@@ -553,6 +553,12 @@ export class FileComponent implements OnInit {
     });
   }
 
+  displayPolicy = false;
+
+  openPolicy() {
+    this.displayPolicy = true;
+  }
+
   scanDocumentF(file: File): Observable<ScanResponse> {
     this.loading = true;
     this.showError = false;
@@ -605,4 +611,45 @@ export class FileComponent implements OnInit {
     this.successMessage = '✅ ' + message;
     this.showSuccess = true;
   }
+
+   getDefaultImage(stored: string): string {
+    if (!stored) return 'assets/images/default.png';
+
+    // --- 1️⃣ Tách stored ra ---
+    const parts = stored.split('::', 3);
+    const fileName = parts[0] || '';
+    const mimeType = parts[1] || '';
+
+    // --- 2️⃣ Nếu có MIME type, dùng map ---
+    const mimeMap: Record<string, string> = {
+      'application/pdf': 'assets/images/pdf.png',
+      'application/msword': 'assets/images/doc.png',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'assets/images/doc.png',
+      'application/vnd.ms-excel': 'assets/images/xls.png',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'assets/images/xls.png',
+      'application/vnd.ms-powerpoint': 'assets/images/ppt.png',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'assets/images/ppt.png'
+    };
+    if (mimeType && mimeMap[mimeType]) return mimeMap[mimeType];
+
+    // --- 3️⃣ Nếu không có MIME, dùng extension từ fileName ---
+    const extMatch = fileName.toLowerCase().match(/\.(pdf|docx?|xlsx?|pptx?)$/);
+    if (extMatch) {
+      const ext = extMatch[1];
+      const extMap: Record<string, string> = {
+        pdf: 'assets/images/pdf.png',
+        doc: 'assets/images/doc.png',
+        docx: 'assets/images/doc.png',
+        xls: 'assets/images/xls.png',
+        xlsx: 'assets/images/xls.png',
+        ppt: 'assets/images/ppt.png',
+        pptx: 'assets/images/ppt.png'
+      };
+      return extMap[ext] || 'assets/images/default.png';
+    }
+
+    // --- 4️⃣ Fallback ---
+    return 'assets/images/default.png';
+  }
+  
 }

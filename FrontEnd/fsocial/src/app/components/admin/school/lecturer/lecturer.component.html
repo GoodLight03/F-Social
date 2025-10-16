@@ -1,7 +1,7 @@
 <div class="btn-item" style="text-align: right; margin-bottom: 20px;">
     <a href="#" class="cmn-btn gap-1" (click)="showForm()" onclick="return false;">
         <i class="material-symbols-outlined mat-icon"> add </i>
-        Create Lecturer
+        Thêm giảng viên
     </a>
 </div>
 
@@ -13,7 +13,7 @@
         style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;"
         #f="ngForm" (ngSubmit)="onSubmit(f)">
         <div class="p-field">
-            <label for="name">Faculty: </label>
+            <label for="name">Khoa: </label>
             <select pDropdown [(ngModel)]="select" (change)="addFac()" name="idfac" class="form-select"
                 aria-label="Default select example" required #fac="ngModel" class="w-full">
                 <option *ngFor="let cate of listFaculty" [value]="cate.id">
@@ -26,16 +26,16 @@
         </div>
 
         <div class="p-field">
-            <label for="name">Name: </label>
+            <label for="name">Tên giảng viên: </label>
             <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.name" name="name" required
                  pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #name="ngModel">
             <div *ngIf="name.invalid && name.touched" class="error-box">
-                Name không được rỗng và không chứa ký tự đặc biệt
+                Tên giảng viên không được rỗng và không chứa ký tự đặc biệt
             </div>
         </div>
 
         <div class="p-field">
-            <label for="birth">Birth (yyyy-MM-dd): </label>
+            <label for="birth">Ngày sinh (yyyy-MM-dd): </label>
             <input type="date" pInputText class="w-full mt-2" [(ngModel)]="registerForm.birth" name="birth" required
                 (ngModelChange)="validateBirth($event)">
             <div *ngIf="birthError" class="error-box">
@@ -44,22 +44,22 @@
         </div>
 
         <div class="p-field">
-            <label for="position">Position: </label>
+            <label for="position">Chức vụ: </label>
             <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.position" name="position"
                 required
                 pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #position="ngModel">
             <div *ngIf="position.invalid && position.touched" class="error-box">
-                Position không được rỗng và không chứa ký tự đặc biệt
+                Chức vụ không được rỗng và không chứa ký tự đặc biệt
             </div>
         </div>
 
         <div class="p-field">
-            <label for="degree">Degree: </label>
+            <label for="degree">Học vị: </label>
             <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.degree" name="degree"
                 required
                 pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #degree="ngModel">
             <div *ngIf="degree.invalid && degree.touched" class="error-box">
-                Degree không được rỗng và không chứa ký tự đặc biệt
+                Học vị không được rỗng và không chứa ký tự đặc biệt
             </div>
         </div>
 
@@ -73,7 +73,7 @@
         </div>
 
         <div class="p-field">
-            <label for="phoneNumber">Phone Number: </label>
+            <label for="phoneNumber">Số điện thoại: </label>
             <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.phoneNumber" name="phoneNumber"
                 required pattern="^(0[0-9]{9,10})$" #phone="ngModel">
             <div *ngIf="phone.invalid && phone.touched" class="error-box">
@@ -107,7 +107,7 @@
         <div class="single-box text-start p-5">
             <div class="table-responsive">
                 <div class="title-area mb-3">
-                    <h6>List Lecturer</h6>
+                    <h6>Danh sách giảng viên</h6>
                 </div>
                 <p-card>
                     <p-table [value]="listLecturer" [rows]="10" [paginator]="true">
@@ -119,7 +119,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Name</p>
+                                            <p class="m-0">Tên giảng viên</p>
                                         </a>
                                     </div>
                                 </th>
@@ -129,7 +129,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Birth </p>
+                                            <p class="m-0">Ngày sinh</p>
                                         </a>
                                     </div>
                                 </th>
@@ -139,7 +139,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Position</p>
+                                            <p class="m-0">Chức vụ</p>
                                         </a>
                                     </div>
                                 </th>
@@ -149,7 +149,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Degree</p>
+                                            <p class="m-0">Học vị</p>
                                         </a>
                                     </div>
                                 </th>
@@ -169,7 +169,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Phone</p>
+                                            <p class="m-0">Số điện thoại</p>
                                         </a>
                                     </div>
                                 </th>
@@ -179,7 +179,7 @@
                                             <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Action</p>
+                                            <p class="m-0">Hành động</p>
                                         </a>
                                     </div>
                                 </th>
@@ -218,10 +218,10 @@
                                         <button pButton pRipple icon="pi pi-pencil" type="button" icon="pi pi-pencil"
                                             class="p-button-rounded p-button-primary"
                                             style="background-color:#007bff; color:white; border:none; border-radius:8px; padding:8px 16px; font-weight:bold;"
-                                            (click)="onUpdateForm(category)">Update</button>
+                                            (click)="onUpdateForm(category)">Cập nhật</button>
                                         <button class="d-center cmn-btn alt px-2" (click)="deleteFac(category)"
                                             *ngIf="(!category.classrooms || category.classrooms.length === 0) ">
-                                            <i class="material-symbols-outlined"> delete </i>
+                                            <i class="material-symbols-outlined"> delete  </i>
                                         </button>
                                     </div>
                                 </td>

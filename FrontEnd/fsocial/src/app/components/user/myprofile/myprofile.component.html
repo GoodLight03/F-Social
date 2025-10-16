@@ -66,22 +66,22 @@
                             <div class="btn-item d-center gap-3">
                                 <a href="#" class="cmn-btn d-center gap-1" *ngIf="myself">
                                     <i class="material-symbols-outlined mat-icon fs-2"> edit_note </i>
-                                    Edit Profile
+                                    Sửa thông tin  
                                 </a>
                                 <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="!myself && !follower"
                                     (click)="follow(true)">
                                     <i class="material-symbols-outlined mat-icon fs-4"> person_add </i>
-                                    Follow
+                                    Theo dõi
                                 </a>
                                 <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="!myself && follower"
                                     (click)="follow(false)">
                                     <i class="material-symbols-outlined mat-icon fs-4"> person_remove </i>
-                                    Unfollow
+                                    Bỏ theo dõi
                                 </a>
                                 <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="!myself"
                                     (click)="addMem()">
                                     <i class="material-symbols-outlined mat-icon fs-4"> send </i>
-                                    Message
+                                    Nhắn tin
                                 </a>
                                 <div class="btn-group cus-dropdown dropend" *ngIf="!myself">
                                     <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
@@ -94,13 +94,13 @@
                                                 <span class="material-symbols-outlined">
                                                     warning
                                                 </span>
-                                                <span>Report</span>
+                                                <span>Báo cáo</span>
                                             </a>
                                         </li>
                                         <li>
                                             <a class="droplist d-flex align-items-center gap-2" href="#">
                                                 <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                <span>Hide</span>
+                                                <span>Ẩn</span>
                                             </a>
                                         </li>
                                     </ul>
@@ -111,23 +111,23 @@
                             <ul class="nav mt-5 pt-4 flex-wrap gap-2 tab-area">
                                 <li class="nav-item" role="presentation">
                                     <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/mypost"
-                                        routerLinkActive="active" class="nav-link d-center active">Post</a>
+                                        routerLinkActive="active" class="nav-link d-center active">Bài đăng</a>
                                 </li>
                                 <li class="nav-item" role="presentation">
                                     <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/myphoto"
-                                        routerLinkActive="active" class="nav-link d-center">Photos</a>
+                                        routerLinkActive="active" class="nav-link d-center">Ảnh</a>
                                 </li>
                                 <li class="nav-item" role="presentation">
                                     <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/mygroup"
-                                        routerLinkActive="active" class="nav-link d-center">Groups</a>
+                                        routerLinkActive="active" class="nav-link d-center">Nhóm</a>
                                 </li>
                                 <li class="nav-item" role="presentation">
                                     <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/mypage"
-                                        routerLinkActive="active" class="nav-link d-center">Page</a>
+                                        routerLinkActive="active" class="nav-link d-center">Trang</a>
                                 </li>
                                 <li class="nav-item" role="presentation">
                                     <a href="javascript:void(0)" routerLink="/myprofile/{{id}}/myevent"
-                                        routerLinkActive="active" class="nav-link d-center">Events</a>
+                                        routerLinkActive="active" class="nav-link d-center">Sự kiện</a>
                                 </li>
                             </ul>
                         </div>

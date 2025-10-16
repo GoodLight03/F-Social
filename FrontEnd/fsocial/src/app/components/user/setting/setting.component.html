@@ -1,13 +1,13 @@
 
         <div class="head-area mb-6 text-start">
-            <h5>Settings</h5>
+            <h5>Cài đặt</h5>
         </div>
         <div class="single-box p-sm-5 p-3">
             <div class="row gap-6">
                 <div class="col-xxl-2 col-md-3 col-sm-5 col-6 pe-0">
                     <div class="upload-single">
                         <div class="head-area mb-2 text-start">
-                            <h6>Profile Image</h6>
+                            <h6>Ảnh đại diện</h6>
                         </div>
                         <div class="profile-picture text-start">
                             <img class="preview-image w-100" src="assets/images/profile-picture.png"
@@ -16,7 +16,7 @@
                         <div class="file-upload">
                             <label class="file text-start mt-2">
                                 <input type="file">
-                                <span class="cmn-btn">Change Profile</span>
+                                <span class="cmn-btn">Thay ảnh đại diện</span>
                             </label>
                         </div>
                     </div>
@@ -24,7 +24,7 @@
                 <div class="col-md-12">
                     <div class="upload-single cover-img">
                         <div class="head-area mb-2 text-start">
-                            <h6>Cover Image</h6>
+                            <h6>Ảnh bìa</h6>
                         </div>
                         <div class="profile-picture text-start">
                             <img class="preview-image w-100" src="assets/images/profile-cover.png" alt="Preview Image">
@@ -32,7 +32,7 @@
                         <div class="file-upload">
                             <label class="file text-start mt-2">
                                 <input type="file">
-                                <span class="cmn-btn">Change Cover photo</span>
+                                <span class="cmn-btn">Thay ảnh bìa</span>
                             </label>
                         </div>
                     </div>
@@ -41,13 +41,13 @@
         </div>
         <div class="single-box text-start p-sm-5 p-3">
             <div class="head-area mb-6">
-                <h6>General Information </h6>
+                <h6>Thông tin chung </h6>
             </div>
             <form action="#" class="text-center d-grid gap-4">
                 <div class="row">
                     <div class="col-sm-6">
                         <div class="single-input text-start">
-                            <label for="name">Name</label>
+                            <label for="name">Tên đăng nhập</label>
                             <div class="input-area second">
                                 <input type="text" value="" placeholder="Type name" autocomplete="off" [(ngModel)]="registerForm.username" name="username"
                             readonly="true">
@@ -56,7 +56,7 @@
                     </div>
                     <div class="col-sm-6">
                         <div class="single-input text-start">
-                            <label for="number">Adress</label>
+                            <label for="number">Địa chỉ</label>
                             <div class="input-area second">
                                 <input type="text" value="" placeholder="Adress" autocomplete="off" [(ngModel)]="registerForm.address" name="address">
                             </div>
@@ -64,7 +64,7 @@
                     </div>
                     <div class="col-sm-6" *ngIf="user.role=='ROLE_STUDENT'">
                         <div class="single-input text-start">
-                            <label for="Email">Bank Name</label>
+                            <label for="Email">Tên ngân hàng</label>
                             <div class="input-area second">
                                 <input type="text" value="" placeholder="Bank Name" autocomplete="off" [(ngModel)]="registerForm.bankNumber" name="bankNumber">
                             </div>
@@ -72,7 +72,7 @@
                     </div>
                     <div class="col-sm-6" *ngIf="user.role=='ROLE_STUDENT'">
                         <div class="single-input text-start">
-                            <label for="Email">Bank Acount</label>
+                            <label for="Email">Số tài khoản</label>
                             <div class="input-area second">
                                 <input type="text" value="" placeholder="Bank Acount" autocomplete="off" [(ngModel)]="registerForm.bankName" name="bankName">
                             </div>
@@ -80,7 +80,7 @@
                     </div>
                     <div class="col-sm-6">
                         <div class="single-input text-start">
-                            <label for="Email">Password Old</label>
+                            <label for="Email">Mật khẩu cũ</label>
                             <div class="input-area second">
                                 <input type="password" value="" placeholder="Password Old" autocomplete="off" [(ngModel)]="registerForm.password" name="password">
                             </div>
@@ -88,7 +88,7 @@
                     </div>
                     <div class="col-sm-6">
                         <div class="single-input text-start">
-                            <label for="Email">Password New</label>
+                            <label for="Email">Mật khẩu mới</label>
                             <div class="input-area second">
                                 <input type="password" value="" placeholder="Password New" autocomplete="off" [(ngModel)]="registerForm.passwordnew" name="passwordnew">
                             </div>
@@ -96,7 +96,7 @@
                     </div>
                     <div class="col-sm-6">
                         <div class="single-input text-start">
-                            <label for="Email">Confim Password</label>
+                            <label for="Email">Xác thực mật khẩu</label>
                             <div class="input-area second">
                                 <input type="password" value="test@mail.com" placeholder="Repeat Password" autocomplete="off" [(ngModel)]="registerForm.passwordrepeat" name="passwordrepeat">
                             </div>
@@ -105,8 +105,7 @@
                     <div class="col-sm-7 col-9 mt-4">
                         <div class="single-input text-start">
                             <h6>Bio</h6>
-                            <p class="mdtxt mt-6">“Lorem ipsum dolor sit amet consectetur. Nec donec vestibulum eleifend
-                                lectus ipsum ultrices et dictum”.</p>
+                            <p class="mdtxt mt-6">“Đam mê lập trình, yêu thích giải pháp sáng tạo và luôn hướng đến sự tối ưu.”.</p>
                         </div>
                     </div>
                     <div class="col-sm-5 col-3 mt-4 d-center justify-content-end">
@@ -161,7 +160,7 @@
                     </div>
                     <div class="col-sm-12 mt-4">
                         <div class="btn-area text-end">
-                            <button class="cmn-btn" (click)="updateProfile()">Saved Change</button>
+                            <button class="cmn-btn" (click)="updateProfile()">Lưu thay đổi</button>
                         </div>
                     </div>
                 </div>

@@ -3,12 +3,12 @@
 
         <div class="main-area p-5 notification-content">
             <div class="head-area pb-4 d-flex justify-content-between align-items-center">
-                <h5 class="m-0">Notifications</h5>
+                <h5 class="m-0">Danh sách thông báo</h5>
 
                 <div class="btn-area d-flex gap-3" *ngIf="selectedIds.length > 0">
-                    <button class="cmn-btn viewed-btn py-1 px-3" (click)="markAsRead('VIEWED')">Viewed</button>
-                    <button class="cmn-btn unviewed-btn py-1 px-3" (click)="markAsRead('UNVIEWED')">UnViewed</button>
-                    <button class="cmn-btn delete-btn py-1 px-3" (click)="deleteSelected()">Delete</button>
+                    <button class="cmn-btn viewed-btn py-1 px-3" (click)="markAsRead('VIEWED')">Đánh dấu đọc</button>
+                    <button class="cmn-btn unviewed-btn py-1 px-3" (click)="markAsRead('UNVIEWED')">Đánh dấu chưa đọc</button>
+                    <button class="cmn-btn delete-btn py-1 px-3" (click)="deleteSelected()">Xóa</button>
                     <button class="cmn-btn select-btn py-1 px-3" (click)="toggleSelectAll()">
                         {{ isAllSelected ? 'Unselect All' : 'Select All' }}
                     </button>
