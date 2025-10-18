@@ -16,4 +16,6 @@ public interface CollectionService {
     List<Collection> findAllByFolderId(Long folderId);
 
     void updateAfterPayment(Long idAC, String arrColect);
+
+    List<Collection> findAllByFolderTransaction(Long accountId);
 }

@@ -1,20 +1,22 @@
 package com.datn.fsocial.service.impl;
 
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Collection;
 import com.datn.fsocial.entity.Files;
 import com.datn.fsocial.entity.Folder;
+import com.datn.fsocial.entity.Transaction;
 import com.datn.fsocial.model.exception.BadRequestException;
-import com.datn.fsocial.repository.AcountRepository;
-import com.datn.fsocial.repository.CollectionRepository;
-import com.datn.fsocial.repository.FilesRepository;
-import com.datn.fsocial.repository.FolderRepository;
+import com.datn.fsocial.repository.*;
 import com.datn.fsocial.service.CollectionService;
+import com.datn.fsocial.service.TransactionService;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +24,9 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 public class CollectionServiceImpl implements CollectionService {
+
+    @Autowired
+    private TransactionService transactionService;
 
     @Autowired
     private AcountRepository acountRepository;
@@ -35,8 +40,9 @@ public class CollectionServiceImpl implements CollectionService {
     @Autowired
     private CollectionRepository collectionRepository;
 
+
     @Override
-    public Collection create(Long idAC, Long idFodel, Long idF,Integer quantity) {
+    public Collection create(Long idAC, Long idFodel, Long idF, Integer quantity) {
 
         log.info("Hello Cart02: " + idAC + idFodel + "/" + idF);
 
@@ -67,21 +73,20 @@ public class CollectionServiceImpl implements CollectionService {
 
     @Override
     public void delete(Long idF) {
-        log.info("Hello ID:"+idF);
+        log.info("Hello ID:" + idF);
         Optional<Collection> collectionOpt = collectionRepository.findById(idF);
 
         if (!collectionOpt.isPresent()) {
             throw new BadRequestException("Không tìm thấy Collection có file id = " + idF);
-            
+
         }
         collectionRepository.deleteById(idF);
     }
 
     @Override
-    public void update(Long idColec, Long idFodel, Long idF, String status,Integer quantity) {
+    public void update(Long idColec, Long idFodel, Long idF, String status, Integer quantity) {
         Collection collection = collectionRepository.findById(idColec)
-                    .orElseThrow(() -> new BadRequestException("Không tìm thấy Collection với id = " + idColec));
-
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy Collection với id = " + idColec));
 
         // Cập nhật thông tin nếu có dữ liệu
         if (idFodel != null) {
@@ -92,7 +97,8 @@ public class CollectionServiceImpl implements CollectionService {
         }
         if (status != null && !status.isEmpty()) {
             collection.setStatus(status);
-        }if(quantity !=null){
+        }
+        if (quantity != null) {
             collection.setQuantity(quantity);
         }
 
@@ -107,10 +113,37 @@ public class CollectionServiceImpl implements CollectionService {
 
     @Override
     public void updateAfterPayment(Long idAC, String arrColect) {
-        // TODO Auto-generated method stub
-        //Tách mảng --bst->tl->AC->Gdich 
-        //Tách mảng ->Update-> Fodel Transition 
-        throw new UnsupportedOperationException("Unimplemented method 'updateAfterPayment'");
+        
+        String[] idStrings = arrColect.split("_");
+        Folder folder=folderRepository.findByAcountIdTransaction(idAC);
+
+        for (String idStr : idStrings) {
+            if (idStr.isEmpty())
+                continue;
+
+            Long colectId = Long.parseLong(idStr.trim());
+            Collection colect = collectionRepository.findById(colectId)
+                    .orElseThrow(() -> new RuntimeException("Colect not found with id: " + colectId));
+
+            // Tạo Transition mới
+            Transaction transition = new Transaction();
+            transition.setTotal(colect.getQuantity()*colect.getFile().getPrice());
+            transition.setFile(colect.getFile()); // nếu Colect có field document
+            transactionService.createTransaction(idAC,colect.getFile().getId(),transition);
+
+           
+            // Cập nhật Colect (nếu cần)
+            colect.setFolder(folder); 
+            colect.setStatus("Đã thanh toán");
+            colect.setUpdateTime(new Date());
+            collectionRepository.save(colect);
+        }
+
+    }
+
+    @Override
+    public List<Collection> findAllByFolderTransaction(Long accountId) {
+        return collectionRepository.findAllByFolderTransaction(accountId);
     }
 
 }

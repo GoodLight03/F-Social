@@ -75,4 +75,14 @@ public class CollectionController {
             return ResponseEntity.internalServerError().body("Đã xảy ra lỗi khi lấy danh sách Collection");
         }
     }
+
+     @GetMapping("/transaction/{idAC}")
+    public ResponseEntity<?> getByFolderTransaction(@PathVariable Long idAC) {
+        try {
+            List<Collection> collections = collectionService.findAllByFolderTransaction(idAC);
+            return ResponseEntity.ok(collections);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Đã xảy ra lỗi khi lấy danh sách Collection");
+        }
+    }
 }

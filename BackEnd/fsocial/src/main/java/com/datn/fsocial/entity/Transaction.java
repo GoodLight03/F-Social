@@ -29,7 +29,7 @@ public class Transaction {
 
     private String content;
 
-    private Long total;
+    private Float total;
 
     private String type;
 
