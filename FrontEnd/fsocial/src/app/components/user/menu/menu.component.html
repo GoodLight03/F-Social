@@ -182,8 +182,10 @@
                                 <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar">
                                 <img class="abs-item position-absolute max-un" *ngIf="item.type=='BINH_LUAN'"
                                     src="assets/images/icon/speech-bubble.png" alt="icon">
-                                <img class="abs-item position-absolute max-un" *ngIf="item.type!='BINH_LUAN'"
+                                <img class="abs-item position-absolute max-un" *ngIf="item.type!='BINH_LUAN' && item.type!='GIAO_DICH'"
                                     src="assets/images/icon/emoji-love.png" alt="icon">
+                                <img class="abs-item position-absolute max-un" *ngIf="item.type=='GIAO_DICH'"
+                                    src="assets/images/icon/payment.png" alt="icon">
                             </div>
                             <div class="text-area">
                                 <h6 class="m-0 mb-1">{{ splitContent(item.content).name }}</h6>

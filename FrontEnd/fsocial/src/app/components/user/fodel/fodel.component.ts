@@ -4,6 +4,7 @@ import { StorangeService } from '../../../services/storange.service';
 import { SearchService } from '../../../services/search.service';
 import { ConfirmDialogService } from '../../../services/dialog.service';
 import { FolderService } from '../../../services/fodel.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-fodel',
@@ -30,10 +31,11 @@ export class FodelComponent implements OnInit {
     , private notificationService: NotificationService
     , private searchService: SearchService
     , private dialogService: ConfirmDialogService
-    , private folderService: FolderService
+    , private folderService: FolderService,
+    private router: Router
   ) { }
 
-    ngOnInit(): void {
+  ngOnInit(): void {
     this.getListgetListFodel(this.storageService.getUser().id);
 
     this.searchService.keyword$.subscribe(keyword => {
@@ -46,6 +48,16 @@ export class FodelComponent implements OnInit {
       console.log('Child component search submit:', keyword);
       this.getListFolderByKey(keyword);
     });
+  }
+
+  openFolder(folder: any) {
+    // Nếu tên là "Main" thì chuyển trang
+    if (folder.name === 'Main' || folder.name === 'Transaction') {
+      console.log('Không phải folder Main:', folder.name);
+      
+    } else {
+      this.router.navigate(['/collection', folder.id]);
+    }
   }
 
   onSubmit(form: any) {
@@ -104,7 +116,7 @@ export class FodelComponent implements OnInit {
       console.log('Nha:' + key);
       this.getListgetListFodel(this.storageService.getUser().id);
     } else {
-      this.folderService.getListFolderAllByKey(key,this.storageService.getUser().id).subscribe({
+      this.folderService.getListFolderAllByKey(key, this.storageService.getUser().id).subscribe({
         next: res => {
           this.listfolders = res;
           console.log(res);
@@ -130,7 +142,7 @@ export class FodelComponent implements OnInit {
           this.notificationService.success('Cập nhật thành công')
           this.displayForm = false;
         }, error: err => {
-         this.notificationService.error(err.error.message);
+          this.notificationService.error(err.error.message);
         }
       })
   }
@@ -173,7 +185,7 @@ export class FodelComponent implements OnInit {
     this.registerForm.id = category.id;
     this.registerForm.name = category.name;
     this.registerForm.description = category.description;
- 
+
   }
 
   showForm() {

@@ -1,6 +1,6 @@
 import { NotificationSSEService } from '../../../services/notificationsse.service';
 import { NotificationCallApiService } from './../../../services/notificationcallapi.service';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
@@ -15,6 +15,7 @@ import { Conversation } from '../../../models/conversation';
 import { User } from '../../../models/user';
 import { RelationshipService } from '../../../services/relationship.service';
 import { Notificationsse } from '../../../models/notification.model';
+import { NotificationStateService } from '../../../models/notificationstate';
 
 
 @Component({
@@ -59,6 +60,7 @@ export class MenuComponent
   private eventSource?: EventSource;
 
   constructor(
+    private zone: NgZone,
     private acountService: AcountService,
     private storageService: StorangeService,
     private messageService: MessageService,
@@ -69,7 +71,9 @@ export class MenuComponent
     private communitiService: CommunitiService,
     private notificationCallApiService: NotificationCallApiService,
     private relationshipService: RelationshipService,
-    private notificationServicesse: NotificationSSEService
+    private notificationServicesse: NotificationSSEService,
+    private cd: ChangeDetectorRef,
+    private notificationStateService: NotificationStateService
   ) {
   }
 
@@ -78,33 +82,33 @@ export class MenuComponent
 
     this.getInForPage();
 
-    this.getPage();
-    setInterval(() => {
-      this.getPage();
-    }, 100000);
+
+    // setInterval(() => {
+    //   this.getPage();
+    // }, 100000);
 
     //this.startListening();
     const userId = this.storageService.getUser().id;
-    const self = this;
-
     console.log(userId + 'SR')
 
-    const eventSource = new EventSource('http://localhost:8080/api/notification/stream/' + userId);
+    this.getPage();
 
-    // eventSource.onmessage = function (event) {
-    //   const notification = JSON.parse(event.data);
-    //   console.log("Notification mới:", notification);
-
-    //   self.getPage();
-    // };
-
-    eventSource.onopen = () => console.log('✅ SSE connected');
-    eventSource.onmessage = (event) => {
-      console.log('📩 Notification received:', event.data);
-    };
-    eventSource.onerror = (err) => {
-      console.error('❌ SSE error:', err);
-    };
+    this.notificationServicesse.subscribeToFortuneTeller(userId).subscribe({
+      next: (fortune) => {
+        console.log('📩 Nhận SSE mới:', fortune);
+        this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
+          next: res => {
+            //console.log(res);
+            this.countNoti = res.length;
+            const reversed = [...res].reverse();
+            this.listNoti = reversed.length > 5 ? reversed.slice(0, 5) : reversed;
+          }, error: err => {
+            console.log(err);
+          }
+        })
+      },
+      error: (err) => console.error('❌ SSE error:', err)
+    });
 
 
     this.name = this.storageService.getUser().username;
@@ -142,20 +146,6 @@ export class MenuComponent
 
   }
 
-  subscribeToNotifications() {
-    this.notificationServicesse.subscribeToNotifications(this.storageService.getUser().id).subscribe(
-      (notification) => {
-        this.notifications.unshift(notification);
-        this.updateUnreadCount();
-        this.showNotificationToast(notification);
-      }
-    );
-  }
-
-  async loadNotifications() {
-    this.notifications = await this.notificationServicesse.getNotifications(this.storageService.getUser().id);
-    this.updateUnreadCount();
-  }
 
   updateUnreadCount() {
     this.unreadCount = this.notifications.filter(n => !n.read).length;
@@ -251,6 +241,7 @@ export class MenuComponent
   }
 
   getPage() {
+    console.log('Dang chay......')
     this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
       next: res => {
         //console.log(res);
@@ -262,6 +253,8 @@ export class MenuComponent
       }
     })
   }
+
+
 
   getInForPage() {
     if (this.user && Array.isArray(this.user) && this.user.length > 0) {

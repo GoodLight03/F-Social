@@ -1,5 +1,5 @@
 import { RelationshipService } from './../../../services/relationship.service';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AcountService } from '../../../services/acount.service';
 import { StorangeService } from '../../../services/storange.service';
 import { MessageService } from 'primeng/api';
@@ -10,6 +10,7 @@ import { SearchService } from '../../../services/search.service';
 import { CommunitiService } from '../../../services/communiti.service';
 import { User } from '../../../models/user';
 import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
+import { NotificationSSEService } from '../../../services/notificationsse.service';
 
 @Component({
   selector: 'app-suggestpeople',
@@ -32,6 +33,8 @@ export class SuggestpeopleComponent implements OnInit {
 
   keyword = '';
 
+  waitText = '';
+
   constructor(
     private acountService: AcountService,
     private storageService: StorangeService,
@@ -42,7 +45,9 @@ export class SuggestpeopleComponent implements OnInit {
     private searchService: SearchService,
     private relationshipService: RelationshipService,
     private communitiService: CommunitiService,
-    private notificationCallApiService: NotificationCallApiService
+    private notificationCallApiService: NotificationCallApiService,
+    private notificationServicesse: NotificationSSEService,
+    private cd : ChangeDetectorRef
   ) {
 
   }
@@ -98,12 +103,24 @@ export class SuggestpeopleComponent implements OnInit {
             this.getPage();
           }
         })
+        this.tellingFuture(name,idAc);
         console.log(res);
       }, error: err => {
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }
+
+   tellingFuture(name:string,id:number) {
+     
+      this.notificationServicesse.requestFortuneTeller('name',id).subscribe({
+        next: waitText => {
+          this.waitText = waitText.content;
+          this.getPage();
+          this.cd.detectChanges();
+        }
+      })
+    }
 
   getInForPage() {
 

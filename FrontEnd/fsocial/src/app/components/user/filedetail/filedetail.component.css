@@ -16,3 +16,14 @@
   color: #fff !important;
   border: 1px solid #007bff !important;
 }
+
+.error-box {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: 1px solid #f44336;
+  border-radius: 6px;
+  background-color: #ffebee; /* nền đỏ nhạt */
+  color: #d32f2f;            /* chữ đỏ đậm */
+  font-size: 13px;
+  font-weight: 500;
+}

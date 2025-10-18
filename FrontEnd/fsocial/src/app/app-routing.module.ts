@@ -42,7 +42,8 @@ import { FiledetailComponent } from './components/user/filedetail/filedetail.com
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   {
-    path: '', component: HomeComponent, canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER", "ROLE_STUDENT", "ROLE_SCHOOL"] },
+    path: '', component: HomeComponent, 
+    //canActivate: [RoleGuardService], data: { expectedRole: ["ROLE_LECTURER", "ROLE_STUDENT", "ROLE_SCHOOL"] },
     children: [
       {
         path: '',
@@ -51,6 +52,8 @@ const routes: Routes = [
       },
       {
         path: 'feed', component: FeedComponent,
+        canActivate: [RoleGuardService],
+        data: { expectedRole: ["ROLE_LECTURER", "ROLE_STUDENT", "ROLE_SCHOOL"] }
       },
       {
         path: 'event', component: EventComponent,
@@ -89,8 +92,8 @@ const routes: Routes = [
       },
       {
         path: 'fodel', component: FodelComponent,
-        canActivate: [RoleGuardService],
-        data: { expectedRole: ['ROLE_STUDENT'] }
+        // canActivate: [RoleGuardService],
+        // data: { expectedRole: ['ROLE_STUDENT'] }
       },
       {
         path: 'notification', component: NotificationComponent,

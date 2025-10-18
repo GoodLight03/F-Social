@@ -56,7 +56,7 @@
             [ngClass]="{
                 'folder-main': folder.name === 'Main',
                 'folder-transaction': folder.name === 'Transaction'
-                }" style="cursor: pointer;">
+                }" style="cursor: pointer;" (click)="openFolder(folder)">
           <div class="folder-icon">
             <i class="fas fa-folder"></i>
           </div>

@@ -27,6 +27,7 @@ export class FiledetailComponent implements OnInit {
 
   activeTab: string = 'description';
 
+
   constructor(private storageService: StorangeService,
     private chatService: ChatService
     , private notificationService: NotificationService
@@ -45,9 +46,12 @@ export class FiledetailComponent implements OnInit {
   }
 
   ngOnInit(): void {
+
+
     this.id = this.route.snapshot.params['id'];
     this.getFileById();
     this.getListgetListFodel(this.storageService.getUser().id);
+
   }
 
   getFileById() {
@@ -61,56 +65,47 @@ export class FiledetailComponent implements OnInit {
     })
   }
 
-  // increaseQty(item: any) {
-  //   if (item.selectedQty < item.quantity) {
-  //     item.selectedQty++;
-  //   }
-  //   else {
-  //     item.selectedQty = item.quantity; // chặn max
-  //     return 
-  //   }
-  // }
+  currentQty = 1;
+  quantityError = false;
 
-  //  decreaseQty(item: any) {
-  //   if (item.selectedQty > 1) {
-  //     item.selectedQty--;
-  //   }
-  //   else {
-  //     item.selectedQty = 1; // chặn min
-  //   }
-  // }
+  increaseQty() {
+    const max = this.fileDetail.quantity;
+    if (this.currentQty < max) {
+      this.currentQty++;
+    }
 
-  increaseQty(item: any) {
-    item.selectedQty = Number(item.selectedQty || 1);
-    const max = Number(item.quantity || 1);
-
-    if (item.selectedQty >= max) {
-      setTimeout(() => alert('Đã đạt số lượng tối đa!'));
-      item.selectedQty = max;
-      return;
+    if (this.currentQty >= max) {
+      this.quantityError = true; // báo lỗi khi đạt max
+      this.currentQty = max;
     } else {
-      item.selectedQty++;
+      this.quantityError = false;
     }
-
-
   }
 
-  decreaseQty(item: any) {
-    if (!item.selectedQty) item.selectedQty = 1;
-
-    if (item.selectedQty <= 1) {
-      item.selectedQty = 1;
-      return;
+  decreaseQty() {
+    const min = 1;
+    if (this.currentQty > min) {
+      this.currentQty--;
     }
-    item.selectedQty--;
+
+    // Nếu nhỏ hơn max thì tắt lỗi
+    if (this.currentQty < this.fileDetail.quantity) {
+      this.quantityError = false;
+    }
   }
 
-  validateQty(item: any) {
-    if (!item.selectedQty || item.selectedQty < 1) {
-      item.selectedQty = 1;
-    } else if (item.selectedQty > item.quantity) {
-      alert('Số lượng vượt quá tồn kho!');
-      item.selectedQty = item.quantity;
+  validateQty() {
+    const max = this.fileDetail.quantity;
+
+    if (this.currentQty > max) {
+      this.currentQty = max;
+      this.quantityError = true;
+      setTimeout(() => this.quantityError = false, 1000);
+    } else if (this.currentQty < 1) {
+      this.currentQty = 1;
+      this.quantityError = false;
+    } else {
+      this.quantityError = false;
     }
   }
 
@@ -134,7 +129,7 @@ export class FiledetailComponent implements OnInit {
   }
 
   register() {
-    this.collectionService.create(this.storageService.getUser().id, this.select, this.fileDetail.id).subscribe({
+    this.collectionService.create(this.storageService.getUser().id, this.select, this.fileDetail.id,this.currentQty).subscribe({
       next: res => {
         this.notificationService.success('Thêm thành công')
         this.displayForm = false;
@@ -155,6 +150,7 @@ export class FiledetailComponent implements OnInit {
     //   console.log("Hello" + this.registerForm.idfac)
     // }
   }
+
 
 
   getTimeAgo(date: string | Date): string {

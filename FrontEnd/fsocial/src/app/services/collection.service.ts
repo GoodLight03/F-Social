@@ -16,35 +16,38 @@ export class CollectionService {
 
     create(idAC: number,
         idFodel: number,
-        idF: number): Observable<any> {
+        idF: number,
+        quantity: number): Observable<any> {
         const formData = new FormData();
         formData.append('idAC', idAC.toString());
         formData.append('idFodel', idFodel.toString());
         formData.append('idF', idF.toString());
-        console.log(idAC+idFodel+idF);
+        formData.append('quantity', quantity.toString());
+        console.log(idAC + idFodel + idF);
 
         return this.http.post(COLLECTION_API + 'create', formData);
         //return this.http.post(LECTURER_API + 'create', { name, description}, httpOptions);
     }
 
     getByFolder(idF: number): Observable<any> {
-        return this.http.get(COLLECTION_API + "folder/"+idF, httpOptions);
+        return this.http.get(COLLECTION_API + "folder/" + idF, httpOptions);
     }
 
-    updateClassroom(idColec: number,idFodel: number,
-        idF: number): Observable<any> {
+    updateClassroom(idColec: number, idFodel: number,
+        idF: number, quantity: number,status:string): Observable<any> {
         const formData = new FormData();
         formData.append('idColec', idColec.toString());
         formData.append('idFodel', idFodel.toString());
         formData.append('idF', idF.toString());
-
-        return this.http.put(COLLECTION_API + 'update' , formData);
+        formData.append('quantity', quantity.toString());
+        formData.append('status', status.toString());
+        return this.http.put(COLLECTION_API + 'update', formData);
         //return this.http.put(LECTURER_API + 'update/'+id, {description}, httpOptions);
 
     }
 
-    deleteClassroom(id: Number): Observable<any> {
-        return this.http.delete(COLLECTION_API + 'delete/' + id , httpOptions);
+    deleteCollect(id: Number): Observable<any> {
+        return this.http.delete(COLLECTION_API + 'delete/' + id, httpOptions);
         //return this.http.get(LECTURER_API + 'delete/' + id, httpOptions);
     }
 

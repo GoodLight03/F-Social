@@ -1,14 +1,51 @@
 <div class="head-area mb-5">
-    <h6>Cart</h6>
+    <h6>Bộ sưu tập</h6>
 </div>
+<div class="btn-area d-flex gap-3" *ngIf="selectedIds.length > 0">
+    <!-- <button class="cmn-btn delete-btn py-1 px-3" (click)="deleteSelected()">Xóa</button> -->
+    <button class="cmn-btn select-btn py-1 px-3" (click)="toggleSelectAll()">
+        {{ isAllSelected ? 'Unselect All' : 'Select All' }}
+    </button>
+</div>
+
+<p-dialog header="Fodel" [(visible)]="displayForm" [style]="{width: '30vw'}" [modal]="true" [transitionOptions]="'.3s'"
+    style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+         background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); 
+         z-index: 999; display: flex; align-items: center; justify-content: center;" *ngIf="displayForm">
+    <form action="" #f="ngForm" (ngSubmit)="onSubmit(f)"
+        style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
+        <label for="name">Thư mục: </label>
+        <select pDropdown [(ngModel)]="select" (change)="addFo()" name="idfac" class="form-select"
+            aria-label="Default select example" required #fac="ngModel" class="w-full">
+            <option *ngFor="let cate of listF" [value]="cate.id">
+                {{cate.name}}
+            </option>
+        </select>
+        <div *ngIf="fac.invalid && fac.touched" class="error-box">
+            Bạn phải chọn thư mục
+        </div>
+        <div class="p-field mt-3">
+            <button [disabled]="f.invalid" type="submit" pButton
+                style="background-color: #42a5f5; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                onmouseover="this.style.backgroundColor='#1e88e5'"
+                onmouseout="this.style.backgroundColor='#42a5f5'">Thêm</button>
+            <!-- <button type="submit" pButton  *ngIf="onUpdate">Cập nhật</button> -->
+            <button [disabled]="f.invalid" pButton type="button" class="p-button-danger ml-3"
+                (click)="displayForm=false"
+                style="background-color: #ef5350; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; margin-left: 12px;"
+                onmouseover="this.style.backgroundColor='#e53935'"
+                onmouseout="this.style.backgroundColor='#ef5350'">Hủy</button>
+        </div>
+    </form>
+</p-dialog>
 
 <div class="cart-content">
     <div class="row justify-content-center align-items-center">
         <div class="col-xl-12">
             <form action="checkout.html">
                 <div class="table-responsive cart-table">
-                    <table class="table">
-                        <thead>
+                    <p-table [value]="listColect" [rows]="10" [paginator]="false" class="table">
+                        <ng-template pTemplate="header">
                             <tr>
                                 <th scope="col">Product</th>
                                 <th scope="col">Prize</th>
@@ -16,120 +53,71 @@
                                 <th scope="col">Total</th>
                                 <th scope="col">Edit</th>
                             </tr>
-                        </thead>
-                        <tbody>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-category>
                             <tr>
                                 <th scope="row">
                                     <span class="img-area">
-                                        <img src="assets/images/marketplace-img-1.png" alt="image">
+                                        <img style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px;"
+                                            [src]="category.file.img ? 'data:image/jpg;base64,' + category.file.img : getDefaultImage(category.file.file)"
+                                            alt="image">
                                     </span>
-                                    <span>Men's Watch</span>
+                                    <span>{{category.file.name}}</span>
                                 </th>
-                                <td>$49.90</td>
+                                <td>{{category.file.price}}</td>
                                 <td class="shop-content">
                                     <div class="d-flex gap-3 d-center">
                                         <div class="qtySelector px-4 px-3 d-inline-flex align-items-center text-center">
-                                            <i class="fas fa-minus d-center decreaseQty"></i>
-                                            <input type="text" class="qtyValue text-center m-0 xxltxt" value="1"
-                                                autocomplete="off">
-                                            <i class="fas fa-plus d-center increaseQty"></i>
+                                            <!-- <i class="fas fa-minus d-center decreaseQty"
+                                                (click)="changeQty(category, -1)"></i> -->
+                                            <button type="button" class="decreaseQty" (click)="changeQty(category, -1)"
+                                                [disabled]="category.quantity <= 1">
+                                                <i class="fas fa-minus d-center"></i>
+                                            </button>
+                                            <input type="number" class="qtyValue text-center m-0 xxltxt"
+                                                [value]="category.quantity" autocomplete="off" readonly>
+                                            <!-- <i class="fas fa-plus d-center increaseQty" (click)="changeQty(category, 1)"></i> -->
+                                            <button type="button" class="increaseQty" (click)="changeQty(category, 1)"
+                                                [disabled]="category.quantity >= category.file.quantity">
+                                                <i class="fas fa-plus d-center"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </td>
-                                <td>$49.90</td>
+                                
+                                <td>{{category.file.price*category.quantity}}</td>
                                 <td>
-                                    <button type="button" class="cart-dismiss">
+                                    <button type="button" class="cart-dismiss" style="margin-right: 10px;"
+                                        (click)="deleteFac(category)">
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th scope="row">
-                                    <span class="img-area">
-                                        <img src="assets/images/marketplace-img-2.png" alt="image">
-                                    </span>
-                                    <span>Digital Camera</span>
-                                </th>
-                                <td>$49.90</td>
-                                <td class="shop-content">
-                                    <div class="d-flex gap-3 d-center">
-                                        <div class="qtySelector px-4 px-3 d-inline-flex align-items-center text-center">
-                                            <i class="fas fa-minus d-center decreaseQty"></i>
-                                            <input type="text" class="qtyValue text-center m-0 xxltxt" value="1"
-                                                autocomplete="off">
-                                            <i class="fas fa-plus d-center increaseQty"></i>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>$49.90</td>
-                                <td>
-                                    <button type="button" class="cart-dismiss">
-                                        <i class="fas fa-trash-alt"></i>
+                                    <button type="button" class="cart-dismiss" style="margin-right: 10px;"
+                                        (click)="update(category)">
+                                        <i class="fas fa-pen-to-square"></i>
                                     </button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th scope="row">
-                                    <span class="img-area">
-                                        <img src="assets/images/marketplace-img-3.png" alt="image">
-                                    </span>
-                                    <span>Laptop</span>
-                                </th>
-                                <td>$49.90</td>
-                                <td class="shop-content">
-                                    <div class="d-flex gap-3 d-center">
-                                        <div class="qtySelector px-4 px-3 d-inline-flex align-items-center text-center">
-                                            <i class="fas fa-minus d-center decreaseQty"></i>
-                                            <input type="text" class="qtyValue text-center m-0 xxltxt" value="1"
-                                                autocomplete="off">
-                                            <i class="fas fa-plus d-center increaseQty"></i>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>$49.90</td>
-                                <td>
-                                    <button type="button" class="cart-dismiss">
-                                        <i class="fas fa-trash-alt"></i>
+                                    <button type="button" class="cart-dismiss" style="margin-right: 10px;"
+                                        (click)="showForm(category)">
+                                        <i class="fas fa-arrow-up-from-bracket"></i>
                                     </button>
+
+                                    <input type="checkbox" class="form-check-input" [checked]="isSelected(category.id)"
+                                        (change)="toggleSelection(category.id, $event)" />
+
                                 </td>
                             </tr>
-                            <tr>
-                                <th scope="row">
-                                    <span class="img-area">
-                                        <img src="assets/images/marketplace-img-2.png" alt="image">
-                                    </span>
-                                    <span>Digital Camera</span>
-                                </th>
-                                <td>$49.90</td>
-                                <td class="shop-content">
-                                    <div class="d-flex gap-3 d-center">
-                                        <div class="qtySelector px-4 px-3 d-inline-flex align-items-center text-center">
-                                            <i class="fas fa-minus d-center decreaseQty"></i>
-                                            <input type="text" class="qtyValue text-center m-0 xxltxt" value="1"
-                                                autocomplete="off">
-                                            <i class="fas fa-plus d-center increaseQty"></i>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>$49.90</td>
-                                <td>
-                                    <button type="button" class="cart-dismiss">
-                                        <i class="fas fa-trash-alt"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                        </ng-template>
+                    </p-table>
                 </div>
-                <div class="sub-total mt-3">
+                <div class="sub-total mt-3" *ngIf="selectedIds.length > 0 && !checkUpdate">
                     <div class="row d-center justify-content-between">
                         <div class="col-md-6">
-                            <h4 class="mb-2">Subtotal</h4>
-                            <p>Taxes and shipping calculated at checkout</p>
+                            <h4 class="mb-2">Tổng số tiền</h4>
+                            <p>
+                                Thuế và phí vận chuyển được tính khi thanh toán</p>
                         </div>
                         <div class="col-md-6 d-center gap-4 mt-4 mt-md-0 justify-content-start justify-content-md-end">
-                            <h5 class="m-0">$79.96</h5>
-                            <button class="cmn-btn">Checkout</button>
+                            <h5 class="m-0">{{ totalAmount | currency:'VND':'symbol' }}</h5>
+                            <button class="cmn-btn" (click)="payment()">Thanh toán</button>
                         </div>
                     </div>
                 </div>

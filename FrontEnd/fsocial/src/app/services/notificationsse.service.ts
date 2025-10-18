@@ -1,64 +1,53 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Observable, shareReplay, Subject } from 'rxjs';
 import { Notificationsse } from '../models/notification.model';
+import { SimpleResponse } from '../models/simple-response';
+import { HttpClient } from '@angular/common/http';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationSSEService {
-  private apiUrl = '/api/notifications';
-  private notificationSubject = new Subject<Notificationsse>();
-  private eventSource: EventSource | null = null;
+   private eventSource: EventSource | undefined;
+  private sseDataSubject: Subject<SimpleResponse> = new Subject<SimpleResponse>();
+  private static retryCount = 0;
+  private static readonly MAX_RETRIES = 5;
 
-  constructor() {}
+  constructor(private httpClient: HttpClient) {
+  }
 
-  subscribeToNotifications(userId: string): Observable<Notificationsse> {
-    if (this.eventSource) {
-      this.eventSource.close();
-    }
-
-     //private apiUrl = 'http://localhost:8080/api/notifications';//??????
-
-    //this.eventSource = new EventSource(`${this.apiUrl}/stream/${userId}`);
-
-    this.eventSource = new EventSource('http://localhost:8080/api/notification/stream/' + userId);
-
-    this.eventSource.onmessage = (event) => {
-      const notification: Notificationsse = JSON.parse(event.data);
-      this.notificationSubject.next(notification);
+  private connectToSSE(subscriberId:number) {
+    this.eventSource = new EventSource('http://localhost:8080/api/notification/subscribe/'+subscriberId);
+    console.log('creating event source');
+    this.eventSource.onmessage = event => {
+      console.log('received event', event)
+      this.sseDataSubject.next(JSON.parse(event.data));
     };
 
-    this.eventSource.onerror = (error) => {
-      console.error('SSE Error:', error);
+    this.eventSource.onerror = error => {
+      console.log('error', error);
+      if (NotificationSSEService.retryCount > NotificationSSEService.MAX_RETRIES) {
+        console.log('too many retries');
+        this.sseDataSubject.error(error);
+        this.eventSource!.close();
+        return;
+      }
+      NotificationSSEService.retryCount++;
+      this.sseDataSubject.error(error);
+      this.eventSource!.close();
+      this.connectToSSE(subscriberId);
     };
 
-    return this.notificationSubject.asObservable();
   }
-
-  async sendNotification(senderId: string, receiverId: string, message: string, type: string = 'info'): Promise<Notificationsse> {
-    //const response = await fetch(`${this.apiUrl}/send`, {
-      const response = await fetch(`http://localhost:8080/api/notification/send`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ senderId, receiverId, message, type })
-    });
-    return response.json();
-  }
-
-  async getNotifications(userId: string): Promise<Notificationsse[]> {
-    //const response = await fetch(`${this.apiUrl}/${userId}`);
-    const response = await fetch('http://localhost:8080/api/notification/allnotification/'+userId);
-    return response.json();
-  }
-
-
-  disconnect() {
-    if (this.eventSource) {
-      this.eventSource.close();
-      this.eventSource = null;
+  subscribeToFortuneTeller(subscriberId:number): Observable<SimpleResponse> {
+    if (!this.eventSource) {
+      this.connectToSSE(subscriberId);
     }
+    return this.sseDataSubject.asObservable();
+  }
+
+  requestFortuneTeller(name: string,subscriberId:number): Observable<SimpleResponse> {
+    return this.httpClient.get<SimpleResponse>('http://localhost:8080/api/notification/future/'+name+'/'+subscriberId).pipe(shareReplay());
   }
 }

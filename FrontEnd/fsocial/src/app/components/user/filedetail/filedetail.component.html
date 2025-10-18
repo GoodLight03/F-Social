@@ -2,7 +2,7 @@
     <div class="head-area mb-5">
         <h5>Tài liệu chi tiết</h5>
     </div>
-    <p-dialog header="Acount" [(visible)]="displayForm" [style]="{width: '30vw'}" [modal]="true"
+    <p-dialog header="Fodel" [(visible)]="displayForm" [style]="{width: '30vw'}" [modal]="true"
         [transitionOptions]="'.3s'" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
          background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); 
          z-index: 999; display: flex; align-items: center; justify-content: center;" *ngIf="displayForm">
@@ -74,20 +74,31 @@
                                 </h5>
                             </div>
                             <p class="description">{{fileDetail.description}} </p>
+                            <p class="description">Số lượng: {{fileDetail.quantity}} </p>
                             <div class="single-input cart-content my-4">
-                                <div class="d-flex gap-3" *ngIf="fileDetail.type !== 'FREE'">
-                                    <div class="qtySelector px-4 px-3 d-inline-flex  align-items-center text-center">
-                                        <i class="fas fa-minus d-center decreaseQty"
-                                            (click)="decreaseQty(fileDetail)"></i>
-                                        <input type="number" class="qtyValue text-center m-0 xxltxt"
-                                            [(ngModel)]="fileDetail.selectedQty" [min]="1" [max]="fileDetail.quantity" (input)="validateQty(fileDetail)"
-                                            autocomplete="off">
-                                        <i class="fas fa-plus d-center increaseQty"
-                                            (click)="increaseQty(fileDetail)"></i>
-                                    </div>
+                                <div class="qtySelector px-4 px-3 d-inline-flex align-items-center text-center">
+                                    <!-- nút trừ -->
+                                    <!-- <i class="fas fa-minus d-center decreaseQty" [class.disabled]="currentQty <= 1"
+                                        (click)="decreaseQty()"></i> -->
+
+                                    <!-- ô nhập -->
+                                    <input type="number" class="qtyValue text-center m-0 xxltxt"
+                                        [(ngModel)]="currentQty" [ngModelOptions]="{standalone: true}" [min]="1"
+                                        [max]="fileDetail.quantity" (change)="validateQty()" autocomplete="off">
+
+                                    <!-- nút cộng -->
+                                    <!-- <i class="fas fa-plus d-center increaseQty"
+                                        [class.disabled]="quantityError || currentQty >= fileDetail.quantity"
+                                        (click)="!quantityError && increaseQty()"></i> -->
+                                </div>
+
+                                <!-- Báo lỗi -->
+                                <div *ngIf="quantityError" class="error-box">
+                                    Số lượng không được vượt quá {{ fileDetail.quantity }}.
                                 </div>
                             </div>
-                            <button *ngIf="fileDetail.type !== 'FREE'" (click)="showForm()"
+
+                            <button *ngIf="fileDetail.type !== 'FREE'" (click)="showForm()" [disabled]="quantityError"
                                 class="cmn-btn w-100 text-center d-flex justify-content-center">Thêm vào thư
                                 mục</button>
                             <button *ngIf="fileDetail.type === 'FREE' && fileDetail.file"
