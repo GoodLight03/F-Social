@@ -22,4 +22,8 @@ public interface FolderService {
     Folder getFolder(Long id);
 
     List<Folder> findAllByAccountIdExcludeMainAndTransiton(Long accountId);
+
+    List<Folder> findAllByAccountIdExcludeMainAndTransactionAndId(
+            Long accountId,
+            Long excludeId);
 }

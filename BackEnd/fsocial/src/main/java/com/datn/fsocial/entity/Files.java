@@ -36,7 +36,7 @@ public class Files {
 
     private String description;
 
-    private Date createTime;
+    private Date createTime =new Date(System.currentTimeMillis());
 
     @Lob
     @Column(columnDefinition = "MEDIUMBLOB")

@@ -12,7 +12,6 @@ import com.datn.fsocial.model.response.ContactDTO;
 import reactor.core.publisher.Flux;
 
 public interface NotificationService {
-    public Flux<Notification> subscribeToNotifications(String userId);
 
     Notification addNotification(Long idAc, Notification notification);
 
@@ -29,4 +28,6 @@ public interface NotificationService {
     Integer UpdateAllById(List<Long>ids,String status);
 
     List<Notification> searchByKeyword( String keyword,Long id);
+
+    void tellingFuture(String subscriberId, String name);
 }

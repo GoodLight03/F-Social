@@ -25,4 +25,15 @@ public interface FolderRepository extends JpaRepository<Folder, Long> {
                   AND f.name NOT IN ('Main', 'Transaction')
             """)
     List<Folder> findAllByAccountIdExcludeMainAndTransiton(@Param("accountId") Long accountId);
+
+    @Query("""
+            SELECT f
+            FROM Folder f
+            WHERE f.acount.id = :accountId
+              AND f.name NOT IN ('Main', 'Transaction')
+              AND f.id <> :excludeId
+            """)
+    List<Folder> findAllByAccountIdExcludeMainAndTransactionAndId(
+            @Param("accountId") Long accountId,
+            @Param("excludeId") Long excludeId);
 }

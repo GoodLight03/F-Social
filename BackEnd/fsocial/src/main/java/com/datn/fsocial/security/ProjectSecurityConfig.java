@@ -70,32 +70,37 @@ public class ProjectSecurityConfig {
                                 .addFilterBefore(new JWTTokenValidatorFilter(),
                                                 BasicAuthenticationFilter.class)
                                 .authorizeHttpRequests((requests) -> requests
-                                                .requestMatchers("/api/notification/stream/**").permitAll()
+                                                .requestMatchers("/api/notification/**")
+                                                .permitAll()
                                                 .requestMatchers("/api/document/view/**").permitAll()
                                                 .requestMatchers("/api/acount/username**", "/api/acount/update/**",
                                                                 "/api/acount/updatejoin/**", "/api/acount/page/**",
                                                                 "/api/relationship/**", "/api/member/**",
-                                                                "/api/chats/**", "/api/notification/**")
+                                                                "/api/chats/**")
                                                 .hasAnyRole("STUDENT", "LECTURER", "FACULTY", "SCHOOL")
                                                 .requestMatchers("/api/acount/**", "/api/faculty/**",
                                                                 "/api/lecturer/**", "/api/classroom/**",
-                                                                "/api/transaction/**", "/api/student/**")
+                                                                "/api/student/**")
                                                 .hasAnyRole("SCHOOL")
                                                 .requestMatchers("/api/student/**", "/api/lecturer/**")
                                                 .hasAnyRole("SCHOOL", "FACULTY")
                                                 .requestMatchers("/api/comment/**", "/api/reply/**", "api/chats/**")
                                                 .hasAnyRole("STUDENT", "LECTURER")
-                                                .requestMatchers("/api/files/**", "/api/folder/**", "/api/document/**", "/api/collection/**")
+                                                .requestMatchers("/api/files/**", "/api/folder/**", "/api/document/**",
+                                                                "/api/collection/**")
                                                 .hasAnyRole("STUDENT", "SCHOOL")
                                                 .requestMatchers("/api/auth/login", "/api/page/**", "/api/post/**",
                                                                 "/chat/**")
                                                 .authenticated()
                                                 .requestMatchers("/chat-socket/**", "/topic/*", "/swagger-ui/**",
                                                                 "/v3/api-docs/**", "/swagger-resources/**",
-                                                                "/api/auth/reset/**", "/api/notification/stream")
+                                                                "/api/auth/reset/**", "/api/transaction/**")
                                                 .permitAll())
-                                .formLogin(Customizer.withDefaults())
-                                .httpBasic(Customizer.withDefaults());
+                                // .formLogin().disable()
+                                // .httpBasic().disable();
+                .formLogin(Customizer.withDefaults())
+                .httpBasic(Customizer.withDefaults());
+
                 return http.build();
         }
 

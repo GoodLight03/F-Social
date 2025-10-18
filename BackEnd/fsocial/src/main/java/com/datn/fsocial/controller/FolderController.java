@@ -78,4 +78,10 @@ public class FolderController {
         List<Folder> folders = folderService.findAllByAccountIdExcludeMainAndTransiton(accountId);
         return ResponseEntity.ok(folders);
     }
+
+    @GetMapping("/foldersnotid/{accountId}/{idFodel}")
+    public ResponseEntity<List<Folder>> getAllFoldersNotId(@PathVariable Long accountId,@PathVariable Long idFodel) {
+        List<Folder> folders = folderService.findAllByAccountIdExcludeMainAndTransactionAndId(accountId,idFodel);
+        return ResponseEntity.ok(folders);
+    }
 }

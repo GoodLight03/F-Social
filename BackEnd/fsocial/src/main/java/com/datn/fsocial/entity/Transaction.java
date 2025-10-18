@@ -35,7 +35,7 @@ public class Transaction {
 
     private String status;
 
-    private Date timeCreate;
+    private Date timeCreate=new Date(System.currentTimeMillis());
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")

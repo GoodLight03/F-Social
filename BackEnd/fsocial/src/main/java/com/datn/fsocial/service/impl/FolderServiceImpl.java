@@ -100,4 +100,9 @@ public class FolderServiceImpl implements FolderService {
         return folderRepository.findAllByAccountIdExcludeMainAndTransiton(accountId);
     }
 
+    @Override
+    public List<Folder> findAllByAccountIdExcludeMainAndTransactionAndId(Long accountId, Long excludeId) {
+        return folderRepository.findAllByAccountIdExcludeMainAndTransactionAndId(accountId,excludeId);
+    }
+
 }

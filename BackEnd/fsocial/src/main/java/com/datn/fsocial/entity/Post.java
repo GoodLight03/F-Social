@@ -36,7 +36,7 @@ public class Post {
 
     private String content;
 
-    private Date createTime;
+    private Date createTime =new Date(System.currentTimeMillis());
 
     private String regime;
 

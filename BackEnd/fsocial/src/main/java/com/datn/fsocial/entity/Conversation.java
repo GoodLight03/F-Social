@@ -28,7 +28,7 @@ public class Conversation {
     @Column(name = "conversation_id")
     private long id;
 
-    private Date createTime;
+    private Date createTime =new Date(System.currentTimeMillis());
 
     @JsonBackReference
     @OneToMany(mappedBy = "conversation", cascade = CascadeType.ALL)

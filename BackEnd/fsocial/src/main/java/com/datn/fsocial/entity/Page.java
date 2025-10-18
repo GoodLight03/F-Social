@@ -47,7 +47,7 @@ public class Page {
     @Column(columnDefinition = "MEDIUMBLOB")
     private String coverPhoto;
 
-    private Date createDate;
+    private Date createDate =new Date(System.currentTimeMillis());
 
     private String type;
 

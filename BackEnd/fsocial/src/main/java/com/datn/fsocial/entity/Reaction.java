@@ -27,7 +27,7 @@ public class Reaction {
     @Column(name = "reaction_id")
     private long id;
 
-    private Date createTime;
+    private Date createTime =new Date(System.currentTimeMillis());
 
     private String status;
 

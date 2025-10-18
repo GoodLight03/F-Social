@@ -4,12 +4,15 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import com.datn.fsocial.controller.SseEmitterManager;
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Notification;
 import com.datn.fsocial.repository.AcountRepository;
@@ -35,11 +38,6 @@ public class NotificationServiceImpl implements NotificationService {
     @Autowired
     private AcountRepository acountRepository;
 
-    // private final Map<String, Sinks.Many<Notification>> userSinks = new
-    // ConcurrentHashMap<>();
-
-    private final Map<String, List<Sinks.Many<Notification>>> userSinks = new ConcurrentHashMap<>();
-
     @Override
     public Notification addNotification(Long idAc, Notification notification) {
         if (idAc == -1) {
@@ -54,14 +52,22 @@ public class NotificationServiceImpl implements NotificationService {
 
         Notification saved = notificationRepository.save(notification);
 
-        List<Sinks.Many<Notification>> receiverSinks = userSinks.get(String.valueOf(idAc));
-        if (receiverSinks != null) {
-            for (Sinks.Many<Notification> sink : receiverSinks) {
-                sink.tryEmitNext(saved);
-            }
-        }
-
         return saved;
+    }
+
+    @Override
+    @Async
+    public void tellingFuture(String subscriberId, String name) {
+        Random random = new Random();
+        // try {
+        //     log.info("Processing future for " + name);
+        //     Thread.sleep(random.nextInt(5_000));
+        // } catch (InterruptedException e) {
+        //     e.printStackTrace();
+        // }
+        log.info("Finished processing future for " + name);
+        String processedData =String.format("For %s percent certainty, %s will have a %s future!", random.nextInt(100), name, random.nextBoolean() ? "bright" : "dark");
+        SseEmitterManager.sendSseEventToClients(subscriberId, processedData);
     }
 
     @Override
@@ -102,42 +108,5 @@ public class NotificationServiceImpl implements NotificationService {
         return notificationRepository.searchByKeyword(keyword, id);
     }
 
-    private void removeSink(String userId, Sinks.Many<Notification> sink) {
-        List<Sinks.Many<Notification>> sinks = userSinks.get(userId);
-        if (sinks != null) {
-            sinks.remove(sink);
-            if (sinks.isEmpty()) {
-                userSinks.remove(userId);
-            }
-        }
-    }
-
-    @Override
-    public Flux<Notification> subscribeToNotifications(String userId) {
-        // Sinks.Many<Notification> sink =
-        // Sinks.many().multicast().onBackpressureBuffer();
-
-        Sinks.Many<Notification> sink = Sinks.many().replay().limit(1);
-        userSinks.computeIfAbsent(userId, k -> new CopyOnWriteArrayList<>()).add(sink);
-
-        Flux<Notification> heartbeat = Flux.interval(Duration.ofSeconds(15))
-                .map(tick -> {
-                    Notification ping = new Notification();
-                    ping.setId(-1L); // ID = -1 đánh dấu là ping
-                    ping.setStatus("PING"); // trạng thái “PING”
-                    return ping;
-                });
-
-        // --- merge dữ liệu thật + heartbeat ---
-        // return Flux.merge(sink.asFlux(), heartbeat)
-        //         .doOnCancel(() -> removeSink(userId, sink));
-
-                return Flux.mergeSequential(sink.asFlux(), heartbeat)
-           .doOnCancel(() -> removeSink(userId, sink));
-
-        // return sink.asFlux()
-        // .doOnCancel(() -> removeSink(userId, sink));
-        // .doOnTerminate(() -> removeSink(userId, sink));
-    }
 
 }

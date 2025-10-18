@@ -67,27 +67,21 @@ public class CollectionServiceImpl implements CollectionService {
 
     @Override
     public void delete(Long idF) {
+        log.info("Hello ID:"+idF);
         Optional<Collection> collectionOpt = collectionRepository.findById(idF);
 
-        if (collectionOpt.isPresent()) {
-            collectionRepository.delete(collectionOpt.get());
-        } else {
-            throw new EntityNotFoundException("Không tìm thấy Collection có file id = " + idF);
+        if (!collectionOpt.isPresent()) {
+            throw new BadRequestException("Không tìm thấy Collection có file id = " + idF);
+            
         }
+        collectionRepository.deleteById(idF);
     }
 
     @Override
-    public Collection update(Long idColec, Long idFodel, Long idF, String status,Integer quantity) {
-        Collection collection;
+    public void update(Long idColec, Long idFodel, Long idF, String status,Integer quantity) {
+        Collection collection = collectionRepository.findById(idColec)
+                    .orElseThrow(() -> new BadRequestException("Không tìm thấy Collection với id = " + idColec));
 
-        if (idColec != null) {
-            // Cập nhật nếu có sẵn
-            collection = collectionRepository.findById(idColec)
-                    .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy Collection với id = " + idColec));
-        } else {
-            // Tạo mới nếu chưa có
-            collection = new Collection();
-        }
 
         // Cập nhật thông tin nếu có dữ liệu
         if (idFodel != null) {
@@ -103,12 +97,20 @@ public class CollectionServiceImpl implements CollectionService {
         }
 
         // Lưu (saveOrUpdate)
-        return collectionRepository.save(collection);
+        collectionRepository.save(collection);
     }
 
     @Override
     public List<Collection> findAllByFolderId(Long folderId) {
         return collectionRepository.findAllByFolderId(folderId);
+    }
+
+    @Override
+    public void updateAfterPayment(Long idAC, String arrColect) {
+        // TODO Auto-generated method stub
+        //Tách mảng --bst->tl->AC->Gdich 
+        //Tách mảng ->Update-> Fodel Transition 
+        throw new UnsupportedOperationException("Unimplemented method 'updateAfterPayment'");
     }
 
 }

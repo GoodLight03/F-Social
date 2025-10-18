@@ -11,7 +11,9 @@ public interface CollectionService {
 
     void delete(Long idF);
 
-    Collection update(Long idColec, Long idFodel, Long idF, String status,Integer quantity) ;
+    void update(Long idColec, Long idFodel, Long idF, String status,Integer quantity) ;
 
     List<Collection> findAllByFolderId(Long folderId);
+
+    void updateAfterPayment(Long idAC, String arrColect);
 }

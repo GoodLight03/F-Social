@@ -22,6 +22,7 @@ import com.datn.fsocial.entity.Notification;
 import com.datn.fsocial.model.response.ContactDTO;
 import com.datn.fsocial.service.NotificationService;
 
+import jakarta.annotation.security.PermitAll;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 import org.springframework.http.MediaType;
@@ -40,11 +41,38 @@ public class NotificationController {
     @Autowired
     private NotificationService notificationService;
 
-    @GetMapping(value = "/stream/{userId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<Notification> streamNotifications(@PathVariable String userId) {
-        log.info("IDSR"+userId);
-        return notificationService.subscribeToNotifications(userId);
+    @GetMapping("/future/{name}/{subscriberId}")
+    @PermitAll
+    //@GetMapping(value = "/subscribe/{name}/{subscriberId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SimpleResponse tellFuture(@PathVariable String name, @PathVariable String subscriberId) {
+        log.info(subscriberId+name+"HALLO");
+        notificationService.tellingFuture(subscriberId, name);
+        return new SimpleResponse("Your future is being told!");
     }
+
+    @GetMapping("/subscribe/{subscriberId}")
+    public SseEmitter streamSse(@PathVariable String subscriberId) {
+        SseEmitter emitter = new SseEmitter(3_600_000L); // 1 hour
+        log.info("Emitter created with timeout {} for subscriberId {}", emitter.getTimeout(), subscriberId);
+        SseEmitterManager.addEmitter(subscriberId, emitter);
+
+        // Set a timeout for the SSE connection (optional)
+        emitter.onTimeout(() -> {
+            log.info("Emitter timed out");
+            emitter.complete();
+            SseEmitterManager.removeEmitter(subscriberId);
+        });
+
+        // Set a handler for client disconnect (optional)
+        emitter.onCompletion(() -> {
+            log.info("Emitter completed");
+            SseEmitterManager.removeEmitter(subscriberId);
+        });
+
+        return emitter;
+    }
+
+
 
     @PostMapping(path = "/create/{id}")
     public ResponseEntity<?> create(@PathVariable Long id, @RequestParam("content") String content,
@@ -108,4 +136,7 @@ public class NotificationController {
                     "details", e.getMessage()));
         }
     }
+}
+
+record SimpleResponse(String content) {
 }

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.datn.fsocial.entity.Collection;
 import com.datn.fsocial.service.CollectionService;
-
+import com.datn.fsocial.service.impl.ConversationServiceImpl;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,8 +26,14 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class CollectionController {
 
+    private final ConversationServiceImpl conversationServiceImpl;
+
     @Autowired
     private CollectionService collectionService;
+
+    CollectionController(ConversationServiceImpl conversationServiceImpl) {
+        this.conversationServiceImpl = conversationServiceImpl;
+    }
 
     @PostMapping("/create")
     public ResponseEntity<?> create(
@@ -43,14 +49,9 @@ public class CollectionController {
 
     @DeleteMapping("/delete/{idF}")
     public ResponseEntity<?> delete(@PathVariable Long idF) {
-        try {
+  
             collectionService.delete(idF);
-            return ResponseEntity.ok("Xóa thành công!");
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Đã xảy ra lỗi khi xóa Collection");
-        }
+            return ResponseEntity.ok().build();
     }
 
     @PutMapping("/update")
@@ -60,14 +61,9 @@ public class CollectionController {
             @RequestParam(required = false) Long idF,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Integer quantity) {
-        try {
-            Collection updated = collectionService.update(idColec, idFodel, idF, status,quantity);
-            return ResponseEntity.ok(updated);
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Đã xảy ra lỗi khi cập nhật Collection");
-        }
+            log.info(idColec+idFodel+idF+status+quantity);
+            collectionService.update(idColec, idFodel, idF, status,quantity);
+            return ResponseEntity.ok().build();
     }
 
     @GetMapping("/folder/{folderId}")

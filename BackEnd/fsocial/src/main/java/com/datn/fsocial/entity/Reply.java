@@ -29,7 +29,7 @@ public class Reply {
 
     private String content;
 
-    private Date createTime;
+    private Date createTime =new Date(System.currentTimeMillis());
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")

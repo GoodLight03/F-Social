@@ -28,7 +28,7 @@ public class Relationship {
     @Column(name = "realationship_id")
     private long id;
 
-    private Date createUpdate;
+    private Date createUpdate ;
 
     private Boolean follow;
 
