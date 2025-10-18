@@ -51,7 +51,7 @@
                   folder.name === 'Main'
                   ? '/file'
                   : folder.name === 'Transaction'
-                  ? '/transaction'
+                  ? '/transaction/{{idAC}}'
                   : '/collection'" 
             [ngClass]="{
                 'folder-main': folder.name === 'Main',

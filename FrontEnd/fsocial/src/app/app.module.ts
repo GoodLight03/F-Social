@@ -65,6 +65,7 @@ import { TransactionComponent } from './components/user/transaction/transaction.
 import { ColectionComponent } from './components/user/colection/colection.component';
 import { FilesComponent } from './components/admin/school/files/files.component';
 import { FiledetailComponent } from './components/user/filedetail/filedetail.component';
+import { TransactionsComponent } from './components/admin/school/transactions/transactions.component';
 
 @NgModule({
   declarations: [
@@ -112,6 +113,7 @@ import { FiledetailComponent } from './components/user/filedetail/filedetail.com
     ColectionComponent,
     FilesComponent,
     FiledetailComponent,
+    TransactionsComponent,
   ],
   imports: [
     BrowserModule,

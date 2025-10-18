@@ -26,6 +26,8 @@ export class FodelComponent implements OnInit {
 
   onUpdate: boolean = false;
 
+  idAC=0;
+
 
   constructor(private storageService: StorangeService
     , private notificationService: NotificationService
@@ -36,6 +38,7 @@ export class FodelComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.idAC=this.storageService.getUser().id;
     this.getListgetListFodel(this.storageService.getUser().id);
 
     this.searchService.keyword$.subscribe(keyword => {

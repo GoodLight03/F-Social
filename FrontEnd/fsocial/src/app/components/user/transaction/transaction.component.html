@@ -1,1 +1,68 @@
-<p>transaction works!</p>
+<div class="head-area mb-5">
+    <h6>Theo dõi giao dịch</h6>
+</div>
+
+<div class="cart-content">
+    <div class="row justify-content-center align-items-center">
+        <div class="col-xl-12">
+            <form action="checkout.html">
+                <div class="table-responsive cart-table">
+                    <p-table [value]="listColect" [rows]="10" [paginator]="false" class="table">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th scope="col">Product</th>
+                                <th scope="col">Prize</th>
+                                <th scope="col">Quantity</th>
+                                <th scope="col">Total</th>
+                                <th scope="col">Edit</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-category>
+                            <tr>
+                                <th scope="row">
+                                    <span class="img-area">
+                                        <img style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px;"
+                                            [src]="category.file.img ? 'data:image/jpg;base64,' + category.file.img : getDefaultImage(category.file.file)"
+                                            alt="image">
+                                    </span>
+                                    <span>{{category.file.name}}</span>
+                                </th>
+                                <td>{{category.file.price}}</td>
+                                <td class="shop-content">
+                                    <div class="d-flex gap-3 d-center">
+                                        <div class="qtySelector px-4 px-3 d-inline-flex align-items-center text-center">
+                                            <input type="number" class="qtyValue text-center m-0 xxltxt"
+                                                [value]="category.quantity" autocomplete="off" readonly>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>{{category.file.price*category.quantity}}</td>
+                                <td>
+                                    <span class="badge px-3 py-2 rounded-pill fw-semibold" [ngClass]="{
+              'bg-success text-dark': category.status === 'Đã nhận',
+              'bg-warning text-dark': category.status === 'Đã thanh toán',
+              'bg-danger text-light': category.status === 'Đã hủy',
+              'bg-secondary text-dark': category.status === 'Khiếu nại',
+              'bg-info text-dark': category.status === 'Đang xử lý',
+              'bg-danger text-light': category.status === 'Từ chối'
+            }">
+                                        {{ category.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <select style="width: 100%;text-align: left; background-color: #eee; border: none;"
+                                        name="role" (change)="update(category)" required class="w-full">
+                                        <option value="Đã nhận">Hủy</option>
+                                        <option value="Khiếu nại">Khiếu nại</option>
+                                        <option value="Đã nhận">Đã nhận</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

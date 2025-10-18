@@ -109,9 +109,7 @@ const routes: Routes = [
         data: { expectedRole: ['ROLE_STUDENT'] }
       },
       {
-        path: 'transaction', component: TransformStream,
-        canActivate: [RoleGuardService],
-        data: { expectedRole: ['ROLE_STUDENT'] }
+        path: 'transaction/:id', component: TransformStream,
       },
       {
         path: 'collection/:id', component: ColectionComponent,

@@ -54,4 +54,8 @@ export class CollectionService {
     getClassroomId(id: number): Observable<any> {
         return this.http.get(COLLECTION_API + id, httpOptions);
     }
+
+    getTransactionACId(id: number): Observable<any> {
+        return this.http.get(COLLECTION_API + "transaction/" + id, httpOptions);
+    }
 }

@@ -62,7 +62,6 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
       this.listMember = [...convs];
     });
 
-
     console.log(this.conversations);
   }
 
