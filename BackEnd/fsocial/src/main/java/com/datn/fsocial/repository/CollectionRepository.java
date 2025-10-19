@@ -46,4 +46,12 @@ public interface CollectionRepository extends JpaRepository<Collection, Long> {
                             AND c.folder.name='Transaction'
                         """)
         List<Collection> findAllByFolderTransaction(@Param("accountId") Long accountId);
+
+        @Query("""
+                            SELECT c
+                            FROM Collection c
+                            WHERE c.file.id = :idF
+                            AND c.folder.name='Transaction'
+                        """)
+        List<Collection> findAllByFolderTransactionByOrder(@Param("idF") Long idF);
 }

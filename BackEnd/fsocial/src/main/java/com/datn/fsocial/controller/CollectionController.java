@@ -78,11 +78,27 @@ public class CollectionController {
 
      @GetMapping("/transaction/{idAC}")
     public ResponseEntity<?> getByFolderTransaction(@PathVariable Long idAC) {
-        try {
+        
             List<Collection> collections = collectionService.findAllByFolderTransaction(idAC);
             return ResponseEntity.ok(collections);
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Đã xảy ra lỗi khi lấy danh sách Collection");
-        }
+        
     }
+
+    @GetMapping("/transactionorder/{idF}")
+    public ResponseEntity<?> getByFolderTransactionOrder(@PathVariable Long idF) {
+        
+            List<Collection> collections = collectionService.findAllByFolderTransactionByOrder(idF);
+            return ResponseEntity.ok(collections);
+        
+    }
+
+    @PutMapping("/updatedone")
+    public ResponseEntity<?> update(
+            @RequestParam(required = false) Long idColec,
+            @RequestParam(required = false) String status) {
+          
+            collectionService.updateDone(idColec, status);
+            return ResponseEntity.ok().build();
+    }
+
 }

@@ -1,9 +1,11 @@
 package com.datn.fsocial.service.impl;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -40,6 +42,8 @@ public class CollectionServiceImpl implements CollectionService {
     @Autowired
     private CollectionRepository collectionRepository;
 
+    @Autowired
+    private TransactionRepository transactionRepository;
 
     @Override
     public Collection create(Long idAC, Long idFodel, Long idF, Integer quantity) {
@@ -99,11 +103,40 @@ public class CollectionServiceImpl implements CollectionService {
             collection.setStatus(status);
         }
         if (quantity != null) {
+            if (quantity > collection.getFile().getQuantity()) {
+                collection.setQuantity(collection.getFile().getQuantity());
+                collectionRepository.save(collection);
+                throw new BadRequestException("Số lượng đã vượt quá số lượng của tài liệu!");
+            }
             collection.setQuantity(quantity);
+
         }
 
         // Lưu (saveOrUpdate)
         collectionRepository.save(collection);
+    }
+
+    @Override
+    public boolean checkQuantity(String idColecStr) {
+
+        List<Long> idList = Arrays.stream(idColecStr.split("_"))
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+
+        for (Long idColec : idList) {
+            Collection collection = collectionRepository.findById(idColec)
+                    .orElseThrow(() -> new BadRequestException("Không tìm thấy Collection với id = " + idColec));
+
+            int maxQty = collection.getFile().getQuantity();
+            if ( collection.getQuantity()> maxQty) {
+                collection.setQuantity(collection.getFile().getQuantity());
+                collectionRepository.save(collection);
+                System.out.println(" Collection id=" + idColec + " vượt quá số lượng cho phép (" + maxQty + ")");
+                return false; 
+            }
+        }
+
+        return true; 
     }
 
     @Override
@@ -113,27 +146,35 @@ public class CollectionServiceImpl implements CollectionService {
 
     @Override
     public void updateAfterPayment(Long idAC, String arrColect) {
-        
+
         String[] idStrings = arrColect.split("_");
-        Folder folder=folderRepository.findByAcountIdTransaction(idAC);
+        Folder folder = folderRepository.findByAcountIdTransaction(idAC);
 
         for (String idStr : idStrings) {
             if (idStr.isEmpty())
                 continue;
 
             Long colectId = Long.parseLong(idStr.trim());
+
             Collection colect = collectionRepository.findById(colectId)
                     .orElseThrow(() -> new RuntimeException("Colect not found with id: " + colectId));
 
+            Files file = colect.getFile();
+            int count = file.getQuantity() - colect.getQuantity();
+            if (count < 0) {
+                throw new BadRequestException("Tài liệu:" + file.getName() + " đã hết!");
+            }
+
             // Tạo Transition mới
             Transaction transition = new Transaction();
-            transition.setTotal(colect.getQuantity()*colect.getFile().getPrice());
+            transition.setTotal(colect.getQuantity() * colect.getFile().getPrice());
             transition.setFile(colect.getFile()); // nếu Colect có field document
-            transactionService.createTransaction(idAC,colect.getFile().getId(),transition);
+            transactionService.createTransaction(idAC, colect.getFile().getId(), transition);
 
-           
+            file.setQuantity(count);
+            filesRepository.save(file);
             // Cập nhật Colect (nếu cần)
-            colect.setFolder(folder); 
+            colect.setFolder(folder);
             colect.setStatus("Đã thanh toán");
             colect.setUpdateTime(new Date());
             collectionRepository.save(colect);
@@ -144,6 +185,38 @@ public class CollectionServiceImpl implements CollectionService {
     @Override
     public List<Collection> findAllByFolderTransaction(Long accountId) {
         return collectionRepository.findAllByFolderTransaction(accountId);
+    }
+
+    @Override
+    public List<Collection> findAllByFolderTransactionByOrder(Long idF) {
+        return collectionRepository.findAllByFolderTransactionByOrder(idF);
+    }
+
+    @Override
+    public void updateDone(Long idColec, String status) {
+        log.info("status" + status);
+        Collection collection = collectionRepository.findById(idColec)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy Collection với id = " + idColec));
+        collection.setStatus(status);
+
+        if (List.of("Từ chối", "Đã hủy").contains(status)) {
+            transactionService.updateTransaction(collection.getFolder().getAcount().getId(),
+                    collection.getFile().getId(), "HOÀN");
+        } else if (List.of("Đã nhận").contains(status)) {
+            Transaction transaction = new Transaction();
+            transaction.setContent("[NHẬN THANH TOÁN TÀI LIỆU]" + collection.getFile().getAcount().getUsername());
+            transaction.setAcount(collection.getFile().getAcount());
+            transaction.setFile(collection.getFile());
+            transaction.setStatus("NHẬN");
+            transaction.setType("Chưa thống kê");
+            transaction.setTotal(collection.getQuantity() * collection.getFile().getPrice());
+            transactionRepository.save(transaction);
+        } else {
+            transactionService.updateTransaction(collection.getFolder().getAcount().getId(),
+                    collection.getFile().getId(), status);
+        }
+        collectionRepository.save(collection);
+
     }
 
 }

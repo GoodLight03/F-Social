@@ -15,7 +15,7 @@ public interface TransactionService {
 
     List<Transaction> search(String key);
 
-    byte[] generateReport(String status);
+    byte[] generateReport();
 
-    void exportToExcel(String status, HttpServletResponse response) throws IOException;
+    void exportToExcel( HttpServletResponse response) throws IOException;
 }

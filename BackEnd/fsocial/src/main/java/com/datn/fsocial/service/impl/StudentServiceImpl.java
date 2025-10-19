@@ -54,6 +54,7 @@ public class StudentServiceImpl implements StudentService {
         Page page = new Page();
         page.setType("PROFILE");
         page.setName(createStudentRequest.getName());
+        page.setPhone(createStudentRequest.getPhoneNumber());
 
         pageService.createPage(save.getId(), page);
 

@@ -13,9 +13,15 @@ public interface CollectionService {
 
     void update(Long idColec, Long idFodel, Long idF, String status,Integer quantity) ;
 
+    void updateDone(Long idColec, String status) ;
+
     List<Collection> findAllByFolderId(Long folderId);
 
     void updateAfterPayment(Long idAC, String arrColect);
 
     List<Collection> findAllByFolderTransaction(Long accountId);
+
+    List<Collection> findAllByFolderTransactionByOrder( Long idF);
+
+    public boolean checkQuantity(String idColecStr);
 }
