@@ -45,20 +45,22 @@ export class FiledetailComponent implements OnInit {
 
   }
 
+  idAcount=0;
+
   ngOnInit(): void {
 
 
     this.id = this.route.snapshot.params['id'];
     this.getFileById();
     this.getListgetListFodel(this.storageService.getUser().id);
-
+    this.idAcount=this.storageService.getUser().id;
   }
 
   getFileById() {
     this.fileService.getFileId(this.id).subscribe({
       next: res => {
         this.fileDetail = res;
-        console.log("XinCheo:" + this.fileDetail.file);
+        console.log(res);
       }, error: err => {
         console.log(err);
       }

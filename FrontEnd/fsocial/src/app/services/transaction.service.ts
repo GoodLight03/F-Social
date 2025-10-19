@@ -17,6 +17,30 @@ export class TransactionService {
     payment(id: number, money: number, infor: string, user: string) {
         return this.http.get(TRANSACTION_API + "payment/" + id + "/" + money + "/" + infor + "/" + user, { responseType: 'text' });
     }
+
+    getListAllTran(): Observable<any> {
+        return this.http.get(TRANSACTION_API + "all", httpOptions);
+    }
+
+    getListClassroomAllByKey(key: String): Observable<any> {
+        console.log('Key' + key);
+        return this.http.get(TRANSACTION_API + 'search/' + key, httpOptions);
+    }
+
+    exportToExcel() {
+        return this.http.get(TRANSACTION_API + 'export', {
+            responseType: 'blob'
+        });
+    }
+
+    downloadReport(): Observable<ArrayBuffer> {
+    return this.http.get(TRANSACTION_API + 'download', { responseType: 'arraybuffer' });
+  }
+
+
+    //    downFile(): Observable<ArrayBuffer> {
+    //     return this.http.get(TRANSACTION_API + 'download/', { responseType: 'arraybuffer' });
+    //   }
 }
 
 

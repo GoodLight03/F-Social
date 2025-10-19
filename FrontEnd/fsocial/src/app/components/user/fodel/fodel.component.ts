@@ -28,6 +28,8 @@ export class FodelComponent implements OnInit {
 
   idAC=0;
 
+  linktrans=''
+
 
   constructor(private storageService: StorangeService
     , private notificationService: NotificationService
@@ -39,6 +41,11 @@ export class FodelComponent implements OnInit {
 
   ngOnInit(): void {
     this.idAC=this.storageService.getUser().id;
+
+    console.log("ID-AC"+this.idAC);
+
+    this.linktrans='/transaction/' + this.idAC;
+
     this.getListgetListFodel(this.storageService.getUser().id);
 
     this.searchService.keyword$.subscribe(keyword => {

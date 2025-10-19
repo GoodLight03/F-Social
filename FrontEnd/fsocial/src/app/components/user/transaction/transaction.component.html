@@ -10,11 +10,12 @@
                     <p-table [value]="listColect" [rows]="10" [paginator]="false" class="table">
                         <ng-template pTemplate="header">
                             <tr>
-                                <th scope="col">Product</th>
-                                <th scope="col">Prize</th>
-                                <th scope="col">Quantity</th>
-                                <th scope="col">Total</th>
-                                <th scope="col">Edit</th>
+                                <th scope="col">Tên</th>
+                                <th scope="col">Giá</th>
+                                <th scope="col">Số lượng</th>
+                                <th scope="col">Tổng</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Cập nhật</th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-category>
@@ -44,19 +45,29 @@
               'bg-warning text-dark': category.status === 'Đã thanh toán',
               'bg-danger text-light': category.status === 'Đã hủy',
               'bg-secondary text-dark': category.status === 'Khiếu nại',
-              'bg-info text-dark': category.status === 'Đang xử lý',
-              'bg-danger text-light': category.status === 'Từ chối'
+              'bg-info text-dark': category.status === 'Đang giao',
+              'bg-primary text-dark': category.status === 'Đã giao',
+              'bg-dark text-light': category.status === 'Từ chối'
             }">
                                         {{ category.status }}
                                     </span>
                                 </td>
                                 <td>
-                                    <select style="width: 100%;text-align: left; background-color: #eee; border: none;"
-                                        name="role" (change)="update(category)" required class="w-full">
-                                        <option value="Đã nhận">Hủy</option>
+                                    <select *ngIf="['Đã thanh toán', 'Khiếu nại', 'Đang giao','Đã giao'].includes(category.status)"
+                                        style="width: 100%;text-align: left; background-color: #96dfec; border: none; border-radius: 20px;"
+                                        [(ngModel)]="selectF" name="role" (change)="update(category)" required
+                                        class="w-full">
+                                        <option value="Đã hủy">Hủy</option>
                                         <option value="Khiếu nại">Khiếu nại</option>
                                         <option value="Đã nhận">Đã nhận</option>
                                     </select>
+
+                                    <button
+                                        *ngIf="category.file.type === 'PAY' && category.status === 'Đã nhận' && category.file.file" 
+                                        (click)="downloadFileFromStoredString(category.file.file)"
+                                        class="cmn-btn w-100 text-center d-flex justify-content-center align-items-center bg-success text-white">
+                                        <i class="fas fa-download me-2"></i> Download
+                                    </button>
                                 </td>
                             </tr>
                         </ng-template>

@@ -5,8 +5,73 @@
     </a>
 </div>
 
-<p-dialog header="Acount" [(visible)]="displayForm" [modal]="true" [transitionOptions]="'.3s'" [(visible)]="displayForm"
-    *ngIf="displayForm">
+<p-dialog header="Giao dịch" [(visible)]="displayCollect" [modal]="true" [transitionOptions]="'.3s'"
+    *ngIf="displayCollect">
+    <div class="col-xl-12">
+        <form action="" #f="ngForm" (ngSubmit)="onSubmit(f)" style="max-width: 1000px; margin: auto; background-color: #5276b9; padding: 30px;
+         border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+         font-family: Arial, sans-serif; display: flex; gap: 30px;">
+            <div class="table-responsive cart-table">
+                <p-table [value]="listColectTran" [rows]="10" [paginator]="false" class="table">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th scope="col">Thông tin giao hàng</th>
+                            <!-- <th scope="col">Giá</th> -->
+                            <th scope="col">Số lượng</th>
+                            <th scope="col">Tổng</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Cập nhật</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-category>
+                        <tr>
+                            <th scope="row">
+                                <!-- <span class="img-area">
+                                    <img style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px;"
+                                        [src]="category.file.img ? 'data:image/jpg;base64,' + category.file.img : getDefaultImage(category.file.file)"
+                                        alt="image">
+                                </span> -->
+                                <span>{{category.folder.acount.pages[0].name +':'+ category.folder.acount.pages[0].phone +':'+category.folder.acount.address}}</span>
+                            </th>
+                            <!-- <td>{{category.file.price}}</td> -->
+                            <td scope="row">
+                                {{category.quantity}}
+                            </td>
+
+                            <td>{{category.file.price*category.quantity}}</td>
+                            <td>
+                                <span class="badge px-3 py-2 rounded-pill fw-semibold" [ngClass]="{
+              'bg-success text-dark': category.status === 'Đã nhận',
+              'bg-warning text-dark': category.status === 'Đã thanh toán',
+              'bg-danger text-light': category.status === 'Đã hủy',
+              'bg-secondary text-dark': category.status === 'Khiếu nại',
+              'bg-info text-dark': category.status === 'Đang giao',
+              'bg-primary text-dark': category.status === 'Đã giao',
+              'bg-dark text-light': category.status === 'Từ chối'
+            }">
+                                    {{ category.status }}
+                                </span>
+                            </td>
+                            <td >
+                                <select *ngIf="['Đã thanh toán', 'Khiếu nại', 'Đang giao'].includes(category.status)"  [(ngModel)]="selectF"
+                                    style="width: 100%;text-align: left; background-color: #96dfec; border: none; border-radius: 20px;"
+                                    name="role" (change)="updateTran(category)" required class="w-full">
+                                    <option value="Từ chối">Từ chối</option>
+                                    <option value="Đang giao">Đang giao</option>
+                                    <option value="Đã giao">Đã giao</option>
+                                </select>
+
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </form>
+    </div>
+</p-dialog>
+
+<p-dialog header="Thêm tài liệu" [(visible)]="displayForm" [modal]="true" [transitionOptions]="'.3s'"
+    [(visible)]="displayForm" *ngIf="displayForm">
     <form action="" #f="ngForm" (ngSubmit)="onSubmit(f)" style="max-width: 1000px; margin: auto; background-color: #5276b9; padding: 30px;
          border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);
          font-family: Arial, sans-serif; display: flex; gap: 30px;">
@@ -156,8 +221,7 @@
 </p-dialog>
 
 <p-dialog header="Chính Sách Sử Dụng" [(visible)]="displayPolicy" [modal]="true" [closable]="true"
-  [dismissableMask]="true"
-    [style]="{width: '70vw', height: '90vh'}">
+    [dismissableMask]="true" [style]="{width: '70vw', height: '90vh'}">
     <iframe src="assets/Chinh_sach_cong_dong.pdf" width="100%" height="100%" style="border: none;"></iframe>
 </p-dialog>
 
@@ -220,7 +284,8 @@
                                     <div class="d-flex gap-3 align-items-center">
                                         <div class="avatar-item">
                                             <img style="width: 100px; height: 100px; object-fit: cover; border-radius: 6px;"
-                                                [src]="category.img ? 'data:image/jpg;base64,' + category.img : getDefaultImage(category.file)" alt="avatar">
+                                                [src]="category.img ? 'data:image/jpg;base64,' + category.img : getDefaultImage(category.file)"
+                                                alt="avatar">
                                         </div>
                                         <a href="public-profile-post.html" class="text-area"
                                             style="white-space: nowrap;">
@@ -254,6 +319,12 @@
                                             *ngIf="(!category.students || category.students.length === 0)">
                                             <i class="material-symbols-outlined"> delete </i>
                                         </button>
+
+                                        <button pButton pRipple icon="pi pi-pencil" type="button" icon="pi pi-pencil"
+                                            class="p-button-rounded p-button-primary"
+                                            style="background-color:#2f924d; color:white; border:none; border-radius:8px; padding:8px 16px; font-weight:bold;"
+                                            (click)="onTran(category.id)"><i class="material-symbols-outlined"> paid
+                                            </i></button>
                                     </div>
                                 </td>
                             </tr>

@@ -75,7 +75,7 @@
                             </div>
                             <p class="description">{{fileDetail.description}} </p>
                             <p class="description">Số lượng: {{fileDetail.quantity}} </p>
-                            <div class="single-input cart-content my-4">
+                            <div *ngIf="fileDetail.quantity>0" class="single-input cart-content my-4">
                                 <div class="qtySelector px-4 px-3 d-inline-flex align-items-center text-center">
                                     <!-- nút trừ -->
                                     <!-- <i class="fas fa-minus d-center decreaseQty" [class.disabled]="currentQty <= 1"
@@ -98,10 +98,10 @@
                                 </div>
                             </div>
 
-                            <button *ngIf="fileDetail.type !== 'FREE'" (click)="showForm()" [disabled]="quantityError"
+                            <button *ngIf="fileDetail.type !== 'FREE' && fileDetail.acount.id!=idAcount  && fileDetail.quantity>0" (click)="showForm()" [disabled]="quantityError"
                                 class="cmn-btn w-100 text-center d-flex justify-content-center">Thêm vào thư
                                 mục</button>
-                            <button *ngIf="fileDetail.type === 'FREE' && fileDetail.file"
+                            <button *ngIf="fileDetail.type === 'FREE' && fileDetail.file && fileDetail.acount.id!=idAcount"
                                 (click)="downloadFileFromStoredString(fileDetail.file)"
                                 class="cmn-btn w-100 text-center d-flex justify-content-center align-items-center bg-success text-white">
                                 <i class="fas fa-download me-2"></i> Download

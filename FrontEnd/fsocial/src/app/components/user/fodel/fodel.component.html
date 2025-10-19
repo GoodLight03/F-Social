@@ -49,10 +49,10 @@
       <div class="folder-grid">
         <div class="folder-item position-relative" *ngFor="let folder of listfolders" [routerLink]="
                   folder.name === 'Main'
-                  ? '/file'
+                  ? ['/file']
                   : folder.name === 'Transaction'
-                  ? '/transaction/{{idAC}}'
-                  : '/collection'" 
+                  ? linktrans
+                  :  ['/collection']" 
             [ngClass]="{
                 'folder-main': folder.name === 'Main',
                 'folder-transaction': folder.name === 'Transaction'

@@ -199,7 +199,7 @@ export class ColectionComponent implements OnInit {
     this.calculateTotal();
   }
 
-  checkUpdate:boolean=false;
+  checkUpdate: boolean = false;
 
   changeQty(category: any, delta: number) {
     const maxQty = Number(category?.file?.quantity ?? 0);
@@ -211,7 +211,7 @@ export class ColectionComponent implements OnInit {
     category.quantity = current;
 
     console.log('changeQty called, new quantity:', current);
-    this.checkUpdate=true;
+    this.checkUpdate = true;
 
     this.onQuantityChange(category); // cập nhật mảng và log
     this.calculateTotal();
@@ -333,7 +333,7 @@ export class ColectionComponent implements OnInit {
         next: res => {
           this.notificationService.success('Cập nhật thành công')
           this.displayForm = false;
-          this.checkUpdate=false;
+          this.checkUpdate = false;
           this.getListgetListFodel(this.id);
           console.log(res);
         }, error: err => {
@@ -399,15 +399,24 @@ export class ColectionComponent implements OnInit {
   }
 
   payment() {
+    // Kiểm tra cờ "Update" trong storage
+    const updateStatus = this.storageService.getItem("Update");
+
+    // Nếu giá trị là "false" => chặn thanh toán
+    if (updateStatus === "false") {
+      this.notificationService.error("Vui lòng cập nhật thông tin ngân hàng và địa chỉ trước khi thanh toán!");
+      return; 
+    }
+
     const result: string = this.selectedIds.join('_');
     console.log(result);
-    this.transactionService.payment(this.storageService.getUser().id, this.totalAmount,'THANH TOÁN GIAO DỊCH',result).subscribe(
+    this.transactionService.payment(this.storageService.getUser().id, this.totalAmount, 'THANH TOÁN GIAO DỊCH', result).subscribe(
       vnpayUrl => {
         // Xử lý kết quả trả về từ phương thức Spring Boot
         window.location.href = vnpayUrl; // Chuyển hướng đến URL trả về từ phương thức Spring Boot
       },
-      error => {
-        console.log(error); // Xử lý lỗi nếu có
+      err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
       }
     );
   }

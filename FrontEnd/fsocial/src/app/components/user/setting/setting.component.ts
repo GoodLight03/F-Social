@@ -70,9 +70,15 @@ export class SettingComponent implements OnInit {
         next: res => {
           this.getUser();
           this.notificationService.success('Cập nhật thành công')
-          this.registerForm.password=null;
-          this.registerForm.passwordnew=null;
-          this.registerForm.passwordrepeat=null;
+          this.registerForm.password = null;
+          this.registerForm.passwordnew = null;
+          this.registerForm.passwordrepeat = null;
+
+          if (bankName?.trim() && bankNumber?.trim() && address?.trim()) {
+            this.storageService.saveItem("Update", "true");
+          } else {
+            this.storageService.saveItem("Update", "false");
+          }
         }, error: err => {
           this.notificationService.error('Mật khẩu cũ sai')
         }

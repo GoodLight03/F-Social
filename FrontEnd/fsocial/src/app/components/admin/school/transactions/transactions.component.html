@@ -1,1 +1,120 @@
-<p>transactions works!</p>
+<div class="row cus-mar friend-request">
+    <div class="col-xl-12">
+        <div class="single-box text-start p-5">
+            <div class="table-responsive">
+
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="title-area">
+                        <h6>Danh sách giao dịch</h6>
+                    </div>
+
+                    <div class="btn-group d-flex gap-2">
+                        <!-- Nút Export Excel -->
+                        <button class="btn btn-success d-flex align-items-center gap-2" (click)="downloadExcel()">
+                            <i class="fa fa-file-excel-o" aria-hidden="true"></i>
+                            <span>Export Excel</span>
+                        </button>
+
+                        <!-- Nút Export PDF -->
+                        <button class="btn btn-warning d-flex align-items-center gap-2 text-white"
+                            (click)="viewReport()">
+                            <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
+                            <span>Export PDF</span>
+                        </button>
+                    </div>
+
+                </div>
+                <p-card>
+                    <p-table [value]="listTran" [rows]="10" [paginator]="true">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                            <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
+                                        </div>
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Mã giao dịch</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                            <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
+                                        </div>
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Tên ngân hàng</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                            <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
+                                        </div>
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Số tài khoản</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                            <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
+                                        </div>
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Số tiền</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                            <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
+                                        </div>
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Trạng thái</p>
+                                        </a>
+                                    </div>
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-category>
+                            <tr>
+                                <th scope="row">
+
+
+                                    <p class="blocked">{{category.id}}</p>
+
+                                </th>
+                                <td>
+                                    <p class="blocked">{{category.acount.bankName}}</p>
+                                </td>
+                                <td>
+                                    <p class="blocked">{{category.acount.bankNumber}}</p>
+                                </td>
+                                <td>
+                                    <p class="blocked">{{category.total}}</p>
+                                </td>
+                                <td>
+                                    <span class="badge px-3 py-2 rounded-pill fw-semibold" [ngClass]="{
+              'bg-success text-dark': category.status === 'NHẬN',
+              'bg-warning text-dark': category.status === 'Đã thanh toán',
+              'bg-danger text-light': category.status === 'HOÀN',
+              'bg-secondary text-dark': category.status === 'Khiếu nại',
+              'bg-info text-dark': category.status === 'Đang giao',
+              'bg-primary text-dark': category.status === 'Đã giao',
+              'bg-dark text-light': category.status === 'Từ chối'
+            }">
+                                        {{ category.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </p-card>
+            </div>
+        </div>
+    </div>
+</div>

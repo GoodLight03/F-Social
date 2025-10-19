@@ -46,6 +46,15 @@ export class CollectionService {
 
     }
 
+    updateDone(idColec: number,status:string): Observable<any> {
+        const formData = new FormData();
+        formData.append('idColec', idColec.toString());
+        formData.append('status', status.toString());
+        return this.http.put(COLLECTION_API + 'updatedone', formData);
+        //return this.http.put(LECTURER_API + 'update/'+id, {description}, httpOptions);
+
+    }
+
     deleteCollect(id: Number): Observable<any> {
         return this.http.delete(COLLECTION_API + 'delete/' + id, httpOptions);
         //return this.http.get(LECTURER_API + 'delete/' + id, httpOptions);
@@ -57,5 +66,9 @@ export class CollectionService {
 
     getTransactionACId(id: number): Observable<any> {
         return this.http.get(COLLECTION_API + "transaction/" + id, httpOptions);
+    }
+
+    getTransactionFileId(id: number): Observable<any> {
+        return this.http.get(COLLECTION_API + "transactionorder/" + id, httpOptions);
     }
 }

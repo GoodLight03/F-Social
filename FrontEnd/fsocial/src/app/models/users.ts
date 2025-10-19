@@ -1,7 +1,9 @@
 export class Users {
     public id: number;
     public username: string;
-    public mobileNumber: string;
+    public address: string;
+    public bankName: string;
+    public bankNumber: string;
     public email : string;
     public password: string;
     public roles : string[];
@@ -12,11 +14,13 @@ export class Users {
     public exp : number;
     
   
-    constructor(id?: number,username?: string, mobileNumber?: string, email?: string,  password?: string,roles?: [],role?: string, 
+    constructor(id?: number,username?: string, bankName?: string,bankNumber?: string,address?: string, email?: string,  password?: string,roles?: [],role?: string, 
         authorities?:string,statusMsg?:string, authStatus?:string, exp? : number){
           this.id = id || 0;
           this.username = username || '';
-          this.mobileNumber = mobileNumber || '';
+          this.address = address || '';
+          this.bankName = bankName || '';
+          this.bankNumber = bankNumber || '';
           this.email = email || '';
           this.password = password || '';
           this.roles = roles || [];

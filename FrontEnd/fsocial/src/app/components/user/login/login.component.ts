@@ -179,28 +179,28 @@ export class LoginComponent implements OnDestroy, OnInit {
     });
   }
 
-//   validateUserBeforeLogin() {
-//   if (!this.model.username || !this.model.password) {
-//     this.notificationService.error('Vui lòng nhập đủ thông tin!');
-//     return;
-//   }
+  //   validateUserBeforeLogin() {
+  //   if (!this.model.username || !this.model.password) {
+  //     this.notificationService.error('Vui lòng nhập đủ thông tin!');
+  //     return;
+  //   }
 
-//   // 🔹 B1: Kiểm tra tài khoản
-//   this.authService.validateUser(this.model).subscribe({
-//     next: (response) => {
-//       const body = response.body as any;
+  //   // 🔹 B1: Kiểm tra tài khoản
+  //   this.authService.validateUser(this.model).subscribe({
+  //     next: (response) => {
+  //       const body = response.body as any;
 
-//       if (body.valid) {
-//         // Nếu hợp lệ, gọi tiếp hàm login để lấy JWT
-//         this.doLogin();
-//       }
-//     },
-//     error: (error) => {
-//       const msg = error.error?.error || 'Đăng nhập thất bại!';
-//       this.notificationService.error(msg);
-//     }
-//   });
-// }
+  //       if (body.valid) {
+  //         // Nếu hợp lệ, gọi tiếp hàm login để lấy JWT
+  //         this.doLogin();
+  //       }
+  //     },
+  //     error: (error) => {
+  //       const msg = error.error?.error || 'Đăng nhập thất bại!';
+  //       this.notificationService.error(msg);
+  //     }
+  //   });
+  // }
 
 
 
@@ -216,7 +216,7 @@ export class LoginComponent implements OnDestroy, OnInit {
         //window.localStorage.setItem("Authorization", responseData.headers.get('Authorization')!);
 
         console.log('jwt:' + responseData.headers.get('Authorization'));
-        
+
         this.model = <any>responseData.body;
         console.log(this.model);
         const decodedToken: Users = jwtDecode(responseData.headers.get('Authorization')!);
@@ -246,6 +246,16 @@ export class LoginComponent implements OnDestroy, OnInit {
         this.isLoginFailed = false;
         this.roles = this.storageService.getUser().roles;
         this.enable = this.storageService.getUser().enabled;
+
+        if (
+          (!this.storageService.getUser().bankName || this.storageService.getUser().bankName.trim() === '') &&
+          (!this.storageService.getUser().bankNumber || this.storageService.getUser().bankNumber.trim() === '') &&
+          (!this.storageService.getUser().address || this.storageService.getUser().address.trim() === '')) {
+            this.storageService.saveItem("Update","false");
+        }
+
+
+
         if (this.enable == true) {
           this.getPage();
           this.acountService.updatejoin(this.model.username, false).subscribe({

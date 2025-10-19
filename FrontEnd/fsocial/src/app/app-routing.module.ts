@@ -38,6 +38,8 @@ import { FileComponent } from './components/user/file/file.component';
 import { ColectionComponent } from './components/user/colection/colection.component';
 import { FilesComponent } from './components/admin/school/files/files.component';
 import { FiledetailComponent } from './components/user/filedetail/filedetail.component';
+import { TransactionComponent } from './components/user/transaction/transaction.component';
+import { TransactionsComponent } from './components/admin/school/transactions/transactions.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -109,7 +111,7 @@ const routes: Routes = [
         data: { expectedRole: ['ROLE_STUDENT'] }
       },
       {
-        path: 'transaction/:id', component: TransformStream,
+        path: 'transaction/:id', component: TransactionComponent,
       },
       {
         path: 'collection/:id', component: ColectionComponent,
@@ -152,7 +154,10 @@ const routes: Routes = [
       },
       {
         path: 'files', component: FilesComponent,
-      }
+      },
+      {
+        path: 'transactions', component: TransactionsComponent,
+      },
     ]
   },
   {
