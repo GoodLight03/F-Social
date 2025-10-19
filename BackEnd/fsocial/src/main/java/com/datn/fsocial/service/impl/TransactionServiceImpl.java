@@ -2,6 +2,7 @@ package com.datn.fsocial.service.impl;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Date;
@@ -9,6 +10,9 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Contract;
 import org.springframework.stereotype.Service;
@@ -20,6 +24,7 @@ import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.TransactionRepository;
 import com.datn.fsocial.service.TransactionService;
 import com.itextpdf.text.BaseColor;
+import com.itextpdf.text.Chunk;
 import com.itextpdf.text.Document;
 import com.itextpdf.text.DocumentException;
 import com.itextpdf.text.FontFactory;
@@ -44,6 +49,7 @@ import com.itextpdf.text.pdf.PdfPTable;
 import com.itextpdf.text.pdf.PdfWriter;
 
 import java.io.OutputStream;
+import java.text.SimpleDateFormat;
 
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -93,123 +99,108 @@ public class TransactionServiceImpl implements TransactionService {
         return transactionRepository.searchByKeyword(key);
     }
 
-    // @Override
+    @Override
     // public byte[] generateReport() {
-
     // try {
     // List<Transaction> tranList = transactionRepository.findByStatusAndType();
 
-    // if (!tranList.isEmpty()) {
+    // if (tranList.isEmpty()) {
+    // throw new BadRequestException("Không có giao dịch nào để thống kê!");
+    // }
 
-    // String data = "Thống kê giao dịch";
-    // Date date = new Date();
-
-    // Document document = new Document();
-    // // String filePath = "D:\\Angular\\" + fileName + ".pdf";
-    // // PdfWriter.getInstance(document, new FileOutputStream(filePath));
-    // // Tạo một ByteArrayOutputStream để ghi dữ liệu PDF vào bộ đệm
+    // // Tạo tài liệu PDF
     // ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    // Document document = new Document(PageSize.A4, 36, 36, 36, 36);
     // PdfWriter.getInstance(document, baos);
     // document.open();
-    // setRactangleInPdf(document);
 
-    // Paragraph chunk = new Paragraph("Bill In Month", getFont("Header"));
-    // chunk.setAlignment(Element.ALIGN_CENTER);
-    // document.add(chunk);
+    // // ===== HEADER =====
+    // Paragraph title = new Paragraph("BÁO CÁO THỐNG KÊ GIAO DỊCH\n\n",
+    // getFont("Header"));
+    // title.setAlignment(Element.ALIGN_CENTER);
+    // document.add(title);
 
-    // Paragraph paragraph = new Paragraph(data + "\n \n", getFont("Data"));
-    // document.add(paragraph);
+    // Paragraph info = new Paragraph(
+    // "Ngày lập báo cáo: " + new java.text.SimpleDateFormat("dd/MM/yyyy
+    // HH:mm").format(new Date())
+    // + "\nTổng số giao dịch: " + tranList.size() + "\n\n",
+    // getFont("Data"));
+    // info.setAlignment(Element.ALIGN_LEFT);
+    // document.add(info);
 
-    // PdfPTable table = new PdfPTable(3);
+    // // ===== TABLE =====
+    // PdfPTable table = new PdfPTable(6); // 6 cột
     // table.setWidthPercentage(100);
+    // table.setSpacingBefore(10f);
+    // table.setSpacingAfter(10f);
+    // table.setWidths(new float[] { 2f, 3f, 3f, 5f, 2.5f, 2.5f });
+
     // addTableHeader(table);
 
     // long total = 0;
-
     // for (Transaction transaction : tranList) {
     // addRows(table, transaction);
     // total += transaction.getTotal();
-    // document.add(table);
     // }
 
-    // Paragraph footer = new Paragraph("Total :" + total + "\n"
-    // + "Thank you for visiting. Please visit again!!", getFont("Data"));
+    // // Hàng tổng cộng
+    // PdfPCell totalCell = new PdfPCell(new Phrase("Tổng cộng", getFont("Bold")));
+    // totalCell.setColspan(4);
+    // totalCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
+    // totalCell.setBackgroundColor(BaseColor.LIGHT_GRAY);
+    // table.addCell(totalCell);
+
+    // PdfPCell totalValueCell = new PdfPCell(new Phrase(String.format("%,.0f",
+    // (double) total), getFont("Bold")));
+    // totalValueCell.setColspan(2);
+    // totalValueCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+    // table.addCell(totalValueCell);
+
+    // document.add(table);
+
+    // // ===== FOOTER =====
+    // Paragraph footer = new Paragraph(
+    // "\nBáo cáo được tạo tự động bởi hệ thống Quản lý giao dịch.\nCảm ơn bạn đã sử
+    // dụng dịch vụ!",
+    // getFont("Italic"));
+    // footer.setAlignment(Element.ALIGN_CENTER);
     // document.add(footer);
 
-    // document.close();
-
-    // byte[] pdfContent = baos.toByteArray();
-    // baos.close();
-    // return pdfContent;
-    // // return fileName;
-    // } else {
-    // throw new BadRequestException("Bill not found for id: " );
+    // // ✅ Đọc font từ classpath
+    // InputStream fontStream =
+    // getClass().getResourceAsStream("/fonts/DejaVuSans.ttf");
+    // if (fontStream == null) {
+    // throw new RuntimeException("Không tìm thấy font trong resources/fonts!");
     // }
+
+    // BaseFont baseFont = BaseFont.createFont(
+    // "fonts/DejaVuSans.ttf",
+    // BaseFont.IDENTITY_H,
+    // BaseFont.EMBEDDED,
+    // true,
+    // fontStream.readAllBytes(),
+    // null
+    // );
+    // Font font = new Font(baseFont, 14, Font.NORMAL, BaseColor.BLACK);
+
+    // // ✅ Thêm text có dấu
+    // document.add(new Paragraph("Báo cáo tiếng Việt: Đặng Văn Cường – Hoàn tất!",
+    // font));
+    // document.add(new Paragraph("Cảm ơn bạn đã sử dụng dịch vụ!", font));
+
+    // document.add(new Paragraph("Báo cáo tiếng Việt: Đặng Văn Cường – Hoàn tất!",
+    // font));
+    // document.add(new Paragraph("Cảm ơn bạn đã sử dụng dịch vụ!", font));
+
+    // document.close();
+    // return baos.toByteArray();
+
     // } catch (Exception e) {
-    // log.info(e.getMessage());
+    // log.error("Error generating report: {}", e.getMessage());
     // return new byte[0];
     // }
-    // //return new byte[0];
     // }
 
-    // private void addRows(PdfPTable table, Transaction transaction) {
-    // // log.info(maintenance.getName());
-    // table.addCell(String.valueOf(transaction.getId()));
-    // table.addCell((String) transaction.getAcount().getBankName());
-    // table.addCell((String) transaction.getAcount().getBankNumber());
-    // table.addCell((String) "THANH TOAN GIAO DICH TAI LIEU:" +
-    // transaction.getAcount().getUsername());
-    // table.addCell((String) transaction.getTotal().toString());
-    // table.addCell((String) transaction.getStatus());
-
-    // }
-
-    // private void addTableHeader(PdfPTable table) {
-    // Stream.of("Mã giao dịch", "Tên ngân hàng", "Số tài khoản","Nội dung","Số
-    // tiền","Trạng thái")
-    // .forEach(columTitle -> {
-    // PdfPCell header = new PdfPCell();
-    // header.setBackgroundColor(BaseColor.LIGHT_GRAY);
-    // header.setBorderWidth(2);
-    // header.setBorderColor(BaseColor.BLACK);
-    // header.setPhrase(new Phrase(columTitle));
-    // header.setBackgroundColor(BaseColor.YELLOW);
-    // header.setHorizontalAlignment(Element.ALIGN_CENTER);
-    // header.setVerticalAlignment(Element.ALIGN_CENTER);
-    // table.addCell(header);
-    // });
-    // }
-
-    // private Font getFont(String type) {
-    // switch (type) {
-    // case "Header":
-    // Font heaFont = FontFactory.getFont(FontFactory.HELVETICA_BOLDOBLIQUE, 18,
-    // BaseColor.BLACK);
-    // heaFont.setStyle(Font.BOLD);
-    // return heaFont;
-    // // break;
-    // case "Data":
-    // Font heaFontDT = FontFactory.getFont(FontFactory.TIMES_ROMAN, 11,
-    // BaseColor.BLACK);
-    // heaFontDT.setStyle(Font.BOLD);
-    // return heaFontDT;
-    // default:
-    // return new Font();
-    // }
-    // }
-
-    // private void setRactangleInPdf(Document document) throws DocumentException {
-    // Rectangle rect = new Rectangle(577, 825, 18, 15);
-    // rect.enableBorderSide(1);
-    // rect.enableBorderSide(2);
-    // rect.enableBorderSide(4);
-    // rect.enableBorderSide(8);
-    // rect.setBorderColor(BaseColor.BLACK);
-    // rect.setBorderWidth(1);
-    // document.add(rect);
-    // }
-
-    @Override
     public byte[] generateReport() {
         try {
             List<Transaction> tranList = transactionRepository.findByStatusAndType();
@@ -218,57 +209,115 @@ public class TransactionServiceImpl implements TransactionService {
                 throw new BadRequestException("Không có giao dịch nào để thống kê!");
             }
 
-            // Tạo tài liệu PDF
+            // ===== TẠO TÀI LIỆU PDF =====
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             Document document = new Document(PageSize.A4, 36, 36, 36, 36);
             PdfWriter.getInstance(document, baos);
             document.open();
 
+            // ===== LOAD FONT CHUNG (DejaVuSans) =====
+            InputStream fontStream = getClass().getResourceAsStream("/fonts/DejaVuSans.ttf");
+            if (fontStream == null) {
+                throw new RuntimeException("Không tìm thấy font DejaVuSans trong resources/fonts/");
+            }
+            byte[] fontBytes = fontStream.readAllBytes();
+            BaseFont baseFont = BaseFont.createFont(
+                    "DejaVuSans.ttf",
+                    BaseFont.IDENTITY_H,
+                    BaseFont.EMBEDDED,
+                    true,
+                    fontBytes,
+                    null);
+
+            // ===== CÁC KIỂU FONT =====
+            Font fontHeader = new Font(baseFont, 16, Font.BOLD, BaseColor.BLACK);
+            Font fontBold = new Font(baseFont, 11, Font.BOLD, BaseColor.BLACK);
+            Font fontNormal = new Font(baseFont, 11, Font.NORMAL, BaseColor.BLACK);
+            Font fontItalic = new Font(baseFont, 10, Font.ITALIC, BaseColor.GRAY);
+
             // ===== HEADER =====
-            Paragraph title = new Paragraph("BÁO CÁO THỐNG KÊ GIAO DỊCH\n\n", getFont("Header"));
+            Paragraph title = new Paragraph("BÁO CÁO ĐỐI SOÁT GIAO DỊCH THANH TOÁN\n\n", fontHeader);
             title.setAlignment(Element.ALIGN_CENTER);
             document.add(title);
 
-            Paragraph info = new Paragraph(
-                    "Ngày lập báo cáo: " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new Date())
-                            + "\nTổng số giao dịch: " + tranList.size() + "\n\n",
-                    getFont("Data"));
+            Paragraph platformInfo = new Paragraph("NỀN TẢNG F-SOCIAL\n------------------------------\n\n", fontBold);
+            platformInfo.setAlignment(Element.ALIGN_CENTER);
+            document.add(platformInfo);
+
+            Paragraph info = new Paragraph();
             info.setAlignment(Element.ALIGN_LEFT);
+
+            // các dòng thông tin
+            info.add(new Chunk("Ngày lập báo cáo: ", fontBold));
+            info.add(new Chunk(new SimpleDateFormat("dd/MM/yyyy HH:mm").format(new Date()) + "\n", fontNormal));
+
+            info.add(new Chunk("Tổng số giao dịch: ", fontBold));
+            info.add(new Chunk(tranList.size() + "\n", fontNormal));
+
+            info.add(new Chunk("Phương thức thanh toán: ", fontBold));
+            info.add(new Chunk("Chuyển khoản ngân hàng\n", fontNormal));
+
+            info.add(new Chunk("Ngân hàng thụ hưởng: ", fontBold));
+            info.add(new Chunk("Vietcombank – STK 0123456789 – F-SOCIAL PLATFORM\n", fontNormal));
+
+            info.add(new Chunk("Người lập báo cáo: ", fontBold));
+            info.add(new Chunk("Hệ thống F-SOCIAL (tự động)\n\n", fontNormal));
+
+            info.add(new Chunk("Ghi chú: ", fontBold));
+            info.add(new Chunk(
+                    "Báo cáo được tạo tự động từ hệ thống, dùng cho mục đích đối soát và thanh toán với ngân hàng.\n\n",
+                    fontNormal));
+
             document.add(info);
 
             // ===== TABLE =====
-            PdfPTable table = new PdfPTable(6); // 6 cột
+            PdfPTable table = new PdfPTable(6);
             table.setWidthPercentage(100);
             table.setSpacingBefore(10f);
             table.setSpacingAfter(10f);
             table.setWidths(new float[] { 2f, 3f, 3f, 5f, 2.5f, 2.5f });
 
-            addTableHeader(table);
+            // Header table
+            Stream.of("Mã giao dịch", "Tên ngân hàng", "Số tài khoản", "Nội dung", "Số tiền", "Trạng thái")
+                    .forEach(col -> {
+                        PdfPCell headerCell = new PdfPCell(new Phrase(col, fontBold));
+                        headerCell.setBackgroundColor(BaseColor.YELLOW);
+                        headerCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+                        headerCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+                        headerCell.setPadding(5);
+                        table.addCell(headerCell);
+                    });
 
             long total = 0;
-            for (Transaction transaction : tranList) {
-                addRows(table, transaction);
-                total += transaction.getTotal();
+            for (Transaction t : tranList) {
+                table.addCell(new Phrase(String.valueOf(t.getId()), fontNormal));
+                table.addCell(new Phrase(t.getAcount().getBankName(), fontNormal));
+                table.addCell(new Phrase(t.getAcount().getBankNumber(), fontNormal));
+                table.addCell(new Phrase("THANH TOÁN GIAO DỊCH TÀI LIỆU: " + t.getAcount().getUsername(), fontNormal));
+                table.addCell(new Phrase(String.format("%,.0f", (double) t.getTotal()), fontNormal));
+                table.addCell(new Phrase(t.getStatus(), fontNormal));
+                total += t.getTotal();
             }
 
             // Hàng tổng cộng
-            PdfPCell totalCell = new PdfPCell(new Phrase("Tổng cộng", getFont("Bold")));
-            totalCell.setColspan(4);
-            totalCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
-            totalCell.setBackgroundColor(BaseColor.LIGHT_GRAY);
-            table.addCell(totalCell);
+            PdfPCell totalLabel = new PdfPCell(new Phrase("Tổng cộng", fontBold));
+            totalLabel.setColspan(4);
+            totalLabel.setHorizontalAlignment(Element.ALIGN_RIGHT);
+            totalLabel.setBackgroundColor(BaseColor.LIGHT_GRAY);
+            table.addCell(totalLabel);
 
-            PdfPCell totalValueCell = new PdfPCell(new Phrase(String.format("%,.0f", (double) total), getFont("Bold")));
-            totalValueCell.setColspan(2);
-            totalValueCell.setHorizontalAlignment(Element.ALIGN_CENTER);
-            table.addCell(totalValueCell);
+            PdfPCell totalValue = new PdfPCell(new Phrase(String.format("%,.0f", (double) total), fontBold));
+            totalValue.setColspan(2);
+            totalValue.setHorizontalAlignment(Element.ALIGN_CENTER);
+            totalValue.setBackgroundColor(BaseColor.LIGHT_GRAY);
+            table.addCell(totalValue);
 
             document.add(table);
 
             // ===== FOOTER =====
             Paragraph footer = new Paragraph(
-                    "\nBáo cáo được tạo tự động bởi hệ thống Quản lý giao dịch.\nCảm ơn bạn đã sử dụng dịch vụ!",
-                    getFont("Italic"));
+                    "\nBáo cáo được tạo tự động bởi hệ thống F-SOCIAL.\nCảm ơn bạn đã sử dụng dịch vụ!",
+                    fontItalic);
             footer.setAlignment(Element.ALIGN_CENTER);
             document.add(footer);
 
@@ -276,67 +325,12 @@ public class TransactionServiceImpl implements TransactionService {
             return baos.toByteArray();
 
         } catch (Exception e) {
-            log.error("Error generating report: {}", e.getMessage());
+            log.error("Error generating report: {}", e.getMessage(), e);
             return new byte[0];
         }
     }
 
-    private void addTableHeader(PdfPTable table) {
-        Stream.of("Mã giao dịch", "Tên ngân hàng", "Số tài khoản", "Nội dung", "Số tiền", "Trạng thái")
-                .forEach(title -> {
-                    PdfPCell header = new PdfPCell();
-                    // header.setPhrase(new Phrase(title, getFont("Bold")));
-                    header.setPhrase(new Phrase(title, getFont("Bold")));
-                    header.setBackgroundColor(BaseColor.YELLOW);
-                    header.setHorizontalAlignment(Element.ALIGN_CENTER);
-                    header.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                    header.setPadding(5);
-                    table.addCell(header);
-                });
-    }
 
-    private void addRows(PdfPTable table, Transaction t) {
-        table.addCell(String.valueOf(t.getId()));
-        table.addCell(t.getAcount().getBankName());
-        table.addCell(t.getAcount().getBankNumber());
-        table.addCell("THANH TOÁN GIAO DỊCH TÀI LIỆU: " + t.getAcount().getUsername());
-        table.addCell(String.format("%,.0f", (double) t.getTotal()));
-        table.addCell(t.getStatus());
-    }
-
-    private Font getFont(String type) {
-        try {
-            InputStream fontStream = getClass().getClassLoader().getResourceAsStream("fonts/arial-unicode-ms.ttf");
-            if (fontStream == null) {
-                throw new FileNotFoundException("Không tìm thấy font trong resources/fonts/");
-            }
-
-            byte[] fontBytes = fontStream.readAllBytes();
-            BaseFont baseFont = BaseFont.createFont(
-                    "arial-unicode-ms.ttf",
-                    BaseFont.IDENTITY_H,
-                    BaseFont.EMBEDDED,
-                    true,
-                    fontBytes,
-                    null);
-
-            switch (type) {
-                case "Header":
-                    return new Font(baseFont, 16, Font.BOLD, BaseColor.BLACK);
-                case "Bold":
-                    return new Font(baseFont, 11, Font.BOLD, BaseColor.BLACK);
-                case "Italic":
-                    return new Font(baseFont, 10, Font.ITALIC, BaseColor.GRAY);
-                case "Data":
-                    return new Font(baseFont, 11, Font.NORMAL, BaseColor.BLACK);
-                default:
-                    return new Font(baseFont, 11, Font.NORMAL, BaseColor.BLACK);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            return new Font(Font.FontFamily.HELVETICA, 11, Font.NORMAL, BaseColor.BLACK);
-        }
-    }
 
     @Override
     public void exportToExcel(HttpServletResponse response) throws IOException {
@@ -357,9 +351,9 @@ public class TransactionServiceImpl implements TransactionService {
 
         int rowNum = 1;
         List<Transaction> tranList = transactionRepository.findByStatusAndType();
-        // if (tranList == null || tranList.isEmpty()) {
-        // throw new BadRequestException("Hiện tại chưa có thống kê mới!");
-        // }
+        if (tranList == null || tranList.isEmpty()) {
+        throw new BadRequestException("Hiện tại chưa có thống kê mới!");
+        }
 
         for (Transaction object : transactionRepository.findByStatusAndType()) {
 
@@ -371,11 +365,10 @@ public class TransactionServiceImpl implements TransactionService {
             row.createCell(4).setCellValue(object.getTotal());
             row.createCell(5).setCellValue(object.getStatus());
 
-            // object.setType("Đã thống kê");
-            // transactionRepository.save(object);
+            object.setType("Đã thống kê");
+            transactionRepository.save(object);
         }
 
-        // Thiết lập các thuộc tính của phản hồi HTTP
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition", "attachment; filename=object_data.xlsx");
 
