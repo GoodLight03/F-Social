@@ -40,10 +40,17 @@ export class TransactionsComponent implements OnInit {
     });
   }
 
+  canDoisoat:boolean=false;
   getListgetLististgetListClass() {
     this.transaction.getListAllTran().subscribe({
       next: res => {
         this.listTran = res;
+
+        const countUnstat = this.listTran.filter((t: any) => t.type === 'Chưa thống kê' && (t.status === 'HOÀN' || t.status === 'NHẬN')).length;
+
+        console.log("Số giao dịch chưa thống kê:", countUnstat);
+        this.canDoisoat = countUnstat > 0;
+
         console.log(res);
       }, error: err => {
         console.log(err);
@@ -70,16 +77,8 @@ export class TransactionsComponent implements OnInit {
   }
 
   downloadExcel() {
-    // this.transaction.exportToExcel().subscribe((data: Blob) => {
-    //   const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    //   const url = window.URL.createObjectURL(blob);
-    //   const a = document.createElement('a');
-    //   a.href = url;
-    //   a.download = `transaction_${status}.xlsx`;
-    //   a.click();
-    //   window.URL.revokeObjectURL(url);
-    // });
-
+    this.canDoisoat=false;
+    this.isPdfGenerated=false;
     this.transaction.exportToExcel().subscribe({
       next: (data: Blob) => {
         const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -96,16 +95,19 @@ export class TransactionsComponent implements OnInit {
     });
   }
 
+  isPdfGenerated = false;
+
   viewReport(): void {
+    this.isPdfGenerated = true;
     this.transaction.downloadReport().subscribe({
       next: (response: ArrayBuffer) => {
         const blob = new Blob([response], { type: 'application/pdf' });
         const fileURL = URL.createObjectURL(blob);
 
-        // 👉 Xem online trực tiếp
+        // Xem online trực tiếp
         window.open(fileURL);
 
-        // 👉 Hoặc nếu muốn tải về thì bỏ comment:
+        // Hoặc nếu muốn tải về thì bỏ comment:
         // const a = document.createElement('a');
         // a.href = fileURL;
         // a.download = 'Thong_Ke_Giao_Dich.pdf';
@@ -113,6 +115,20 @@ export class TransactionsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Lỗi khi tải báo cáo:', err);
+      }
+    });
+  }
+
+  confim() {
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn đã chắc chắn đã đối soát và kiểm chứng các thông tin chưa?`,
+    }).subscribe(result => {
+      if (result) {
+        this.notificationService.info('Hệ thống đang xử lý, vui lòng chờ!');
+        this.downloadExcel();
+      } else {
+        console.log('Cancel khóa');
       }
     });
   }
