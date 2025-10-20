@@ -113,4 +113,15 @@ export class PageService {
   getPagesByAccountTypeccountTypeBlocck(idAc: string, type: string): Observable<any> {
     return this.http.get(PAGE_API + 'block?idAc=' + idAc + '&type=' + type, httpOptions);
   }
+
+  createPages(id:number,formData: FormData): Observable<any> {
+    // Không cần set Content-Type vì HttpClient sẽ tự đặt boundary khi là FormData
+    return this.http.post(PAGE_API + 'create/'+id, formData);
+  }
+
+
+  updatePages(id: number, formData: FormData): Observable<any> {
+    return this.http.put(PAGE_API + 'update/' + id, formData);
+  }
+
 }

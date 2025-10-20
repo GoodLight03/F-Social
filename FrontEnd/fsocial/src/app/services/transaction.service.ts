@@ -34,13 +34,14 @@ export class TransactionService {
     }
 
     downloadReport(): Observable<ArrayBuffer> {
-    return this.http.get(TRANSACTION_API + 'download', { responseType: 'arraybuffer' });
-  }
+        return this.http.get(TRANSACTION_API + 'download', { responseType: 'arraybuffer' });
+    }
 
-
-    //    downFile(): Observable<ArrayBuffer> {
-    //     return this.http.get(TRANSACTION_API + 'download/', { responseType: 'arraybuffer' });
-    //   }
+    importExcel(file: File) {
+        const formData = new FormData();
+        formData.append('file', file);
+        return this.http.post(TRANSACTION_API + 'importexcel', formData, { responseType: 'text' });
+    }
 }
 
 

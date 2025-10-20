@@ -8,15 +8,15 @@
     <span class="loader"></span>
 </div>
 <app-menu></app-menu>
-<p-dialog header="Báo cáo" [(visible)]="displayForm" [style]="{width: '30vw'}" [modal]="true" [transitionOptions]="'.3s'"
-    style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+<p-dialog header="Báo cáo" [(visible)]="displayFormF" [style]="{width: '30vw'}" [modal]="true"
+    [transitionOptions]="'.3s'" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
          background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); 
-         z-index: 999; display: flex; align-items: center; justify-content: center;" *ngIf="displayForm">
-    <form action="" #f="ngForm" (ngSubmit)="onSubmit(f)"
+         z-index: 999; display: flex; align-items: center; justify-content: center;" *ngIf="displayFormF">
+    <form action="" #f="ngForm" (ngSubmit)="onSubmitF(f)"
         style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
         <div class="p-field">
             <label for="username">Nội dung báo cáo: </label>
-            <textarea type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.name" name="name"
+            <textarea type="text" pInputText class="w-full mt-2" [(ngModel)]="registerFormF.name" name="name"
                 pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #name="ngModel" required></textarea>
             <div *ngIf="name.invalid && name.touched" class="error-box">
                 Nội dung báo cáo không hợp lệ: không được rỗng và không chứa ký tự đặc biệt
@@ -29,7 +29,7 @@
                 mới</button>
             <!-- <button type="submit" pButton  *ngIf="onUpdate">Cập nhật</button> -->
             <button [disabled]="f.invalid" pButton type="button" class="p-button-danger ml-3"
-                (click)="displayForm=false"
+                (click)="displayFormF=false"
                 style="background-color: #ef5350; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; margin-left: 12px;"
                 onmouseover="this.style.backgroundColor='#e53935'"
                 onmouseout="this.style.backgroundColor='#ef5350'">Hủy</button>
@@ -64,9 +64,14 @@
                                 </div>
                             </div>
                             <div class="btn-item d-center gap-3">
-                                <a href="#" class="cmn-btn d-center gap-1" *ngIf="myself">
+                                <a style="cursor: pointer;" class="cmn-btn d-center gap-1" *ngIf="myself">
                                     <i class="material-symbols-outlined mat-icon fs-2"> edit_note </i>
-                                    Sửa thông tin  
+                                    Sửa thông tin
+                                </a>
+                                <a style="cursor: pointer;" class="cmn-btn d-center gap-1" *ngIf="myself"
+                                    (click)="showForm()">
+                                    <i class="material-symbols-outlined mat-icon"> add </i>
+                                    Tạo trang
                                 </a>
                                 <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="!myself && !follower"
                                     (click)="follow(true)">
@@ -90,7 +95,8 @@
                                     </button>
                                     <ul class="dropdown-menu p-4 pt-2">
                                         <li>
-                                            <a class="droplist d-flex align-items-center gap-2" (click)="showForm()" style="cursor: pointer;">
+                                            <a class="droplist d-flex align-items-center gap-2" (click)="showFormF()"
+                                                style="cursor: pointer;">
                                                 <span class="material-symbols-outlined">
                                                     warning
                                                 </span>
@@ -135,6 +141,138 @@
                 </div>
             </div>
         </div>
+
+        <p-dialog header="Trang" [(visible)]="displayForm" [style]="{width: '35vw'}" [modal]="true"
+            [transitionOptions]="'.3s'" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); 
+    z-index: 999; display: flex; align-items: center; justify-content: center;" *ngIf="displayForm">
+
+            <form #f="ngForm" (ngSubmit)="onSubmit(f)" style="max-width: 700px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; 
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif; color: white;">
+
+                <!-- Loại trang -->
+                <div class="p-field mb-3">
+                    <label>Loại trang:</label>
+                    <select [(ngModel)]="registerForm.type" name="type" required class="w-full"
+                        (change)="onTypeChange()">
+                        <option value="PAGE">Trang</option>
+                        <option value="GROUP">Nhóm</option>
+                        <option value="EVENT">Sự kiện</option>
+                    </select>
+                </div>
+
+                <!-- Chế độ -->
+                <div class="p-field mb-3">
+                    <label>Chế độ:</label>
+                    <select [(ngModel)]="registerForm.regime" name="regime" required class="w-full">
+                        <option value="PUBLIC">Công khai</option>
+                        <option value="PRIVATE">Riêng tư</option>
+                    </select>
+                </div>
+
+                <!-- Trạng thái -->
+                <!-- <div class="p-field mb-3">
+                    <label>Trạng thái:</label>
+                    <select [(ngModel)]="registerForm.status" name="status" required class="w-full">
+                        <option value="ACTIVE">Hoạt động</option>
+                        <option value="INACTIVE">Tạm dừng</option>
+                    </select>
+                </div> -->
+
+                <!-- Tên trang -->
+                <div class="p-field mb-3">
+                    <label>Tên trang:</label>
+                    <input type="text" pInputText [(ngModel)]="registerForm.name" name="name" required
+                        pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" class="w-full mt-2">
+                </div>
+
+                <!-- Mô tả -->
+                <div class="p-field mb-3">
+                    <label>Mô tả:</label>
+                    <textarea rows="2" pInputTextarea [(ngModel)]="registerForm.description" name="description"
+                        class="w-full mt-2"></textarea>
+                </div>
+
+                <!-- Ảnh đại diện -->
+                <div class="p-field mb-3">
+                    <label>Ảnh đại diện:</label>
+                    <input type="file" (change)="onFileChange($event, 'avatar')" class="w-full mt-2">
+                    <div *ngIf="previewAvatar" class="mt-2">
+                        <img [src]="previewAvatar" alt="Ảnh đại diện"  accept="image/*"
+                            class="w-32 h-32 object-cover rounded-full border border-gray-300" />
+                    </div>
+                </div>
+
+                <!-- Ảnh bìa -->
+                <div class="p-field mb-3">
+                    <label>Ảnh bìa:</label>
+                    <input type="file" (change)="onFileChange($event, 'coverPhoto')" class="w-full mt-2">
+                    <div *ngIf="previewCover" class="mt-2">
+                        <img [src]="previewCover" alt="Ảnh bìa"  accept="image/*"
+                            class="w-full max-h-48 object-cover rounded border border-gray-300" />
+                    </div>
+                </div>
+
+                <!-- Thông tin liên hệ -->
+                <div class="p-field mb-3">
+                    <label>Số điện thoại:</label>
+                    <input type="text" pInputText [(ngModel)]="registerForm.phone" name="phone" class="w-full mt-2">
+                </div>
+
+                <div class="p-field mb-3">
+                    <label>Website:</label>
+                    <input type="text" pInputText [(ngModel)]="registerForm.website" name="website" class="w-full mt-2">
+                </div>
+
+                <div class="p-field mb-3">
+                    <label>Email:</label>
+                    <input type="email" pInputText [(ngModel)]="registerForm.email" name="email" class="w-full mt-2">
+                </div>
+
+                <div class="p-field mb-3">
+                    <label>Địa chỉ:</label>
+                    <input type="text" pInputText [(ngModel)]="registerForm.address" name="address" class="w-full mt-2">
+                </div>
+
+                <!-- Chỉ hiện khi là EVENT -->
+                <div *ngIf="registerForm.type === 'EVENT'">
+                    <div class="p-field mb-3">
+                        <label>Ngày bắt đầu:</label>
+                        <input type="date" pInputText [(ngModel)]="registerForm.startDate" name="startDate"
+                            class="w-full mt-2">
+                    </div>
+
+                    <div class="p-field mb-3">
+                        <label>Thời gian bắt đầu:</label>
+                        <input type="time" pInputText [(ngModel)]="registerForm.startTime" name="startTime"
+                            class="w-full mt-2">
+                    </div>
+
+                    <div class="p-field mb-3">
+                        <label>Thời gian kết thúc:</label>
+                        <input type="time" pInputText [(ngModel)]="registerForm.endTime" name="endTime"
+                            class="w-full mt-2">
+                    </div>
+                </div>
+
+                <!-- Nút thao tác -->
+                <div class="p-field mt-4 flex justify-content-between">
+                    <button type="submit" pButton [disabled]="f.invalid"
+                        style="background-color: #42a5f5; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;"
+                        *ngIf="!onUpdate">Tạo mới</button>
+
+                    <button type="submit" pButton [disabled]="f.invalid"
+                        style="background-color: #42a5f5; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;"
+                        *ngIf="onUpdate">Cập nhật</button>
+
+                    <button pButton type="button" class="p-button-danger" (click)="displayForm=false"
+                        style="background-color: #ef5350; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                        Hủy
+                    </button>
+                </div>
+            </form>
+        </p-dialog>
+
         <router-outlet></router-outlet>
     </div>
 </main>

@@ -40,7 +40,7 @@ export class TransactionsComponent implements OnInit {
     });
   }
 
-  canDoisoat:boolean=false;
+  canDoisoat: boolean = false;
   getListgetLististgetListClass() {
     this.transaction.getListAllTran().subscribe({
       next: res => {
@@ -56,6 +56,51 @@ export class TransactionsComponent implements OnInit {
         console.log(err);
       }
     })
+  }
+
+  selectedFile: File | null = null;
+  message: string = '';
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+
+    if (file) {
+      this.selectedFile = file;
+      this.message = `📄 Bạn đã chọn file: ${file.name}`;
+    } else {
+      this.selectedFile = null;
+      this.message = '';
+    }
+  }
+
+  viewUpdateF:boolean=false;
+  viewUpdate(){
+    this.viewUpdateF=true;
+  }
+
+  onUpload() {
+    if (!this.selectedFile) {
+      this.message = 'Vui lòng chọn một file Excel!';
+      setTimeout(() => {
+        this.message = '';
+      }, 1000);
+
+      return;
+    }
+
+    this.transaction.importExcel(this.selectedFile).subscribe({
+      next: (res) => {
+        //this.message = 'Tải file và cập nhật thành công!';
+        this.viewUpdateF=false;
+        this.selectedFile = null;
+        this.notificationService.success('Tải file và cập nhật thành công!');
+         this.getListgetLististgetListClass();
+      },
+      error: (err) => {
+        console.error(err);
+        this.message = 'Đã xảy ra lỗi khi tải file.';
+      }
+    });
   }
 
   getListgetListListClassByKey(key: String) {
@@ -77,8 +122,8 @@ export class TransactionsComponent implements OnInit {
   }
 
   downloadExcel() {
-    this.canDoisoat=false;
-    this.isPdfGenerated=false;
+    this.canDoisoat = false;
+    this.isPdfGenerated = false;
     this.transaction.exportToExcel().subscribe({
       next: (data: Blob) => {
         const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

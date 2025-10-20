@@ -9,21 +9,75 @@
                     </div>
 
                     <div class="btn-group d-flex gap-2">
+                        <!-- Nút Cập nhật -->
+                        <button class="btn btn-primary d-flex align-items-center gap-2" (click)="onUpload()"
+                            (click)="viewUpdate()">
+                            <i class="fa fa-upload" aria-hidden="true"></i>
+                            <span>Cập nhật</span>
+                        </button>
                         <!-- Nút Export Excel -->
-                        <button class="btn btn-success d-flex align-items-center gap-2" (click)="confim()" [disabled]="!isPdfGenerated">
-                            <i class="fa fa-file-excel-o" aria-hidden="true"></i>
+                        <button class="btn btn-success d-flex align-items-center gap-2" (click)="confim()"
+                            [disabled]="!isPdfGenerated">
+                            <i class="fa fa-file-excel" aria-hidden="true"></i>
                             <span>Thống kê</span>
                         </button>
 
                         <!-- Nút Export PDF -->
-                        <button class="btn btn-warning d-flex align-items-center gap-2 text-white" [disabled]="!canDoisoat" 
-                            (click)="viewReport()">
-                            <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
+                        <button class="btn btn-warning d-flex align-items-center gap-2 text-white"
+                            [disabled]="!canDoisoat" (click)="viewReport()">
+                            <i class="fa fa-file-pdf" aria-hidden="true"></i>
                             <span>Đối soát</span>
                         </button>
                     </div>
 
                 </div>
+<p-dialog [(visible)]="viewUpdateF">
+                <div style="display: flex; justify-content: flex-end; padding: 20px;">
+                    <div style="
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 15px 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      width: 240px;
+      text-align: center;
+    ">
+                        <h6 style="margin-bottom: 12px; font-size: 16px; font-weight: 600; color: #333;">
+                            Cập nhật giao dịch
+                        </h6>
+
+                        <label style="
+        display: block;
+        background: #f6f7f8;
+        border-radius: 6px;
+        padding: 8px 10px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 10px;
+      ">
+                            Chọn file Excel
+                            <input type="file" (change)="onFileSelected($event)" accept=".xlsx"
+                                style="display: none;" />
+                        </label>
+
+                        <button (click)="onUpload()" style="
+        background: #007bff;
+        border: none;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.3s;
+      " onmouseover="this.style.background='#0056b3'" onmouseout="this.style.background='#007bff'">
+                            Tải lên
+                        </button>
+
+                        <p style="margin-top: 10px; font-size: 13px; color: #28a745;">{{ message }}</p>
+                    </div>
+                </div>
+</p-dialog>
                 <p-card>
                     <p-table [value]="listTran" [rows]="10" [paginator]="true">
                         <ng-template pTemplate="header">
@@ -99,6 +153,7 @@
                                 </td>
                                 <td>
                                     <span class="badge px-3 py-2 rounded-pill fw-semibold" [ngClass]="{
+              'bg-success-subtle text-success fw-bold border border-success': category.status === 'THÀNH CÔNG',
               'bg-success text-dark': category.status === 'NHẬN',
               'bg-warning text-dark': category.status === 'Đã thanh toán',
               'bg-danger text-light': category.status === 'HOÀN',

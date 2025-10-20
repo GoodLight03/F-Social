@@ -37,9 +37,11 @@ export class MyprofileComponent implements OnInit {
 
   blocked: boolean = false;
 
-  registerForm: any = {
+  registerFormF: any = {
     name: null
   }
+
+  displayFormF: boolean = false;
 
   displayForm: boolean = false;
 
@@ -67,6 +69,19 @@ export class MyprofileComponent implements OnInit {
     console.log(this.myself);
   }
 
+  showFormF() {
+    this.displayFormF = true;
+    this.registerForm.username = '';
+
+  }
+
+  onSubmitF(form: any) {
+    if (form.invalid) {
+      this.notificationService.error('Điền đầy đủ và đúng định dạng thông tin')
+      return;
+    }
+  }
+
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({
       next: res => {
@@ -88,11 +103,6 @@ export class MyprofileComponent implements OnInit {
     })
   }
 
-  showForm() {
-    this.displayForm = true;
-    this.registerForm.username = '';
-
-  }
 
   getRelationship() {
     this.relationshipService.get(this.storageService.getUser().id, this.id).subscribe({
@@ -118,18 +128,12 @@ export class MyprofileComponent implements OnInit {
     })
   }
 
-  onSubmit(form: any) {
-    if (form.invalid) {
-      this.notificationService.error('Điền đầy đủ và đúng định dạng thông tin')
-      return;
-    }
-  }
 
   report() {
-    this.notificationCallApiService.createNotification(-1, this.name + '[' + this.storageService.getUser().username + ']' + '/bị báo cáo với nội dung:' + this.registerForm.name, this.id, 'BAO_CAO_TKHOAN').subscribe({
+    this.notificationCallApiService.createNotification(-1, this.name + '[' + this.storageService.getUser().username + ']' + '/bị báo cáo với nội dung:' + this.registerFormF.name, this.id, 'BAO_CAO_TKHOAN').subscribe({
       next: res => {
         this.notificationService.success('Đã báo cáo tài khoản!')
-         this.displayForm = false;
+        this.displayFormF = false;
       }, error: err => {
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
@@ -165,5 +169,188 @@ export class MyprofileComponent implements OnInit {
         console.log(err);
       }
     })
+  }
+
+  onUpdate: boolean = false;
+  listPage: any;
+
+  registerForm: any = {
+    id: null,
+    name: null,
+    description: null,
+    avatar: null,
+    coverPhoto: null,
+    createDate: null,
+    type: 'PAGE',
+    regime: 'PUBLIC',
+    status: 'ACTIVE',
+    phone: null,
+    website: null,
+    email: null,
+    address: null,
+    startDate: null,
+    startTime: null,
+    endTime: null
+  };
+
+  previewAvatar: string | null = null;
+  previewCover: string | null = null;
+
+  showForm(): void {
+    this.onUpdate = false;
+    this.displayForm = true;
+    this.registerForm = {
+      id: null,
+      name: null,
+      description: null,
+      avatar: null,
+      coverPhoto: null,
+      createDate: null,
+      type: 'PAGE',
+      regime: 'PUBLIC',
+      status: 'ACTIVE',
+      phone: null,
+      website: null,
+      email: null,
+      address: null,
+      startDate: null,
+      startTime: null,
+      endTime: null
+    };
+    this.previewAvatar = null;
+    this.previewCover = null;
+  }
+
+  create(): void {
+    const {
+      id,
+      name,
+      description,
+      avatar,
+      coverPhoto,
+      type,
+      regime,
+      status,
+      phone,
+      website,
+      email,
+      address,
+      startDate,
+      startTime,
+      endTime
+    } = this.registerForm;
+
+    const formData = new FormData();
+    if (name) formData.append('name', name);
+    if (description) formData.append('description', description);
+    if (avatar) formData.append('avatar', avatar);
+    if (coverPhoto) formData.append('coverPhoto', coverPhoto);
+    if (type) formData.append('type', type);
+    if (regime) formData.append('regime', regime);
+    if (status) formData.append('status', status);
+    if (phone) formData.append('phone', phone);
+    if (website) formData.append('website', website);
+    if (email) formData.append('email', email);
+    if (address) formData.append('address', address);
+    if (startDate) formData.append('startDate', startDate ? startDate : '');
+    if (startTime) formData.append('startTime', startTime ? startTime + ':00' : '');
+    if (endTime) formData.append('endTime', endTime ? endTime + ':00' : '');
+
+    // console.log('Form gửi lên:', Object.fromEntries(formData));
+    this.pageservice.createPages(this.storageService.getUser().id, formData).subscribe({
+      next: res => {
+        this.notificationService.success('Tạo trang thành công');
+        this.displayForm = false;
+
+        const typeLower = type?.toLowerCase();
+
+        switch (typeLower) {
+          case 'event':
+            this.router.navigate(['/myprofile/' + this.id + '/myevent']); // /event/123
+            break;
+          case 'group':
+            this.router.navigate(['/myprofile/' + this.id + '/mygroup']);
+            break;
+          case 'page':
+            this.router.navigate(['/myprofile/' + this.id + '/mypage']);
+            break;
+          default:
+            this.router.navigate(['/profile/' + this.id]);
+            break;
+        }
+      },
+      error: err => {
+       this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
+      }
+    });
+  }
+
+  update(): void {
+    const data = { ...this.registerForm };
+    this.pageservice.updatePages(data.id, data).subscribe({
+      next: res => {
+        this.notificationService.success('Cập nhật thành công');
+        this.displayForm = false;
+        //this.getListPage();
+      },
+      error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
+      }
+    });
+  }
+
+  onSubmit(form: any): void {
+    if (form.invalid) {
+      console.log('Form không hợp lệ');
+      return;
+    }
+
+    if (this.onUpdate) {
+      this.update();
+    } else {
+      this.create();
+    }
+  }
+
+  onUpdateForm(page: any): void {
+    this.onUpdate = true;
+    this.displayForm = true;
+    this.registerForm = { ...page };
+    this.previewAvatar = page.avatar;
+    this.previewCover = page.coverPhoto;
+  }
+
+
+  onFileChange(event: any, field: string): void {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // ✅ Kiểm tra định dạng MIME
+    const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
+    if (!validImageTypes.includes(file.type)) {
+      this.notificationService.error('Vui lòng chọn đúng định dạng ảnh (JPG, PNG, GIF, WEBP, SVG)');
+      event.target.value = ''; // reset input
+      return;
+    }
+
+    // ✅ Lưu file thật để gửi lên backend
+    this.registerForm[field] = file;
+
+    // ✅ Tạo preview ảnh
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (field === 'avatar') this.previewAvatar = reader.result as string;
+      if (field === 'coverPhoto') this.previewCover = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  }
+
+
+  onTypeChange(): void {
+    if (this.registerForm.type !== 'EVENT') {
+      this.registerForm.startDate = null;
+      this.registerForm.startTime = null;
+      this.registerForm.endTime = null;
+    }
   }
 }
