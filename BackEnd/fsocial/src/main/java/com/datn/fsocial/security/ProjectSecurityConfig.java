@@ -75,7 +75,7 @@ public class ProjectSecurityConfig {
                                                 .requestMatchers("/api/document/view/**").permitAll()
                                                 .requestMatchers("/api/acount/username**", "/api/acount/update/**",
                                                                 "/api/acount/updatejoin/**", "/api/acount/page/**",
-                                                                "/api/relationship/**", "/api/member/**",
+                                                                "/api/relationship/**", "/api/member/**","/api/page/**",
                                                                 "/api/chats/**")
                                                 .hasAnyRole("STUDENT", "LECTURER", "FACULTY", "SCHOOL")
                                                 .requestMatchers("/api/acount/**", "/api/faculty/**",
@@ -89,7 +89,7 @@ public class ProjectSecurityConfig {
                                                 .requestMatchers("/api/files/**", "/api/folder/**", "/api/document/**",
                                                                 "/api/collection/**")
                                                 .hasAnyRole("STUDENT", "SCHOOL")
-                                                .requestMatchers("/api/auth/login", "/api/page/**", "/api/post/**",
+                                                .requestMatchers("/api/auth/login",  "/api/post/**",
                                                                 "/chat/**")
                                                 .authenticated()
                                                 .requestMatchers("/chat-socket/**", "/topic/*", "/swagger-ui/**",

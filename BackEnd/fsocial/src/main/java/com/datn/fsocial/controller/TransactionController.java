@@ -11,9 +11,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.datn.fsocial.config.vnpay.VNPayService;
@@ -117,21 +119,16 @@ public class TransactionController {
         transactionService.exportToExcel(response);
     }
 
-    // @GetMapping("/download")
-    // public ResponseEntity<byte[]> dowBill() {
+   @PostMapping("/importexcel")
+    public ResponseEntity<String> importFromExcel(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            throw new BadRequestException("File không được để trống");
+        }
 
-    // // return ResponseEntity.ok(contractServices.generateReport(id));
-    // byte[] pdfContent = transactionService.generateReport();
-    // // Chuẩn bị HttpHeaders
-    // HttpHeaders headers = new HttpHeaders();
-    // headers.setContentType(MediaType.APPLICATION_PDF);
-    // headers.setContentDispositionFormData("attachment", "OK" + ".pdf");
-    // headers.setContentLength(pdfContent.length);
+        transactionService.importTransactionsFromExcel(file);
 
-    // // Trả về phản hồi HTTP chứa tệp PDF
-    // return new ResponseEntity<>(pdfContent, headers, HttpStatus.OK);
-
-    // }
+        return ResponseEntity.ok("Cập nhật trạng thái từ file thành công!");
+    }
 
     @GetMapping("/download")
     public ResponseEntity<byte[]> getTransactionReport() {

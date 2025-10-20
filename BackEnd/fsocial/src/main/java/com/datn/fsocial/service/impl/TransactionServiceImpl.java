@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -16,12 +17,15 @@ import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Contract;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Notification;
 import com.datn.fsocial.entity.Transaction;
 import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.TransactionRepository;
+import com.datn.fsocial.service.NotificationService;
 import com.datn.fsocial.service.TransactionService;
 import com.itextpdf.text.BaseColor;
 import com.itextpdf.text.Chunk;
@@ -59,6 +63,13 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
 @Service
 @Slf4j
 public class TransactionServiceImpl implements TransactionService {
@@ -68,6 +79,9 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Autowired
     private AcountRepository acountRepository;
+
+    @Autowired
+    private NotificationService notificationService;
 
     @Override
     public Transaction createTransaction(Long idFac, Long idF, Transaction transition) {
@@ -100,107 +114,6 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    // public byte[] generateReport() {
-    // try {
-    // List<Transaction> tranList = transactionRepository.findByStatusAndType();
-
-    // if (tranList.isEmpty()) {
-    // throw new BadRequestException("Không có giao dịch nào để thống kê!");
-    // }
-
-    // // Tạo tài liệu PDF
-    // ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    // Document document = new Document(PageSize.A4, 36, 36, 36, 36);
-    // PdfWriter.getInstance(document, baos);
-    // document.open();
-
-    // // ===== HEADER =====
-    // Paragraph title = new Paragraph("BÁO CÁO THỐNG KÊ GIAO DỊCH\n\n",
-    // getFont("Header"));
-    // title.setAlignment(Element.ALIGN_CENTER);
-    // document.add(title);
-
-    // Paragraph info = new Paragraph(
-    // "Ngày lập báo cáo: " + new java.text.SimpleDateFormat("dd/MM/yyyy
-    // HH:mm").format(new Date())
-    // + "\nTổng số giao dịch: " + tranList.size() + "\n\n",
-    // getFont("Data"));
-    // info.setAlignment(Element.ALIGN_LEFT);
-    // document.add(info);
-
-    // // ===== TABLE =====
-    // PdfPTable table = new PdfPTable(6); // 6 cột
-    // table.setWidthPercentage(100);
-    // table.setSpacingBefore(10f);
-    // table.setSpacingAfter(10f);
-    // table.setWidths(new float[] { 2f, 3f, 3f, 5f, 2.5f, 2.5f });
-
-    // addTableHeader(table);
-
-    // long total = 0;
-    // for (Transaction transaction : tranList) {
-    // addRows(table, transaction);
-    // total += transaction.getTotal();
-    // }
-
-    // // Hàng tổng cộng
-    // PdfPCell totalCell = new PdfPCell(new Phrase("Tổng cộng", getFont("Bold")));
-    // totalCell.setColspan(4);
-    // totalCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
-    // totalCell.setBackgroundColor(BaseColor.LIGHT_GRAY);
-    // table.addCell(totalCell);
-
-    // PdfPCell totalValueCell = new PdfPCell(new Phrase(String.format("%,.0f",
-    // (double) total), getFont("Bold")));
-    // totalValueCell.setColspan(2);
-    // totalValueCell.setHorizontalAlignment(Element.ALIGN_CENTER);
-    // table.addCell(totalValueCell);
-
-    // document.add(table);
-
-    // // ===== FOOTER =====
-    // Paragraph footer = new Paragraph(
-    // "\nBáo cáo được tạo tự động bởi hệ thống Quản lý giao dịch.\nCảm ơn bạn đã sử
-    // dụng dịch vụ!",
-    // getFont("Italic"));
-    // footer.setAlignment(Element.ALIGN_CENTER);
-    // document.add(footer);
-
-    // // ✅ Đọc font từ classpath
-    // InputStream fontStream =
-    // getClass().getResourceAsStream("/fonts/DejaVuSans.ttf");
-    // if (fontStream == null) {
-    // throw new RuntimeException("Không tìm thấy font trong resources/fonts!");
-    // }
-
-    // BaseFont baseFont = BaseFont.createFont(
-    // "fonts/DejaVuSans.ttf",
-    // BaseFont.IDENTITY_H,
-    // BaseFont.EMBEDDED,
-    // true,
-    // fontStream.readAllBytes(),
-    // null
-    // );
-    // Font font = new Font(baseFont, 14, Font.NORMAL, BaseColor.BLACK);
-
-    // // ✅ Thêm text có dấu
-    // document.add(new Paragraph("Báo cáo tiếng Việt: Đặng Văn Cường – Hoàn tất!",
-    // font));
-    // document.add(new Paragraph("Cảm ơn bạn đã sử dụng dịch vụ!", font));
-
-    // document.add(new Paragraph("Báo cáo tiếng Việt: Đặng Văn Cường – Hoàn tất!",
-    // font));
-    // document.add(new Paragraph("Cảm ơn bạn đã sử dụng dịch vụ!", font));
-
-    // document.close();
-    // return baos.toByteArray();
-
-    // } catch (Exception e) {
-    // log.error("Error generating report: {}", e.getMessage());
-    // return new byte[0];
-    // }
-    // }
-
     public byte[] generateReport() {
         try {
             List<Transaction> tranList = transactionRepository.findByStatusAndType();
@@ -257,7 +170,7 @@ public class TransactionServiceImpl implements TransactionService {
             info.add(new Chunk("Phương thức thanh toán: ", fontBold));
             info.add(new Chunk("Chuyển khoản ngân hàng\n", fontNormal));
 
-            info.add(new Chunk("Ngân hàng thụ hưởng: ", fontBold));
+            info.add(new Chunk("Ngân hàng chuyển khoản: ", fontBold));
             info.add(new Chunk("Vietcombank – STK 0123456789 – F-SOCIAL PLATFORM\n", fontNormal));
 
             info.add(new Chunk("Người lập báo cáo: ", fontBold));
@@ -330,7 +243,66 @@ public class TransactionServiceImpl implements TransactionService {
         }
     }
 
+    @Override
+    public void importTransactionsFromExcel(MultipartFile file) {
+        try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
+            Sheet sheet = workbook.getSheetAt(0);
 
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null)
+                    continue;
+
+                Cell idCell = row.getCell(0);
+                if (idCell == null || idCell.getCellType() != CellType.NUMERIC)
+                    continue;
+
+                long transactionId = (long) idCell.getNumericCellValue();
+
+                Cell statusCell = row.getCell(5);
+                if (statusCell == null)
+                    continue;
+
+                String trangThai = statusCell.getStringCellValue().trim();
+
+                Optional<Transaction> optionalTransaction = transactionRepository.findById(transactionId);
+                if (optionalTransaction.isPresent()) {
+                    Transaction transaction = optionalTransaction.get();
+                    Notification notification = new Notification();
+                    if ("THÀNH CÔNG".equalsIgnoreCase(trangThai)) {
+                        
+                        notification.setContent(
+                                "Giao dịch thành công từ hệ thống/Hệ thống đã thanh toán giao dịch tới bạn!");
+                        notification.setType("GIAO_DICH");
+                        
+                        notificationService.tellingFuture(String.valueOf(transaction.getAcount().getId()),
+                                "Bạn có 1 giao dịch thành công");
+
+                        transaction.setStatus("THÀNH CÔNG");
+                    } else if ("THẤT BẠI".equalsIgnoreCase(trangThai)) {
+
+                        notification.setContent(
+                                "Giao dịch thất bại/Bạn vui lòng kiếm tra thông tin ngân để được thanh toán trong đợt thanh toán tiếp theo!");
+                        notification.setType("GIAO_DICH");
+                        
+                        notificationService.tellingFuture(String.valueOf(transaction.getAcount().getId()),
+                                "Bạn có 1 giao dịch thất bại");
+
+                        transaction.setType("Chưa thống kê");
+                    } else {
+                        throw new BadRequestException("Trạng thái không hợp lệ ở dòng " + (i + 1));
+                        // System.out.println("Trạng thái không hợp lệ ở dòng " + (i + 1));
+                        // continue;
+                    }
+                    notificationService.addNotification(transaction.getAcount().getId(), notification);
+
+                    transactionRepository.save(transaction);
+                }
+            }
+        } catch (IOException e) {
+            throw new BadRequestException("Lỗi khi xử lý file Excel: " + e.getMessage());
+        }
+    }
 
     @Override
     public void exportToExcel(HttpServletResponse response) throws IOException {
@@ -352,7 +324,7 @@ public class TransactionServiceImpl implements TransactionService {
         int rowNum = 1;
         List<Transaction> tranList = transactionRepository.findByStatusAndType();
         if (tranList == null || tranList.isEmpty()) {
-        throw new BadRequestException("Hiện tại chưa có thống kê mới!");
+            throw new BadRequestException("Hiện tại chưa có thống kê mới!");
         }
 
         for (Transaction object : transactionRepository.findByStatusAndType()) {

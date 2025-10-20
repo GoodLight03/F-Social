@@ -1,5 +1,7 @@
 package com.datn.fsocial.controller;
 
+import java.io.IOException;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.response.MessageResponse;
@@ -34,13 +37,13 @@ public class PageController {
     @Autowired
     private PageService pageService;
 
-    @PostMapping(value = "/create")
+    @PostMapping(value = "/create/{idac}")
     public ResponseEntity<?> create(
-            @RequestParam("idac") Long idac,
+            @PathVariable Long idac,
             @RequestParam("name") String name,
             @RequestParam(value = "description", required = false) String description,
-            @RequestParam(value = "avatar", required = false) String avatar,
-            @RequestParam(value = "coverPhoto", required = false) String coverPhoto,
+            @RequestParam(value = "avatar", required = false) MultipartFile avatar,
+            @RequestParam(value = "coverPhoto", required = false) MultipartFile coverPhoto,
             @RequestParam(value = "type", required = false) String type,
             @RequestParam(value = "regime", required = false) String regime,
             @RequestParam(value = "status", required = false) String status,
@@ -50,14 +53,26 @@ public class PageController {
             @RequestParam(value = "address", required = false) String address,
             @RequestParam(value = "startDate", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
             @RequestParam(value = "startTime", required = false) @DateTimeFormat(pattern = "HH:mm:ss") Date startTime,
-            @RequestParam(value = "endTime", required = false) @DateTimeFormat(pattern = "HH:mm:ss") Date endTime) {
-        log.info("Namemmm:" + name);
+            @RequestParam(value = "endTime", required = false) @DateTimeFormat(pattern = "HH:mm:ss") Date endTime){
+        log.info("Namemmm:" + startDate+startTime+endTime);
 
         Page page = new Page();
         page.setName(name);
         page.setDescription(description);
-        page.setAvatar(avatar);
-        page.setCoverPhoto(coverPhoto);
+        
+        try {
+            
+        if (avatar != null && !avatar.isEmpty()) {
+            page.setAvatar(Base64.getEncoder().encodeToString(avatar.getBytes()));
+        }
+
+        if (coverPhoto != null && !coverPhoto.isEmpty()) {
+            page.setCoverPhoto(Base64.getEncoder().encodeToString(coverPhoto.getBytes()));
+        }
+        } catch (IOException e) {
+            throw new RuntimeException("Error reading file or image", e);
+        }
+        
         page.setType(type);
         page.setRegime(regime);
         page.setStatus(status);
@@ -69,14 +84,10 @@ public class PageController {
         page.setStartTime(startTime);
         page.setEndTime(endTime);
         page.setCreateDate(new Date());
-        try {
-            pageService.createPage(idac, page);
-            return ResponseEntity.ok(new MessageResponse("Page registered successfully!"));
 
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new MessageResponse("Đăng ký Khoa thất bại: " + e.getMessage()));
-        }
+        pageService.createPage(idac, page);
+        return ResponseEntity.ok(new MessageResponse("Page registered successfully!"));
+
     }
 
     @PutMapping("/update/{id}")

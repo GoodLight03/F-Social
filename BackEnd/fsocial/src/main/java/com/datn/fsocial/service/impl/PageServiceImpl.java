@@ -33,6 +33,8 @@ public class PageServiceImpl implements PageService {
     public Page createPage(Long idac, Page createPageRequest) {
         Account account = acountRepository.getById(idac);
         createPageRequest.setAcount(account);
+        createPageRequest.setStatus("ACTIVE");
+        
         return pageRepository.save(createPageRequest);
     }
 

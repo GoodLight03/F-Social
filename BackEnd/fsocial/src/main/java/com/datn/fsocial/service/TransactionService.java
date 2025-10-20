@@ -3,6 +3,8 @@ package com.datn.fsocial.service;
 import java.io.IOException;
 import java.util.List;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import com.datn.fsocial.entity.Transaction;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -18,4 +20,6 @@ public interface TransactionService {
     byte[] generateReport();
 
     void exportToExcel( HttpServletResponse response) throws IOException;
+
+     void importTransactionsFromExcel(MultipartFile file) ;
 }
