@@ -226,10 +226,12 @@ public interface PageRepository extends JpaRepository<Page, Long> {
             @Param("type") String type);
 
     @Query("SELECT p FROM Page p " +
-            "WHERE p.acount.id <> :accountId " +
-            "AND p.type = :type " +
-            "AND p.regime = 'PUBLIC' " +
-            "AND p.status = 'ACTIVE'")
+       "WHERE p.acount.id <> :accountId " +
+       "AND p.status = 'ACTIVE' " +
+       "AND ( " +
+       "     (p.regime = 'PUBLIC' AND p.type = :type) " +
+       "  OR (:type = 'GROUP' AND p.regime = 'PRIVATE' AND p.type = 'GROUP')" +
+       "   )")
     List<Page> findPublicActivePagesByTypeAndNotAccount(@Param("accountId") Long accountId,
             @Param("type") String type);
 }
