@@ -66,6 +66,12 @@ import { ColectionComponent } from './components/user/colection/colection.compon
 import { FilesComponent } from './components/admin/school/files/files.component';
 import { FiledetailComponent } from './components/user/filedetail/filedetail.component';
 import { TransactionsComponent } from './components/admin/school/transactions/transactions.component';
+import { PagedetailComponent } from './components/user/pagedetail/pagedetail.component';
+import { GroupdetailComponent } from './components/user/groupdetail/groupdetail.component';
+import { EventdetailComponent } from './components/user/eventdetail/eventdetail.component';
+import { MemberrequestComponent } from './components/user/memberrequest/memberrequest.component';
+import { PendingapprovalComponent } from './components/user/pendingapproval/pendingapproval.component';
+import { UpdatepageComponent } from './components/user/updatepage/updatepage.component';
 
 @NgModule({
   declarations: [
@@ -114,6 +120,12 @@ import { TransactionsComponent } from './components/admin/school/transactions/tr
     FilesComponent,
     FiledetailComponent,
     TransactionsComponent,
+    PagedetailComponent,
+    GroupdetailComponent,
+    EventdetailComponent,
+    MemberrequestComponent,
+    PendingapprovalComponent,
+    UpdatepageComponent,
   ],
   imports: [
     BrowserModule,

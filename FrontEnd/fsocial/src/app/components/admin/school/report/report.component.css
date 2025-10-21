@@ -1,0 +1,112 @@
+
+.dashboard-grid {
+  display: grid;
+  /* grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); */
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+
+.stat-card {
+  background-color: var(--card-bg, #fff);
+  color: var(--card-text, #222);
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+}
+
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 5px 12px rgba(0,0,0,0.12);
+}
+
+
+.icon-wrap {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+
+.icon-wrap.primary { background-color: #4da6ff; }
+.icon-wrap.info { background-color: #36b9cc; }
+.icon-wrap.warning { background-color: #f6c23e; }
+.icon-wrap.success { background-color: #1cc88a; }
+
+
+.stat-card.border-primary { border-left: 5px solid #4da6ff; }
+.stat-card.border-info { border-left: 5px solid #36b9cc; }
+.stat-card.border-warning { border-left: 5px solid #f6c23e; }
+.stat-card.border-success { border-left: 5px solid #1cc88a; }
+
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-info .title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  color: var(--card-subtext, #666);
+}
+
+.stat-info .value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--card-text, #222);
+}
+
+
+.progress {
+  height: 6px;
+  background: #e9ecef;
+  border-radius: 3px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 6px;
+  background: #36b9cc;
+  transition: width 0.4s ease;
+}
+
+
+[data-theme="dark"] .stat-card {
+  background-color: #2f3136;
+  color: #eee;
+}
+
+[data-theme="dark"] .stat-info .title {
+  color: #bbb;
+}
+
+[data-theme="dark"] .progress {
+  background: #444;
+}
+
+@media (max-width: 992px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 576px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -40,6 +40,12 @@ import { FilesComponent } from './components/admin/school/files/files.component'
 import { FiledetailComponent } from './components/user/filedetail/filedetail.component';
 import { TransactionComponent } from './components/user/transaction/transaction.component';
 import { TransactionsComponent } from './components/admin/school/transactions/transactions.component';
+import { PagedetailComponent } from './components/user/pagedetail/pagedetail.component';
+import { GroupdetailComponent } from './components/user/groupdetail/groupdetail.component';
+import { EventdetailComponent } from './components/user/eventdetail/eventdetail.component';
+import { MemberrequestComponent } from './components/user/memberrequest/memberrequest.component';
+import { PendingapprovalComponent } from './components/user/pendingapproval/pendingapproval.component';
+import { UpdatepageComponent } from './components/user/updatepage/updatepage.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -117,7 +123,16 @@ const routes: Routes = [
         path: 'collection/:id', component: ColectionComponent,
         canActivate: [RoleGuardService],
         data: { expectedRole: ['ROLE_STUDENT'] }
-      }
+      },
+      {
+        path: 'pagedetail/:id', component: PagedetailComponent,
+      },
+      {
+        path: 'groupdetail/:id', component: GroupdetailComponent,
+      },
+      {
+        path: 'eventdetail/:id', component: EventdetailComponent,
+      },
     ]
   },
   {
@@ -158,6 +173,9 @@ const routes: Routes = [
       {
         path: 'transactions', component: TransactionsComponent,
       },
+      {
+        path: 'pendingapproval/:id', component: PendingapprovalComponent,
+      }
     ]
   },
   {
@@ -169,10 +187,25 @@ const routes: Routes = [
         pathMatch: 'full'
       },
       {
-        path: 'over', component: OverviewComponent,
+        path: 'over/:id', component: OverviewComponent,
       },
       {
-        path: 'class', component: ClassComponent,
+        path: 'pagedetail/:id', component: PagedetailComponent,
+      },
+      {
+        path: 'groupdetail/:id', component: GroupdetailComponent,
+      },
+      {
+        path: 'eventdetail/:id', component: EventdetailComponent,
+      },
+      {
+        path: 'memberrequest/:id', component: MemberrequestComponent,
+      },
+      {
+        path: 'pendingapproval/:id', component: PendingapprovalComponent,
+      },
+      {
+        path: 'updatepage/:id', component: UpdatepageComponent,
       },
     ]
   },

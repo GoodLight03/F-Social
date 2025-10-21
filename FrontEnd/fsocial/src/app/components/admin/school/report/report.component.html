@@ -1,32 +1,51 @@
-<!-- <div class="col-xl-9 col-lg-8"> -->
-    <div class="banner-area pages-create mb-5">
-        <div class="single-box p-3 p-sm-5 pb-2">
-            <div class="top-area d-center justify-content-between">
-                <h6>Post</h6>
-                <div class="input-area py-2">
-                    <select>
-                        <option value="1">Last 7 days</option>
-                        <option value="2">Last 15 days</option>
-                        <option value="3">Last 30 days</option>
-                    </select>
-                </div>
-            </div>
-            <div id="postChart"></div>
-        </div>
+
+
+<div class="dashboard-grid">
+  <!-- Card: Tài liệu chờ duyệt -->
+  <div class="stat-card border-primary">
+    <div class="icon-wrap primary"><i class="fas fa-calendar"></i></div>
+    <div class="stat-info">
+      <div class="title">Tài liệu chờ duyệt</div>
+      <div class="value">15</div>
     </div>
-    <div class="banner-area pages-create mb-5">
-        <div class="single-box p-3 p-sm-5 pb-2">
-            <div class="top-area d-center justify-content-between">
-                <h6>Member Request</h6>
-                <div class="input-area py-2">
-                    <select>
-                        <option value="1">Last 7 days</option>
-                        <option value="2">Last 15 days</option>
-                        <option value="3">Last 30 days</option>
-                    </select>
-                </div>
-            </div>
-            <div id="memberRequest"></div>
-        </div>
+  </div>
+
+  <!-- Card: Tỷ lệ tương tác -->
+  <div class="stat-card border-info">
+    <div class="icon-wrap info"><i class="fas fa-clipboard-list"></i></div>
+    <div class="stat-info">
+      <div class="title">Tỷ lệ tương tác</div>
+      <div class="value">78%</div>
+      <div class="progress">
+        <div class="progress-bar" style="width:78%"></div>
+      </div>
     </div>
-<!-- </div> -->
+  </div>
+
+  <!-- Card: Bài đăng chờ duyệt -->
+  <div class="stat-card border-warning">
+    <div class="icon-wrap warning"><i class="fas fa-comments"></i></div>
+    <div class="stat-info">
+      <div class="title">Bài đăng chờ duyệt</div>
+      <div class="value">0</div>
+    </div>
+  </div>
+
+  <!-- Card: Số tiền đã nhận -->
+  <div class="stat-card border-success">
+    <div class="icon-wrap success"><i class="fas fa-dollar-sign"></i></div>
+    <div class="stat-info">
+      <div class="title">Số tiền đã nhận</div>
+      <div class="value">24,000,000₫</div>
+    </div>
+  </div>
+</div>
+
+<div style="width: 100%;">
+    <div style="display: inline-block;width: 65%;">
+        <p-chart type="bar" [data]="basicData" [options]="basicOptions" />
+    </div>
+    <div style="display: inline-block;width: 25%;">
+        <p-chart type="pie" [data]="data" [options]="options" />
+    </div>
+</div>
