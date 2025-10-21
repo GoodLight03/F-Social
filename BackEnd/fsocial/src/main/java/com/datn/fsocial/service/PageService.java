@@ -2,6 +2,7 @@ package com.datn.fsocial.service;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.datn.fsocial.entity.Page;
@@ -38,5 +39,10 @@ public interface PageService {
 
     public List<Page> getPagesByAccountAndTypeVerPeople(Long idAc, String type);
 
-     List<Page> getPagesByAccountAndTypeAndRelationBlock(Long acountId,String type);
+    List<Page> getPagesByAccountAndTypeAndRelationBlock(Long acountId,String type);
+
+   
+    List<Page> findByAccountIdAndType(Long accountId, String type);
+
+    List<Page> findPublicActivePagesByTypeAndNotAccount(Long accountId,String type);
 }

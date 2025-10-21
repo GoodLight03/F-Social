@@ -169,4 +169,27 @@ public class PageController {
         List<Page> pages = pageService.getPagesByAccountAndTypeAndRelationBlock(idAc, type);
         return ResponseEntity.ok(pages);
     }
+
+    @GetMapping("/alltype/{idAc}/{type}")
+    public ResponseEntity<List<Page>> getPagesAccountAndType(
+            @PathVariable Long idAc,
+            @PathVariable String type) {
+
+        log.info("type+" + idAc + type);
+
+        List<Page> pages = pageService.findByAccountIdAndType(idAc, type);
+        return ResponseEntity.ok(pages);
+    }
+
+    @GetMapping("/allforme/{idAc}/{type}")
+    public ResponseEntity<List<Page>> getPagesAccountAndTypeForMe(
+            @PathVariable Long idAc,
+            @PathVariable String type) {
+
+        log.info("type+" + idAc + type);
+
+        List<Page> pages = pageService.findPublicActivePagesByTypeAndNotAccount(idAc, type);
+        return ResponseEntity.ok(pages);
+    }
+
 }

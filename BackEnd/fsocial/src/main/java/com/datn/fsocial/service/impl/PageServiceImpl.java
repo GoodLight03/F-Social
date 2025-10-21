@@ -181,4 +181,14 @@ public class PageServiceImpl implements PageService {
 
         return dto;
     }
+
+    @Override
+    public List<Page> findByAccountIdAndType(Long accountId, String type) {
+       return pageRepository.findByAccountIdAndType(accountId,type);
+    }
+
+    @Override
+    public List<Page> findPublicActivePagesByTypeAndNotAccount(Long accountId, String type) {
+       return pageRepository.findPublicActivePagesByTypeAndNotAccount(accountId,type);
+    }
 }
