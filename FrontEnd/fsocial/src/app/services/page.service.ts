@@ -124,4 +124,12 @@ export class PageService {
     return this.http.put(PAGE_API + 'update/' + id, formData);
   }
 
+  getPageByTypeV(id: number, type: String): Observable<any> {
+    return this.http.get(PAGE_API + 'alltype/' + id + '/' + type, httpOptions);
+  }
+
+  getPageByTypeForMe(id: number, type: String): Observable<any> {
+    return this.http.get(PAGE_API + 'allforme/' + id + '/' + type, httpOptions);
+  }
+
 }

@@ -1,10 +1,48 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { StorangeService } from '../../../services/storange.service';
+import { NotificationService } from '../../../services/notification.service';
+import { ChatService } from '../../../services/chat.service';
+import { SearchService } from '../../../services/search.service';
+import { ConfirmDialogService } from '../../../services/dialog.service';
+import { PageService } from '../../../services/page.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RelationshipService } from '../../../services/relationship.service';
+import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
 
 @Component({
   selector: 'app-myevent',
   templateUrl: './myevent.component.html',
   styleUrl: './myevent.component.css'
 })
-export class MyeventComponent {
+export class MyeventComponent implements OnInit {
+  constructor(private storageService: StorangeService,
+    private chatService: ChatService
+    , private notificationService: NotificationService
+    , private searchService: SearchService
+    , private dialogService: ConfirmDialogService
+    , private pageservice: PageService
+    , private router: Router,
+    private route: ActivatedRoute,
+    private relationshipService: RelationshipService,
+    private notificationCallApiService: NotificationCallApiService
+  ) {
+
+  }
+  ngOnInit(): void {
+    this.getListgetListPage();
+  }
+
+  listPage: any;
+
+  getListgetListPage() {
+    this.pageservice.getPageByTypeV(this.storageService.getUser().id, 'EVENT').subscribe({
+      next: res => {
+        this.listPage = res;
+        console.log(res);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
 
 }
