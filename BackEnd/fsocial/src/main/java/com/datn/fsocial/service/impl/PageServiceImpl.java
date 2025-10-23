@@ -1,6 +1,8 @@
 package com.datn.fsocial.service.impl;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -34,14 +36,72 @@ public class PageServiceImpl implements PageService {
         Account account = acountRepository.getById(idac);
         createPageRequest.setAcount(account);
         createPageRequest.setStatus("ACTIVE");
-        
+
         return pageRepository.save(createPageRequest);
     }
 
     @Override
-    public Page updatePage(Long id, UpdatePageRequest createPageRequest) {
+    public Page updatePage(UpdatePageRequest request) {
+        // Lấy page từ DB
+        Page existingPage = pageRepository.findById(request.getId())
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy Page với id: " + request.getId()));
 
-        throw new UnsupportedOperationException("Unimplemented method 'updatePage'");
+        // Cập nhật các trường nếu có giá trị
+        if (request.getName() != null && !request.getName().isEmpty()) {
+            existingPage.setName(request.getName());
+        }
+        if (request.getDescription() != null && !request.getDescription().isEmpty()) {
+            existingPage.setDescription(request.getDescription());
+        }
+        try {
+            if (request.getAvatar() != null && !request.getAvatar().isEmpty()) {
+                 existingPage.setAvatar(Base64.getEncoder().encodeToString(request.getAvatar().getBytes()));
+            }
+            if (request.getCoverPhoto() != null && !request.getCoverPhoto().isEmpty()) {
+                existingPage.setCoverPhoto(Base64.getEncoder().encodeToString(request.getCoverPhoto().getBytes()));
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Error reading file or image", e);
+        }
+
+        if (request.getType() != null && !request.getType().isEmpty()) {
+            existingPage.setType(request.getType());
+        }
+        if (request.getRegime() != null && !request.getRegime().isEmpty()) {
+            existingPage.setRegime(request.getRegime());
+        }
+        if (request.getStatus() != null && !request.getStatus().isEmpty()) {
+            existingPage.setStatus(request.getStatus());
+        }
+        if (request.getPhone() != null && !request.getPhone().isEmpty()) {
+            existingPage.setPhone(request.getPhone());
+        }
+        if (request.getWebsite() != null && !request.getWebsite().isEmpty()) {
+            existingPage.setWebsite(request.getWebsite());
+        }
+        if (request.getEmail() != null && !request.getEmail().isEmpty()) {
+            existingPage.setEmail(request.getEmail());
+        }
+        if (request.getAddress() != null && !request.getAddress().isEmpty()) {
+            existingPage.setAddress(request.getAddress());
+        }
+
+        if (request.getStartDate() != null) {
+            existingPage.setStartDate(request.getStartDate());
+        }
+        if (request.getStartTime() != null) {
+            existingPage.setStartTime(request.getStartTime());
+        }
+        if (request.getEndTime() != null) {
+            existingPage.setEndTime(request.getEndTime());
+        }
+
+            Account account = acountRepository.findById(request.getIdacount())
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy Account với id: " + request.getIdacount()));
+            existingPage.setAcount(account);
+
+        // Lưu lại
+        return pageRepository.save(existingPage);
     }
 
     @Override
@@ -184,11 +244,11 @@ public class PageServiceImpl implements PageService {
 
     @Override
     public List<Page> findByAccountIdAndType(Long accountId, String type) {
-       return pageRepository.findByAccountIdAndType(accountId,type);
+        return pageRepository.findByAccountIdAndType(accountId, type);
     }
 
     @Override
     public List<Page> findPublicActivePagesByTypeAndNotAccount(Long accountId, String type) {
-       return pageRepository.findPublicActivePagesByTypeAndNotAccount(accountId,type);
+        return pageRepository.findPublicActivePagesByTypeAndNotAccount(accountId, type);
     }
 }

@@ -7,8 +7,10 @@ import org.springframework.stereotype.Component;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.entity.Topic;
 import com.datn.fsocial.service.AcountService;
 import com.datn.fsocial.service.PageService;
+import com.datn.fsocial.service.TopicService;
 
 @Component
 public class DataSeeder implements ApplicationListener<ContextRefreshedEvent> {
@@ -18,6 +20,9 @@ public class DataSeeder implements ApplicationListener<ContextRefreshedEvent> {
 
 	@Autowired
 	private PageService pageService;
+
+	@Autowired
+	private TopicService topicService;
 
 	@Override
 	public void onApplicationEvent(ContextRefreshedEvent arg0) {
@@ -30,11 +35,14 @@ public class DataSeeder implements ApplicationListener<ContextRefreshedEvent> {
 			Account save = userService.createuser(user);
 
 			Page page = new Page();
-
 			page.setType("FORM");
 			page.setName("Blog");
-
 			pageService.createPage(save.getId(), page);
+
+			Topic topic=new Topic();
+			topic.setName("Personal");
+			topic.setDescription("Personal");
+			topicService.createTopic(topic);
 		}
 
 	}

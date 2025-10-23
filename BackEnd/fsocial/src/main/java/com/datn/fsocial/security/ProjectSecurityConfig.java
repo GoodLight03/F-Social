@@ -70,7 +70,7 @@ public class ProjectSecurityConfig {
                                 .addFilterBefore(new JWTTokenValidatorFilter(),
                                                 BasicAuthenticationFilter.class)
                                 .authorizeHttpRequests((requests) -> requests
-                                                .requestMatchers("/api/notification/**")
+                                                .requestMatchers("/api/notification/**","/api/topic/**")
                                                 .permitAll()
                                                 .requestMatchers("/api/document/view/**").permitAll()
                                                 .requestMatchers("/api/acount/username**", "/api/acount/update/**",

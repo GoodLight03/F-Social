@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.model.request.UpdatePageRequest;
 import com.datn.fsocial.model.response.MessageResponse;
 import com.datn.fsocial.model.response.MyProfile;
 import com.datn.fsocial.model.response.PageDTO;
@@ -90,9 +91,9 @@ public class PageController {
 
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Page page) {
-        // pageService.updatePage(id, page);
+    @PutMapping("/update")
+    public ResponseEntity<?> update( @RequestBody UpdatePageRequest page) {
+        pageService.updatePage( page);
         return ResponseEntity.ok(new MessageResponse("Page update successfully!"));
     }
 

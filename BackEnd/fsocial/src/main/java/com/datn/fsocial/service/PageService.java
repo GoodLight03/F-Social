@@ -13,7 +13,7 @@ import com.datn.fsocial.model.response.PageDTO;
 public interface PageService {
     Page createPage(Long idac, Page createPageRequest);
 
-    Page updatePage(Long id, UpdatePageRequest createPageRequest);
+    Page updatePage(UpdatePageRequest createPageRequest);
 
     List<Page> getAll();
 
