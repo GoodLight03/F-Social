@@ -95,7 +95,7 @@ export class MyprofileComponent implements OnInit {
         this.name = res.name;
         this.idpageacount = res.acount.id;
         this.idaccountlogin = this.storageService.getUser().id;
-
+        this.registerForm = res;
         console.log("XinCheo:" + this.name);
       }, error: err => {
         console.log(err);
@@ -190,7 +190,8 @@ export class MyprofileComponent implements OnInit {
     address: null,
     startDate: null,
     startTime: null,
-    endTime: null
+    endTime: null,
+    idacount: null
   };
 
   previewAvatar: string | null = null;
@@ -215,7 +216,8 @@ export class MyprofileComponent implements OnInit {
       address: null,
       startDate: null,
       startTime: null,
-      endTime: null
+      endTime: null,
+      idacount: null
     };
     this.previewAvatar = null;
     this.previewCover = null;
@@ -280,18 +282,41 @@ export class MyprofileComponent implements OnInit {
         }
       },
       error: err => {
-       this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
       }
     });
   }
 
   update(): void {
+    this.registerForm.idacount = this.storageService.getUser().id;
     const data = { ...this.registerForm };
-    this.pageservice.updatePages(data.id, data).subscribe({
+    console.log(data);
+
+    const formData = new FormData();
+    formData.append('id', this.registerForm.id); // ⚠️ PHẢI CÓ DÒNG NÀY
+    formData.append('name', this.registerForm.name || '');
+    formData.append('description', this.registerForm.description || '');
+    formData.append('type', this.registerForm.type || '');
+    formData.append('regime', this.registerForm.regime || '');
+    formData.append('status', this.registerForm.status || '');
+    formData.append('phone', this.registerForm.phone || '');
+    formData.append('website', this.registerForm.website || '');
+    formData.append('email', this.registerForm.email || '');
+    formData.append('address', this.registerForm.address || '');
+    formData.append('idacount', this.registerForm.idacount);
+
+    if (this.registerForm.avatar) {
+      formData.append('avatar', this.registerForm.avatar);
+    }
+    if (this.registerForm.coverPhoto) {
+      formData.append('coverPhoto', this.registerForm.coverPhoto);
+    }
+
+    this.pageservice.updatePages(formData).subscribe({
       next: res => {
         this.notificationService.success('Cập nhật thành công');
         this.displayForm = false;
-        //this.getListPage();
+        this.getPageById();
       },
       error: err => {
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
@@ -315,9 +340,16 @@ export class MyprofileComponent implements OnInit {
   onUpdateForm(page: any): void {
     this.onUpdate = true;
     this.displayForm = true;
+    //this.getPageById();
     this.registerForm = { ...page };
-    this.previewAvatar = page.avatar;
-    this.previewCover = page.coverPhoto;
+    console.log(this.registerForm);
+    this.previewAvatar = this.registerForm.avatar;
+    this.previewCover = this.registerForm.coverPhoto;
+
+    // this.previewAvatar = page.avatar;
+    // this.previewCover = page.coverPhoto;
+
+
   }
 
 
@@ -325,7 +357,6 @@ export class MyprofileComponent implements OnInit {
     const file = event.target.files[0];
     if (!file) return;
 
-    // ✅ Kiểm tra định dạng MIME
     const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
     if (!validImageTypes.includes(file.type)) {
       this.notificationService.error('Vui lòng chọn đúng định dạng ảnh (JPG, PNG, GIF, WEBP, SVG)');
@@ -333,10 +364,8 @@ export class MyprofileComponent implements OnInit {
       return;
     }
 
-    // ✅ Lưu file thật để gửi lên backend
     this.registerForm[field] = file;
 
-    // ✅ Tạo preview ảnh
     const reader = new FileReader();
     reader.onload = () => {
       if (field === 'avatar') this.previewAvatar = reader.result as string;

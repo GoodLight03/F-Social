@@ -46,6 +46,7 @@ import { EventdetailComponent } from './components/user/eventdetail/eventdetail.
 import { MemberrequestComponent } from './components/user/memberrequest/memberrequest.component';
 import { PendingapprovalComponent } from './components/user/pendingapproval/pendingapproval.component';
 import { UpdatepageComponent } from './components/user/updatepage/updatepage.component';
+import { TopicComponent } from './components/admin/school/topic/topic.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -172,6 +173,9 @@ const routes: Routes = [
       },
       {
         path: 'transactions', component: TransactionsComponent,
+      },
+      {
+        path: 'topic', component: TopicComponent,
       },
       {
         path: 'pendingapproval/:id', component: PendingapprovalComponent,

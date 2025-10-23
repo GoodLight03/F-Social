@@ -120,8 +120,8 @@ export class PageService {
   }
 
 
-  updatePages(id: number, formData: FormData): Observable<any> {
-    return this.http.put(PAGE_API + 'update/' + id, formData);
+  updatePages( formData: FormData): Observable<any> {
+    return this.http.put(PAGE_API + 'update', formData);
   }
 
   getPageByTypeV(id: number, type: String): Observable<any> {

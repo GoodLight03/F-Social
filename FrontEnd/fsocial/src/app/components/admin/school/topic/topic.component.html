@@ -1,1 +1,128 @@
-<p>topic works!</p>
+<div class="btn-item" style="text-align: right; margin-bottom: 20px;">
+    <a href="#" class="cmn-btn gap-1" (click)="showForm()" onclick="return false;">
+        <i class="material-symbols-outlined mat-icon"> add </i>
+        Tạo chủ đề
+    </a>
+</div>
+
+<p-dialog header="Chủ đề" [(visible)]="displayForm" [style]="{width: '30vw'}" [modal]="true" [transitionOptions]="'.3s'"
+    style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+         background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); 
+         z-index: 999; display: flex; align-items: center; justify-content: center;" *ngIf="displayForm">
+    <form action="" #f="ngForm" (ngSubmit)="onSubmit(f)"
+        style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
+        <div class="p-field">
+            <label for="username">Tên: </label>
+            <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.name" name="name"
+                required pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #name="ngModel">
+            <div *ngIf="name.invalid && name.touched" class="error-box">
+                Tên chủ đề được rỗng và không chứa ký tự đặc biệt
+            </div>
+        </div>
+        <div class="p-field">
+            <label for="username">Mô tả: </label>
+            <input type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.description" name="description" required
+                pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #description="ngModel">
+            <div *ngIf="description.invalid && description.touched" class="error-box">
+                Mô tả không được rỗng và không chứa ký tự đặc biệt
+            </div>
+        </div>
+
+        <div class="p-field mt-3">
+            <button type="submit" pButton  [disabled]="f.invalid"
+                style="background-color: #42a5f5; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                onmouseover="this.style.backgroundColor='#1e88e5'" onmouseout="this.style.backgroundColor='#42a5f5'"
+                *ngIf="!onUpdate">Tạo
+                mới</button>
+
+            <button type="submit" pButton [disabled]="f.invalid"
+                style="background-color: #42a5f5; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                onmouseover="this.style.backgroundColor='#1e88e5'" onmouseout="this.style.backgroundColor='#42a5f5'"
+                *ngIf="onUpdate">Cập nhật</button>
+
+            <button pButton type="button" class="p-button-danger ml-3" (click)="displayForm=false"
+                style="background-color: #ef5350; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; margin-left: 12px;"
+                onmouseover="this.style.backgroundColor='#e53935'"
+                onmouseout="this.style.backgroundColor='#ef5350'">Hủy</button>
+        </div>
+    </form>
+</p-dialog>
+
+<div class="row cus-mar friend-request">
+    <div class="col-xl-12">
+        <div class="single-box text-start p-5">
+            <div class="table-responsive">
+                <div class="title-area mb-3">
+                    <h6>Danh sách tài khoản</h6>
+                </div>
+                <p-card>
+                    <p-table [value]="listTopic" [rows]="10" [paginator]="true">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                            <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
+                                        </div>
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Tên chủ đề</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                        </div>
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Mô tả</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                            <!-- <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"> -->
+                                        </div>
+                                        <a href="" class="text-area" onclick="return false;">
+                                            <p class="m-0">Hành động</p>
+                                        </a>
+                                    </div>
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-category>
+                            <tr>
+                                <th scope="row">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="avatar-item">
+                                            <img class="avatar-img max-un" src="assets/images/avatar-3.png"
+                                                alt="avatar">
+                                        </div>
+                                        <a href="public-profile-post.html" class="text-area">
+                                            <p class="m-0">{{category.name}}</p>
+                                        </a>
+                                    </div>
+                                </th>
+                                <td>
+                                    <p class="blocked">{{category.description}}</p>
+                                </td>
+                                <td>
+                                    <div class="btn-area d-flex justify-content-end gap-3">
+                                        <button pButton pRipple icon="pi pi-pencil" type="button" icon="pi pi-pencil"
+                                            class="p-button-rounded p-button-primary"
+                                            style="background-color:#007bff; color:white; border:none; border-radius:8px; padding:8px 16px; font-weight:bold;"
+                                            (click)="onUpdateForm(category)">Cập nhật</button>
+                                        <button class="d-center cmn-btn alt px-2" (click)="deleteConfim(category)"
+                                            *ngIf="(!category.students || category.students.length === 0)">
+                                            <i class="material-symbols-outlined"> delete  </i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </p-card>
+            </div>
+        </div>
+    </div>
+</div>

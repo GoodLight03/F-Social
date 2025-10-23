@@ -1,74 +1,171 @@
-<div class="col-xl-9 col-lg-8 cus-mar">
-    <div class="head-area mb-6 text-start">
-        <h5>Group Privacy</h5>
-    </div>
-    <div class="single-box p-sm-5 p-3">
-        <div class="table-responsive overflow-visible text-start">
-            <table class="table group-privacy-table m-0">
-                <thead>
-                    <tr>
-                        <th scope="col"><span>General Info</span></th>
-                        <th class="text-start" scope="col"><span>Visibility</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <th scope="row">
-                            <p class="m-0">Group Follower</p>
-                        </th>
-                        <td>
-                            <div class="input-area w-100 py-2">
-                                <select>
-                                    <option value="0">Public</option>
-                                    <option value="1">Private</option>
-                                </select>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">
-                            <p class="m-0">Group Member</p>
-                        </th>
-                        <td>
-                            <div class="input-area w-100 py-2">
-                                <select>
-                                    <option value="0">Public</option>
-                                    <option value="1">Private</option>
-                                </select>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">
-                            <p class="m-0">Post</p>
-                        </th>
-                        <td>
-                            <div class="input-area w-100 py-2">
-                                <select>
-                                    <option value="0">Public</option>
-                                    <option value="1">Private</option>
-                                </select>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">
-                            <p class="m-0">Member Request</p>
-                        </th>
-                        <td>
-                            <div class="input-area w-100 py-2">
-                                <select>
-                                    <option value="0">Public</option>
-                                    <option value="1">Private</option>
-                                </select>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+<!-- <div class="col-xl-9 col-lg-8 cus-mar"> -->
+<div class="banner-area create-group pages-create mb-5">
+    <div class="single-box p-5">
+        <div class="avatar-area position-relative" *ngIf="registerForm.type!=='EVENT'">
+            <img class="avatar-img w-100" style="width:100%; height:400px;"
+                [src]="previewCover
+            || (registerForm.coverPhoto ? 'data:image/jpg;base64,' + registerForm.coverPhoto : 'assets/images/create-page-cover.png')" alt="Ảnh bìa" alt="avatar">
+            <div class="abs-area w-100 position-absolute bottom-0 p-3 d-center justify-content-end">
+                <form action="#">
+                    <div class="file-upload">
+                        <label class="file mt-1">
+                            <input type="file" (change)="onFileChange($event, 'coverPhoto')">
+                            <span class="file-custom bg-transparent border-0 p-3 d-grid text-center">
+                                <p class="cmn-btn">Select Photo</p>
+                            </span>
+                        </label>
+                    </div>
+                </form>
+            </div>
         </div>
-        <div class="btn-area mt-6 text-end">
-            <button type="submit" class="cmn-btn">Saved Change</button>
+        <div class="top-area py-4 px-5 d-center flex-wrap gap-3 justify-content-between">
+            <div class="d-grid gap-4 align-items-center">
+                <div class="abs-avatar-item m-0">
+                     <img class="rounded-circle border border-3 border-white shadow"
+                        [src]="previewAvatar
+              || (registerForm.avatar ? 'data:image/jpg;base64,' + registerForm.avatar : 'assets/images/default-avatar.png')" alt="Avatar" width="120" height="120"
+                        style="object-fit: cover;" />
+
+                    <!-- Nút thêm ảnh avatar -->
+                    <label *ngIf="myself"
+                        class="position-absolute bottom-0 end-0 translate-middle rounded-circle bg-primary d-flex align-items-center justify-content-center"
+                        style="width: 28px; height: 28px; cursor: pointer; border: 2px solid white;">
+                        <span class="text-white fw-bold">+</span>
+                        <input type="file" (change)="onFileChange($event, 'avatar')" accept="image/*" hidden />
+                    </label>
+                </div>
+                
+                <div class="text-area text-start">
+                    <h5 class="m-0 mb-1">{{registerForm.name}}</h5>
+                </div>
+            </div>
         </div>
     </div>
 </div>
+<!-- </div>
+<div class="col-xl-9 col-lg-8"> -->
+<div class="single-box p-sm-5 p-3">
+    <div class="table-responsive overflow-visible text-start">
+        <table class="table group-privacy-table m-0">
+            <thead>
+
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">
+                        <p class="m-0">Chế độ</p>
+                    </th>
+                    <td>
+                        <div class="input-area w-100 py-2">
+                            <select [(ngModel)]="registerForm.regime" name="regime">
+                                <option value="PUBLIC">Công khai</option>
+                                <option value="PRIVATE">Riêng tư</option>
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- <div class="btn-area mt-6 text-end">
+            <button type="submit" class="cmn-btn">Saved Change</button>
+        </div> -->
+</div>
+<!-- </div> -->
+
+<form action="pages-create-2.html" class="text-center d-grid gap-4">
+    <div class="single-box p-5 mb-0">
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="single-input text-start">
+                    <label for="name">Tên</label>
+                    <div class="input-area second">
+                        <input type="text" placeholder="Enter page name" [(ngModel)]="registerForm.name" name="name"
+                            autocomplete="off"  />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="single-input text-start">
+                    <label for="description">Mô tả</label>
+                    <div class="input-area second">
+                        <input type="text" placeholder="Enter description" [(ngModel)]="registerForm.description"
+                            name="description" autocomplete="off" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="single-input text-start">
+                    <label for="phone">Số điện thoại</label>
+                    <div class="input-area second">
+                        <input type="text" placeholder="(316) 555-0116" [(ngModel)]="registerForm.phone" name="phone"
+                            autocomplete="off"  />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="single-input text-start">
+                    <label for="website">Website</label>
+                    <div class="input-area second">
+                        <input type="text" placeholder="www.abcd.com" [(ngModel)]="registerForm.website" name="website"
+                            autocomplete="off" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="single-input text-start">
+                    <label for="email">Email</label>
+                    <div class="input-area second">
+                        <input type="email" placeholder="test@mail.com" [(ngModel)]="registerForm.email" name="email"
+                            autocomplete="off"  />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="single-input text-start">
+                    <label for="address">Địa chỉ</label>
+                    <div class="input-area second">
+                        <input type="text" placeholder="775 Rolling Green Rd." [(ngModel)]="registerForm.address"
+                            name="address" autocomplete="off"  />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4" *ngIf="registerForm.type=='EVENT'">
+                <div class="single-input text-start">
+                    <label for="startDate">Ngày bắt đầu</label>
+                    <div class="input-area second">
+                        <input type="date" [(ngModel)]="registerForm.startDate" name="startDate" class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4" *ngIf="registerForm.type=='EVENT'">
+                <div class="single-input text-start">
+                    <label for="startTime">Thời gian bắt đầu</label>
+                    <div class="input-area second">
+                        <input type="time" [(ngModel)]="registerForm.startTime" name="startTime" class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4" *ngIf="registerForm.type=='EVENT'">
+                <div class="single-input text-start">
+                    <label for="endTime">Thời gian kết thúc</label>
+                    <div class="input-area second">
+                        <input type="time" [(ngModel)]="registerForm.endTime" name="endTime" class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="btn-area mt-2 text-center">
+        <button class="cmn-btn" (click)="update()">Cập nhật</button>
+    </div>
+</form>

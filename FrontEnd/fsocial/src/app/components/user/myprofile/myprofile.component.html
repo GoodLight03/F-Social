@@ -43,13 +43,18 @@
                 <div class="banner-area pages-create mb-5">
                     <div class="single-box p-5">
                         <div class="avatar-area">
-                            <img class="avatar-img w-100" src="assets/images/profile-cover-img.png" alt="image">
+                            <img class="avatar-img w-100" style="width:100%; height:300px; object-fit:cover;"
+                                [src]="registerForm.coverPhoto ? 'data:image/jpg;base64,' + registerForm.coverPhoto : 'assets/images/profile-cover-img.png'"
+                                alt="avatar">
                         </div>
                         <div class="top-area py-4 d-center flex-wrap gap-3 justify-content-between align-items-start">
                             <div class="d-flex gap-3 align-items-center">
                                 <div class="avatar-item p">
-                                    <img class="avatar-img max-un" src="assets/images/avatar-14.png" alt="avatar">
+                                    <img style="width:100px; height:100px; object-fit:cover;" class="avatar-img max-un"
+                                        [src]="registerForm.avatar ? 'data:image/jpg;base64,' + registerForm.avatar : 'assets/images/avatar-14.png'"
+                                        alt="avatar">
                                 </div>
+
                                 <div class="text-area text-start">
                                     <h4 class="m-0 mb-2">{{name}}</h4>
                                     <div class="friends-list d-flex flex-wrap gap-2 align-items-center text-center">
@@ -64,7 +69,8 @@
                                 </div>
                             </div>
                             <div class="btn-item d-center gap-3">
-                                <a style="cursor: pointer;" class="cmn-btn d-center gap-1" *ngIf="myself">
+                                <a (click)="onUpdateForm(registerForm)" style="cursor: pointer;"
+                                    class="cmn-btn d-center gap-1" *ngIf="myself">
                                     <i class="material-symbols-outlined mat-icon fs-2"> edit_note </i>
                                     Sửa thông tin
                                 </a>
@@ -151,7 +157,7 @@
         box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif; color: white;">
 
                 <!-- Loại trang -->
-                <div class="p-field mb-3">
+                <div class="p-field mb-3" *ngIf="!onUpdate">
                     <label>Loại trang:</label>
                     <select [(ngModel)]="registerForm.type" name="type" required class="w-full"
                         (change)="onTypeChange()">
@@ -198,7 +204,7 @@
                     <label>Ảnh đại diện:</label>
                     <input type="file" (change)="onFileChange($event, 'avatar')" class="w-full mt-2">
                     <div *ngIf="previewAvatar" class="mt-2">
-                        <img [src]="previewAvatar" alt="Ảnh đại diện"  accept="image/*"
+                        <img [src]="previewAvatar" alt="Ảnh đại diện" accept="image/*"
                             class="w-32 h-32 object-cover rounded-full border border-gray-300" />
                     </div>
                 </div>
@@ -208,7 +214,7 @@
                     <label>Ảnh bìa:</label>
                     <input type="file" (change)="onFileChange($event, 'coverPhoto')" class="w-full mt-2">
                     <div *ngIf="previewCover" class="mt-2">
-                        <img [src]="previewCover" alt="Ảnh bìa"  accept="image/*"
+                        <img [src]="previewCover" alt="Ảnh bìa" accept="image/*"
                             class="w-full max-h-48 object-cover rounded border border-gray-300" />
                     </div>
                 </div>
