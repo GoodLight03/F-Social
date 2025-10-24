@@ -40,8 +40,8 @@ public class DataSeeder implements ApplicationListener<ContextRefreshedEvent> {
 			pageService.createPage(save.getId(), page);
 
 			Topic topic=new Topic();
-			topic.setName("Personal");
-			topic.setDescription("Personal");
+			topic.setName("Cá nhân");
+			topic.setDescription("Cá nhân");
 			topicService.createTopic(topic);
 		}
 

@@ -58,6 +58,35 @@ public class RelationshipController {
         return ResponseEntity.ok(relation);
     }
 
+    @PostMapping("/createv")
+    public ResponseEntity<Relationship> createRelationv(
+            @RequestParam Long idAc,
+            @RequestParam Long idPag,
+            @RequestParam String status) {
+
+        Relationship relation = relationshipService.createrelationV(idAc, idPag, status);
+        return ResponseEntity.ok(relation);
+    }
+
+
+    @PutMapping("/updatev")
+    public ResponseEntity<Relationship> updateRelationv(
+            @RequestParam Long id,
+            @RequestParam String status) {
+
+        Relationship relation = relationshipService.updaterelationV(id, status);
+        return ResponseEntity.ok(relation);
+    }
+
+
+    @DeleteMapping("/deletev/{id}")
+    public ResponseEntity<?> deleteRelationv(
+            @PathVariable Long id) {
+
+        relationshipService.deleterelationV(id);
+        return ResponseEntity.ok().build();
+    }
+
      @GetMapping("/get/{idAc}/{idPag}")
     public ResponseEntity<Relationship> getRelation(
             @PathVariable Long idAc,
@@ -76,5 +105,10 @@ public class RelationshipController {
 
         Relationship relation = relationshipService.follow(idRe,idAc, idPag,follow);
         return ResponseEntity.ok(relation);
+    }
+
+    @GetMapping("/members/{pageId}/{days}")
+    public ResponseEntity<?> getMemberStats(@PathVariable Long pageId, @PathVariable int days) {
+        return ResponseEntity.ok(relationshipService.getMemberStats(pageId, days));
     }
 }

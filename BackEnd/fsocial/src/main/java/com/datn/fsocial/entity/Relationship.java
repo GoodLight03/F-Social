@@ -21,11 +21,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "realationship")
+@Table(name = "relationship")
 public class Relationship {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "realationship_id")
+    @Column(name = "relationship_id")
     private long id;
 
     private Date createUpdate ;

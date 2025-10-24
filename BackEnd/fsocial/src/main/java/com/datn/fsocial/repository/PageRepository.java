@@ -155,35 +155,6 @@ public interface PageRepository extends JpaRepository<Page, Long> {
     @Query("SELECT r.page FROM Relationship r WHERE r.acount.id = :idAc AND r.type = :type")
     List<Page> findPagesByAccountAndType(@Param("idAc") Long idAc, @Param("type") String type);
 
-    // @Query("""
-    // SELECT DISTINCT p
-    // FROM Relationship r
-    // JOIN r.acount a
-    // JOIN Page p ON p.acount.id = a.id
-    // WHERE r.type = :type
-    // AND r.page.id = (
-    // SELECT pg.id FROM Page pg
-    // WHERE pg.acount.id = :myAccountId
-    // AND pg.type = 'PROFILE'
-    // )
-    // AND NOT EXISTS (
-    // SELECT 1 FROM Relationship r2
-    // WHERE
-    // (
-    // (r2.acount.id = r.page.acount.id AND r2.page.id = p.id)
-    // OR
-    // (r2.acount.id = a.id AND r2.page.id = (
-    // SELECT p2.id FROM Page p2
-    // WHERE p2.acount.id = (
-    // SELECT pg2.acount.id FROM Page pg2
-    // WHERE pg2.acount.id = :myAccountId
-    // AND pg2.type = 'PROFILE'
-    // )
-    // ))
-    // )
-    // AND r2.id <> r.id
-    // )
-    // """)
     @Query("""
             SELECT DISTINCT p
             FROM Relationship r
@@ -221,18 +192,19 @@ public interface PageRepository extends JpaRepository<Page, Long> {
     Long findByIdAcount(@Param("idPg") Long idPg, @Param("type") String type);
 
     @Query("""
-                SELECT DISTINCT p
-                FROM Page p
-                WHERE EXISTS (
-                    SELECT 1
-                    FROM Relationship r
-                    WHERE r.type = :type
-                      AND (
-                          (r.acount.id = :idAc AND r.page.id = p.id)
-                          OR
-                          (r.page.acount.id = :idAc AND r.acount.id = p.acount.id)
-                      )
-                )
+            SELECT DISTINCT p
+            FROM Page p
+            WHERE p.type = 'PROFILE'
+              AND EXISTS (
+                  SELECT 1
+                  FROM Relationship r
+                  WHERE r.type = :type
+                    AND (
+                        (r.acount.id = :idAc AND r.page.id = p.id)
+                        OR
+                        (r.page.acount.id = :idAc AND r.acount.id = p.acount.id)
+                    )
+              )
             """)
     List<Page> getPagesByAccountAndTypeVerPeople(@Param("idAc") Long idAc, @Param("type") String type);
 
@@ -260,4 +232,22 @@ public interface PageRepository extends JpaRepository<Page, Long> {
             "   )")
     List<Page> findPublicActivePagesByTypeAndNotAccount(@Param("accountId") Long accountId,
             @Param("type") String type);
+
+    @Query("SELECT p FROM Page p " +
+            "WHERE p.acount.id <> :accountId " +
+            "AND p.status = 'ACTIVE' " +
+            "AND ( " +
+            "     (p.regime = 'PUBLIC' AND p.type = :type) " +
+            "  OR (:type = 'GROUP' AND p.regime = 'PRIVATE' AND p.type = 'GROUP')" +
+            "    ) " +
+            "AND ( " +
+            "     LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "  OR LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "  OR LOWER(p.phone) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "  OR LOWER(p.website) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "  OR LOWER(p.email) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "  OR LOWER(p.address) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "    )")
+    List<Page> searchpageforme(@Param("accountId") Long accountId,
+            @Param("type") String type, @Param("keyword") String keyword);
 }

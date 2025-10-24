@@ -3,21 +3,27 @@ package com.datn.fsocial.service.impl;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.jaxb.SpringDataJaxb.PageDto;
 import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.entity.Relationship;
 import com.datn.fsocial.model.request.UpdatePageRequest;
 import com.datn.fsocial.model.response.MyProfile;
 import com.datn.fsocial.model.response.PageDTO;
+import com.datn.fsocial.model.response.PageTypeDTO;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.PageRepository;
+import com.datn.fsocial.repository.RelationshipRepository;
 import com.datn.fsocial.service.PageService;
+import com.microsoft.schemas.office.visio.x2012.main.PageType;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,6 +36,9 @@ public class PageServiceImpl implements PageService {
 
     @Autowired
     private PageRepository pageRepository;
+
+    @Autowired
+    private RelationshipRepository relationshipRepository;
 
     @Override
     public Page createPage(Long idac, Page createPageRequest) {
@@ -55,7 +64,7 @@ public class PageServiceImpl implements PageService {
         }
         try {
             if (request.getAvatar() != null && !request.getAvatar().isEmpty()) {
-                 existingPage.setAvatar(Base64.getEncoder().encodeToString(request.getAvatar().getBytes()));
+                existingPage.setAvatar(Base64.getEncoder().encodeToString(request.getAvatar().getBytes()));
             }
             if (request.getCoverPhoto() != null && !request.getCoverPhoto().isEmpty()) {
                 existingPage.setCoverPhoto(Base64.getEncoder().encodeToString(request.getCoverPhoto().getBytes()));
@@ -96,9 +105,9 @@ public class PageServiceImpl implements PageService {
             existingPage.setEndTime(request.getEndTime());
         }
 
-            Account account = acountRepository.findById(request.getIdacount())
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy Account với id: " + request.getIdacount()));
-            existingPage.setAcount(account);
+        Account account = acountRepository.findById(request.getIdacount())
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy Account với id: " + request.getIdacount()));
+        existingPage.setAcount(account);
 
         // Lưu lại
         return pageRepository.save(existingPage);
@@ -111,9 +120,35 @@ public class PageServiceImpl implements PageService {
     }
 
     @Override
-    public List<Page> search(String key) {
+    public List<Page> search(Long idAc, String type, String key) {
+        return pageRepository.searchpageforme(idAc, type, key);
+    }
 
-        throw new UnsupportedOperationException("Unimplemented method 'search'");
+    @Override
+    public List<PageTypeDTO> searchV(Long accountId, String type, String keyword) {
+        List<Page> pages = pageRepository.searchpageforme(accountId, type, keyword);
+
+        return pages.stream()
+                .map(page -> {
+                    PageTypeDTO dto = convertToPageType(page);
+
+                    // Kiểm tra xem account này có relationship với page không
+                    Relationship rel = relationshipRepository.findByAccountAndPage(accountId, page.getId())
+                            .orElseGet(() -> {
+                                Relationship newRel = new Relationship();
+                                newRel.setAcount(null); // chỉ cần set id
+                                newRel.setPage(null);
+                                newRel.setType(""); // hoặc null tùy mục đích
+                                newRel.setFollow(false);
+                                newRel.setCreateUpdate(new Date());
+                                return newRel;
+                            });
+                    dto.setAcountre(rel.getAcount());
+                    dto.setPagere(rel.getPage());
+                    dto.setRelationship(rel);
+                    return dto;
+                })
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -242,6 +277,27 @@ public class PageServiceImpl implements PageService {
         return dto;
     }
 
+    private PageTypeDTO convertToPageType(Page page) {
+        PageTypeDTO dto = new PageTypeDTO();
+        dto.setId(page.getId());
+        dto.setName(page.getName());
+        dto.setDescription(page.getDescription());
+        dto.setAvatar(page.getAvatar());
+        dto.setCoverPhoto(page.getCoverPhoto());
+        dto.setType(page.getType());
+        dto.setRegime(page.getRegime());
+        dto.setStatus(page.getStatus());
+        dto.setPhone(page.getPhone());
+        dto.setWebsite(page.getWebsite());
+        dto.setEmail(page.getEmail());
+        dto.setAddress(page.getAddress());
+        dto.setStartDate(page.getStartDate());
+        dto.setStartTime(page.getStartTime());
+        dto.setEndTime(page.getEndTime());
+        dto.setAcount(page.getAcount());
+        return dto;
+    }
+
     @Override
     public List<Page> findByAccountIdAndType(Long accountId, String type) {
         return pageRepository.findByAccountIdAndType(accountId, type);
@@ -250,5 +306,40 @@ public class PageServiceImpl implements PageService {
     @Override
     public List<Page> findPublicActivePagesByTypeAndNotAccount(Long accountId, String type) {
         return pageRepository.findPublicActivePagesByTypeAndNotAccount(accountId, type);
+    }
+
+    @Override
+    public List<PageTypeDTO> findPublicActivePagesByTypeAndNotAccountV(Long accountId, String type) {
+        List<Page> pages = pageRepository.findPublicActivePagesByTypeAndNotAccount(accountId, type);
+
+        return pages.stream()
+                .map(page -> {
+                    PageTypeDTO dto = convertToPageType(page);
+
+                    // Kiểm tra xem account này có relationship với page không
+                    Relationship rel = relationshipRepository.findByAccountAndPage(accountId, page.getId())
+                            .orElseGet(() -> {
+                                Relationship newRel = new Relationship();
+                                newRel.setAcount(new Account()); // chỉ cần set id
+                                newRel.setPage(page);
+                                newRel.setType(""); // hoặc null tùy mục đích
+                                newRel.setFollow(false);
+                                newRel.setCreateUpdate(new Date());
+                                return newRel;
+                            });
+
+                    dto.setAcountre(rel.getAcount());
+                    dto.setPagere(rel.getPage());
+                    dto.setRelationship(rel);
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void lock(Long id, String status) {
+        Page page = pageRepository.findById(id).get();
+        page.setStatus(status);
+        pageRepository.save(page);
     }
 }

@@ -1,5 +1,6 @@
 package com.datn.fsocial.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,9 +25,58 @@ public interface RelationshipRepository extends JpaRepository<Relationship, Long
             @Param("ac2") Long ac2,
             @Param("pg2") Long pg2);
 
-    //@Query("SELECT r FROM Relationship r WHERE (r.acount.id = :idAc AND r.page.id= :idPg) OR (r.page.acount.id = :idAc AND r.acount.pages.id =:idPg AND r.acount.pages.type = 'PROFILE')")
-    // @Query("SELECT r.page FROM Relationship r "
-    //  + "WHERE (r.acount.id = :idAc AND r.page.id = :idPg) "
-    //  + "   OR (r.page.acount.id = :idAc AND r.acount.id = :idPg AND r.page.type = 'PROFILE')")
-    // Optional<Relationship> findByAcount_Id(@Param("idAc") Long idAc, @Param("idPg") Long idPg);
+    @Query("SELECT r FROM Relationship r WHERE r.acount.id = :accountId AND r.page.id = :pageId")
+    Optional<Relationship> findByAccountAndPage(@Param("accountId") Long accountId,
+            @Param("pageId") Long pageId);
+
+    // @Query(value = """
+    // WITH RECURSIVE seq AS (
+    // SELECT CURDATE() AS dt
+    // UNION ALL
+    // SELECT DATE_SUB(dt, INTERVAL 1 DAY)
+    // FROM seq
+    // WHERE DATE_SUB(dt, INTERVAL 1 DAY) >= DATE_SUB(CURDATE(), INTERVAL :days - 1
+    // DAY)
+    // )
+    // SELECT
+    // DATE_FORMAT(s.dt, '%Y-%m-%d') AS date,
+    // COALESCE(t.cnt, 0) AS count
+    // FROM seq s
+    // LEFT JOIN (
+    // SELECT DATE(create_update) AS d, COUNT(*) AS cnt
+    // FROM relationship
+    // WHERE page_id = :pageId
+    // AND type = 'THAM_GIA_EVENT'
+    // AND DATE(create_update) >= DATE_SUB(CURDATE(), INTERVAL :days - 1 DAY)
+    // GROUP BY DATE(create_update)
+    // ) t ON DATE(s.dt) = DATE(t.d)
+    // ORDER BY s.dt;
+    // """, nativeQuery = true)
+    @Query(value = """
+                WITH RECURSIVE seq AS (
+                    SELECT DATE_SUB(CURDATE(), INTERVAL (:days - 1) DAY) AS dt
+                    UNION ALL
+                    SELECT DATE_ADD(dt, INTERVAL 1 DAY)
+                    FROM seq
+                    WHERE DATE_ADD(dt, INTERVAL 1 DAY) <= CURDATE()
+                )
+                SELECT
+                    DATE_FORMAT(s.dt, '%Y-%m-%d') AS date,
+                    IFNULL(t.cnt, 0) AS count
+                FROM seq s
+                LEFT JOIN (
+                    SELECT DATE(r.create_update) AS d, COUNT(*) AS cnt
+                    FROM relationship r
+                    WHERE r.page_id = :pageId
+                      AND LOWER(r.type) = 'tham_gia_event'
+                    GROUP BY DATE(r.create_update)
+                ) t ON t.d = s.dt
+                ORDER BY s.dt ASC
+            """, nativeQuery = true)
+    List<Object[]> countMembersByDate(@Param("pageId") Long pageId, @Param("days") int days);
+
+    @Query("SELECT r FROM Relationship r " +
+            "WHERE r.page.id = :pageId " +
+            "AND r.type = :type")
+    List<Relationship> findByPageIdAndType(@Param("pageId") Long pageId, @Param("type") String type);
 }

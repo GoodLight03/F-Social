@@ -31,7 +31,7 @@ public class TopicController {
     @Autowired
     private TopicService topic;
 
-    @PostMapping(value = "/create")
+     @PostMapping(value = "/create")
     public ResponseEntity<?> createTopic(@RequestParam("name") String name,
             @RequestParam("description") String description) {
         Topic newTopic = new Topic();
@@ -57,23 +57,12 @@ public class TopicController {
         @RequestParam(value = "name", required = false) String name,
         @RequestParam(value = "description", required = false) String description) {
 
-    // Gọi service xử lý
     UpdateTopicRequest request = new UpdateTopicRequest(name, description);
     topic.updateTopics(id, request);
 
     return ResponseEntity.ok(new MessageResponse("Topic updated successfully!"));
 }
 
-
-
-    @GetMapping("/all")
-    public ResponseEntity<List<Topic>> getAll() {
-        List<Topic> topicList = topic.getAll();
-        if (topicList.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(topicList);
-    }
 
     @GetMapping("/search/{keyword}")
     public ResponseEntity<List<Topic>> searchTopics(@PathVariable String keyword) {
@@ -84,5 +73,20 @@ public class TopicController {
     public ResponseEntity<?> getAllExceptPersonal() {
         List<Topic> topics = topic.getAllExceptPersonal();
         return ResponseEntity.ok(topics);
+    }
+    @GetMapping("/getTopic/{id}")
+    public ResponseEntity<?> getTopicByIds(@PathVariable Long id) {
+        try {
+            Topic topics = topic.getTopicById(id);
+            return ResponseEntity.ok(topics);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/byname/{name}")
+    public ResponseEntity<?> getTopicByName(@PathVariable String name) {
+        Topic topics = topic.getTopicByName(name);
+        return ResponseEntity.ok(topics);  
     }
 }

@@ -1,7 +1,15 @@
 package com.datn.fsocial.service.impl;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -204,6 +212,68 @@ public class RelationshipServiceImpl implements RelationshipService {
         }
         relationship.get().setFollow(follow);
         return relationshipRepository.save(relationship.get());
+    }
+
+    @Override
+    public Relationship createrelationV(Long idAc, Long idPag, String status) {
+        Account account = accountRepository.findById(idAc)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tài khoản ID: " + idAc));
+        Page page = pageRepository.findById(idPag)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy trang ID: " + idPag));
+
+        Relationship relation = new Relationship();
+        relation.setAcount(account);
+        relation.setPage(page);
+        relation.setCreateUpdate(new Date());
+
+        if (!"GROUP".equalsIgnoreCase(page.getType())) {
+            relation.setType(status);
+            relation.setFollow(true);
+        } else {
+            if ("PUBLIC".equalsIgnoreCase(page.getRegime())) {
+
+                relation.setType("THANH_VIEN_NHOM");
+                relation.setFollow(true);
+            } else if ("PRIVATE".equalsIgnoreCase(page.getRegime())) {
+                // Nhóm riêng tư => cần duyệt
+                relation.setType("CHO_DUYET_NHOM");
+                relation.setFollow(false);
+            } else {
+                throw new BadRequestException("Chế độ không hợp lệ cho nhóm ID: " + idPag);
+            }
+        }
+
+        return relationshipRepository.save(relation);
+
+    }
+
+    @Override
+    public Relationship updaterelationV(Long id, String status) {
+        Relationship relation = relationshipRepository.getById(id);
+        if (status.equals("THANH_VIEN_NHOM")) {
+            relation.setFollow(true);
+        }
+        relation.setType(status);
+        return relationshipRepository.save(relation);
+    }
+
+    @Override
+    public void deleterelationV(Long id) {
+        relationshipRepository.deleteById(id);
+    }
+
+   @Override
+    public List<Map<String, Object>> getMemberStats(Long pageId, int days) {
+        List<Object[]> data = relationshipRepository.countMembersByDate(pageId, days);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Object[] row : data) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("date", row[0].toString());
+            map.put("count", ((Number) row[1]).intValue());
+            result.add(map);
+        }
+        log.info("Result:" + result.toString());
+        return result;
     }
 
 }

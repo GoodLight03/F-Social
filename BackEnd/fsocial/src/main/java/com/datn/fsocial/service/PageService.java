@@ -9,6 +9,7 @@ import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.request.UpdatePageRequest;
 import com.datn.fsocial.model.response.MyProfile;
 import com.datn.fsocial.model.response.PageDTO;
+import com.datn.fsocial.model.response.PageTypeDTO;
 
 public interface PageService {
     Page createPage(Long idac, Page createPageRequest);
@@ -17,9 +18,13 @@ public interface PageService {
 
     List<Page> getAll();
 
-    List<Page> search(String key);
+    List<Page> search(Long idAc, String type,String key);
+
+    public List<PageTypeDTO> searchV(Long accountId, String type, String keyword);
 
     void delete(Long id);
+
+    void lock(Long id, String status);
 
     Page getPage(Long id);
 
@@ -45,4 +50,6 @@ public interface PageService {
     List<Page> findByAccountIdAndType(Long accountId, String type);
 
     List<Page> findPublicActivePagesByTypeAndNotAccount(Long accountId,String type);
+
+    public List<PageTypeDTO> findPublicActivePagesByTypeAndNotAccountV(Long accountId, String type);
 }

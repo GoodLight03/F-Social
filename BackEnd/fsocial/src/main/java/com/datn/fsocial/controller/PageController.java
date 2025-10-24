@@ -25,6 +25,7 @@ import com.datn.fsocial.model.request.UpdatePageRequest;
 import com.datn.fsocial.model.response.MessageResponse;
 import com.datn.fsocial.model.response.MyProfile;
 import com.datn.fsocial.model.response.PageDTO;
+import com.datn.fsocial.model.response.PageTypeDTO;
 import com.datn.fsocial.service.PageService;
 
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
@@ -182,14 +183,38 @@ public class PageController {
         return ResponseEntity.ok(pages);
     }
 
+    @GetMapping("/lock/{idAc}/{status}")
+    public ResponseEntity<?> lock(
+            @PathVariable Long idAc,
+            @PathVariable String status) {
+
+        log.info("type+" + idAc + status);
+
+        pageService.lock(idAc, status);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/allforme/{idAc}/{type}")
-    public ResponseEntity<List<Page>> getPagesAccountAndTypeForMe(
+    public ResponseEntity<List<PageTypeDTO>> getPagesAccountAndTypeForMe(
             @PathVariable Long idAc,
             @PathVariable String type) {
 
         log.info("type+" + idAc + type);
 
-        List<Page> pages = pageService.findPublicActivePagesByTypeAndNotAccount(idAc, type);
+        List<PageTypeDTO> pages = pageService.findPublicActivePagesByTypeAndNotAccountV(idAc, type);
+        return ResponseEntity.ok(pages);
+    }
+
+     @GetMapping("/searchallforme/{idAc}/{type}/{key}")
+    public ResponseEntity<List<PageTypeDTO>> searchPagesAccountAndTypeForMe(
+            @PathVariable Long idAc,
+            @PathVariable String type,
+            @PathVariable String key
+            ) {
+
+        log.info("type+" + idAc + type);
+
+        List<PageTypeDTO> pages = pageService.searchV(idAc, type,key);
         return ResponseEntity.ok(pages);
     }
 
