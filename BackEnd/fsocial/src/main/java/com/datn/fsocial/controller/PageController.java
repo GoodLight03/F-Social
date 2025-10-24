@@ -218,4 +218,28 @@ public class PageController {
         return ResponseEntity.ok(pages);
     }
 
+     @GetMapping("/member/{idP}/{type}")
+    public ResponseEntity<List<PageTypeDTO>> findProfilePagesByPageIdAndType(
+            @PathVariable Long idP,
+            @PathVariable String type) {
+
+        log.info("type+" + idP + type);
+
+        List<PageTypeDTO> pages = pageService.findProfilePagesByPageIdAndType(idP, type);
+        return ResponseEntity.ok(pages);
+    }
+
+      @GetMapping("/searchmember/{idAc}/{type}/{key}")
+    public ResponseEntity<List<PageTypeDTO>> searchsearchMember(
+            @PathVariable Long idAc,
+            @PathVariable String type,
+            @PathVariable String key
+            ) {
+
+        log.info("type+" + idAc + type);
+
+        List<PageTypeDTO> pages = pageService.findProfilePagesByPageIdAndTypeAndName(idAc, type,key);
+        return ResponseEntity.ok(pages);
+    }
+
 }

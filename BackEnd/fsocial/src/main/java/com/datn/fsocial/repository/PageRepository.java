@@ -250,4 +250,19 @@ public interface PageRepository extends JpaRepository<Page, Long> {
             "    )")
     List<Page> searchpageforme(@Param("accountId") Long accountId,
             @Param("type") String type, @Param("keyword") String keyword);
+
+    @Query("SELECT p FROM Page p WHERE p.type = 'PROFILE' AND p.acount.id IN (" +
+            "SELECT r.acount.id FROM Relationship r WHERE r.page.id = :pageId AND r.type = :type)")
+    List<Page> findProfilePagesByPageIdAndType(@Param("pageId") Long pageId, @Param("type") String type);
+
+    @Query("SELECT p FROM Page p " +
+            "WHERE p.type = 'PROFILE' " +
+            "AND p.acount.id IN (" +
+            "   SELECT r.acount.id FROM Relationship r WHERE r.page.id = :pageId AND r.type = :type" +
+            ") " +
+            "AND (:keyword IS NULL OR :keyword = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+    List<Page> findProfilePagesByPageIdAndTypeAndName(
+            @Param("pageId") Long pageId,
+            @Param("type") String type,
+            @Param("keyword") String keyword);
 }

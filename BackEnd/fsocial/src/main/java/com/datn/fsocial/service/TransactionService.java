@@ -2,6 +2,7 @@ package com.datn.fsocial.service;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,5 +22,7 @@ public interface TransactionService {
 
     void exportToExcel( HttpServletResponse response) throws IOException;
 
-     void importTransactionsFromExcel(MultipartFile file) ;
+    void importTransactionsFromExcel(MultipartFile file) ;
+
+     Map<String, Object> getReportAdmin() ;
 }

@@ -52,4 +52,8 @@ public interface PageService {
     List<Page> findPublicActivePagesByTypeAndNotAccount(Long accountId,String type);
 
     public List<PageTypeDTO> findPublicActivePagesByTypeAndNotAccountV(Long accountId, String type);
+
+    List<PageTypeDTO> findProfilePagesByPageIdAndType(Long pageId,String type);
+
+     List<PageTypeDTO> findProfilePagesByPageIdAndTypeAndName(Long pageId,String type,String key);
 }

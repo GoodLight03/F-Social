@@ -342,4 +342,58 @@ public class PageServiceImpl implements PageService {
         page.setStatus(status);
         pageRepository.save(page);
     }
+
+    @Override
+    public List<PageTypeDTO> findProfilePagesByPageIdAndType(Long pageId, String type) {
+        List<Page> pages = pageRepository.findProfilePagesByPageIdAndType(pageId, type);
+
+        return pages.stream()
+                .map(page -> {
+                    PageTypeDTO dto = convertToPageType(page);
+
+                    // Kiểm tra xem account này có relationship với page không
+                    Relationship rel = relationshipRepository.findByAccountAndPage(page.getAcount().getId(), pageId)
+                            .orElseGet(() -> {
+                                Relationship newRel = new Relationship();
+                                newRel.setAcount(null); // chỉ cần set id
+                                newRel.setPage(null);
+                                newRel.setType(""); // hoặc null tùy mục đích
+                                newRel.setFollow(false);
+                                newRel.setCreateUpdate(new Date());
+                                return newRel;
+                            });
+                    dto.setAcountre(rel.getAcount());
+                    dto.setPagere(rel.getPage());
+                    dto.setRelationship(rel);
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PageTypeDTO> findProfilePagesByPageIdAndTypeAndName(Long pageId, String type, String key) {
+        List<Page> pages = pageRepository.findProfilePagesByPageIdAndTypeAndName(pageId, type,key);
+
+        return pages.stream()
+                .map(page -> {
+                    PageTypeDTO dto = convertToPageType(page);
+
+                    // Kiểm tra xem account này có relationship với page không
+                    Relationship rel = relationshipRepository.findByAccountAndPage(page.getAcount().getId(), pageId)
+                            .orElseGet(() -> {
+                                Relationship newRel = new Relationship();
+                                newRel.setAcount(null); // chỉ cần set id
+                                newRel.setPage(null);
+                                newRel.setType(""); // hoặc null tùy mục đích
+                                newRel.setFollow(false);
+                                newRel.setCreateUpdate(new Date());
+                                return newRel;
+                            });
+                    dto.setAcountre(rel.getAcount());
+                    dto.setPagere(rel.getPage());
+                    dto.setRelationship(rel);
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
 }

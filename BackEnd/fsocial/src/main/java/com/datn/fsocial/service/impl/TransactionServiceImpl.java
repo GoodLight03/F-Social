@@ -5,8 +5,12 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -24,6 +28,8 @@ import com.datn.fsocial.entity.Notification;
 import com.datn.fsocial.entity.Transaction;
 import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.repository.AcountRepository;
+import com.datn.fsocial.repository.FilesRepository;
+import com.datn.fsocial.repository.PostRepository;
 import com.datn.fsocial.repository.TransactionRepository;
 import com.datn.fsocial.service.NotificationService;
 import com.datn.fsocial.service.TransactionService;
@@ -82,6 +88,12 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Autowired
     private NotificationService notificationService;
+
+    @Autowired
+    private FilesRepository filesRepository;
+
+    @Autowired
+    private PostRepository postRepository;
 
     @Override
     public Transaction createTransaction(Long idFac, Long idF, Transaction transition) {
@@ -270,11 +282,11 @@ public class TransactionServiceImpl implements TransactionService {
                     Transaction transaction = optionalTransaction.get();
                     Notification notification = new Notification();
                     if ("THÀNH CÔNG".equalsIgnoreCase(trangThai)) {
-                        
+
                         notification.setContent(
                                 "Giao dịch thành công từ hệ thống/Hệ thống đã thanh toán giao dịch tới bạn!");
                         notification.setType("GIAO_DICH");
-                        
+
                         notificationService.tellingFuture(String.valueOf(transaction.getAcount().getId()),
                                 "Bạn có 1 giao dịch thành công");
 
@@ -284,7 +296,7 @@ public class TransactionServiceImpl implements TransactionService {
                         notification.setContent(
                                 "Giao dịch thất bại/Bạn vui lòng kiếm tra thông tin ngân để được thanh toán trong đợt thanh toán tiếp theo!");
                         notification.setType("GIAO_DICH");
-                        
+
                         notificationService.tellingFuture(String.valueOf(transaction.getAcount().getId()),
                                 "Bạn có 1 giao dịch thất bại");
 
@@ -351,5 +363,55 @@ public class TransactionServiceImpl implements TransactionService {
         outputStream.flush();
         outputStream.close();
 
+    }
+
+    @Override
+    public Map<String, Object> getReportAdmin() {
+        Map<String, Object> map = new HashMap<>();
+
+        // File: loại PENDING
+        long pendingFiles = filesRepository.findAll().stream()
+                .filter(f -> f.getStatus() != null && "PENDING".equalsIgnoreCase(f.getStatus().trim()))
+                .count();
+        map.put("file", pendingFiles);
+
+        // Post: loại CHO_DUYET và page.type = FORUM
+        long waitingPosts = postRepository.findAll().stream()
+                .filter(p -> "CHO_DUYET".equalsIgnoreCase(p.getType()))
+                .filter(p -> p.getPage() != null && "FORUM".equalsIgnoreCase(p.getPage().getType()))
+                .count();
+        map.put("post", waitingPosts);
+
+        // Money: tổng tất cả giao dịch KHÔNG chứa [NHẬN THANH TOÁN TÀI LIỆU]
+        List<Transaction> transactions = transactionRepository.findAll();
+
+        double totalMoney = transactions.stream()
+                .filter(t -> t.getContent() != null && !t.getContent().contains("[NHẬN THANH TOÁN TÀI LIỆU]"))
+                .mapToDouble(t -> t.getTotal() != null ? t.getTotal() : 0)
+                .sum();
+
+        // successMoney: tổng các giao dịch THÀNH CÔNG
+        double successMoney = transactions.stream()
+                .filter(t -> "THÀNH CÔNG".equalsIgnoreCase(t.getStatus()))
+                .mapToDouble(t -> t.getTotal() != null ? t.getTotal() : 0)
+                .sum();
+
+        map.put("money", totalMoney);
+        map.put("successMoney", successMoney);
+
+         List<Object[]> monthlyData = transactionRepository.getTotalByMonthAndYear();
+    List<Map<String, Object>> monthList = new ArrayList<>();
+
+    for (Object[] row : monthlyData) {
+        Map<String, Object> obj = new HashMap<>();
+        obj.put("month", row[0]);
+        obj.put("year", row[1]);
+        obj.put("total", row[2]);
+        monthList.add(obj);
+    }
+
+    map.put("monthlyRevenue", monthList);
+
+        return map;
     }
 }

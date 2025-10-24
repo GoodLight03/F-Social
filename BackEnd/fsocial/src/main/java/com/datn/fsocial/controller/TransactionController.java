@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -155,5 +156,11 @@ public class TransactionController {
             e.printStackTrace();
             return ResponseEntity.internalServerError().build();
         }
+    }
+
+    @GetMapping("/report")
+    public ResponseEntity<Map<String, Object>> getReportAdmin() {
+        Map<String, Object> report = transactionService.getReportAdmin();
+        return ResponseEntity.ok(report);
     }
 }
