@@ -159,45 +159,49 @@
                 <!-- Loại trang -->
                 <div class="p-field mb-3" *ngIf="!onUpdate">
                     <label>Loại trang:</label>
-                    <select [(ngModel)]="registerForm.type" name="type" required class="w-full"
+                    <select [(ngModel)]="registerForm.type" name="type" required #type="ngModel" class="w-full"
                         (change)="onTypeChange()">
                         <option value="PAGE">Trang</option>
                         <option value="GROUP">Nhóm</option>
                         <option value="EVENT">Sự kiện</option>
                     </select>
+                    <div *ngIf="type.invalid && type.touched" class="error-box">
+                        Bạn phải chọn Loại trang
+                    </div>
                 </div>
 
                 <!-- Chế độ -->
                 <div class="p-field mb-3">
                     <label>Chế độ:</label>
-                    <select [(ngModel)]="registerForm.regime" name="regime" required class="w-full">
+                    <select [(ngModel)]="registerForm.regime" name="regime" required #reme="ngModel" class="w-full">
                         <option value="PUBLIC">Công khai</option>
                         <option value="PRIVATE">Riêng tư</option>
                     </select>
+                    <div *ngIf="reme.invalid && reme.touched" class="error-box">
+                        Bạn phải chọn Loại trang
+                    </div>
                 </div>
-
-                <!-- Trạng thái -->
-                <!-- <div class="p-field mb-3">
-                    <label>Trạng thái:</label>
-                    <select [(ngModel)]="registerForm.status" name="status" required class="w-full">
-                        <option value="ACTIVE">Hoạt động</option>
-                        <option value="INACTIVE">Tạm dừng</option>
-                    </select>
-                </div> -->
 
                 <!-- Tên trang -->
                 <div class="p-field mb-3">
                     <label>Tên trang:</label>
                     <input type="text" pInputText [(ngModel)]="registerForm.name" name="name" required
-                        pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" class="w-full mt-2">
+                        pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #name="ngModel" class="w-full mt-2">
+                    <div *ngIf="name.invalid && name.touched" class="error-box">
+                        Tên trang không được rỗng và không chứa ký tự đặc biệt
+                    </div>
                 </div>
 
                 <!-- Mô tả -->
                 <div class="p-field mb-3">
                     <label>Mô tả:</label>
                     <textarea rows="2" pInputTextarea [(ngModel)]="registerForm.description" name="description"
-                        class="w-full mt-2"></textarea>
+                        class="w-full mt-2" [required]="registerForm.type === 'EVENT'" #des="ngModel"></textarea>
+                    <div *ngIf="des?.invalid && des?.touched && registerForm.type === 'EVENT'" class="error-box">
+                        Bạn phải nhập mô tả
+                    </div>
                 </div>
+
 
                 <!-- Ảnh đại diện -->
                 <div class="p-field mb-3">
@@ -210,7 +214,7 @@
                 </div>
 
                 <!-- Ảnh bìa -->
-                <div class="p-field mb-3">
+                <div class="p-field mb-3" *ngIf="registerForm.type != 'EVENT'">
                     <label>Ảnh bìa:</label>
                     <input type="file" (change)="onFileChange($event, 'coverPhoto')" class="w-full mt-2">
                     <div *ngIf="previewCover" class="mt-2">
@@ -221,43 +225,83 @@
 
                 <!-- Thông tin liên hệ -->
                 <div class="p-field mb-3">
-                    <label>Số điện thoại:</label>
-                    <input type="text" pInputText [(ngModel)]="registerForm.phone" name="phone" class="w-full mt-2">
-                </div>
-
-                <div class="p-field mb-3">
-                    <label>Website:</label>
-                    <input type="text" pInputText [(ngModel)]="registerForm.website" name="website" class="w-full mt-2">
-                </div>
-
-                <div class="p-field mb-3">
-                    <label>Email:</label>
-                    <input type="email" pInputText [(ngModel)]="registerForm.email" name="email" class="w-full mt-2">
-                </div>
-
-                <div class="p-field mb-3">
                     <label>Địa chỉ:</label>
-                    <input type="text" pInputText [(ngModel)]="registerForm.address" name="address" class="w-full mt-2">
+                    <input type="text" pInputText [(ngModel)]="registerForm.address" name="address" class="w-full mt-2"
+                        [required]="registerForm.type === 'EVENT'" #add="ngModel">
+                    <div *ngIf="add?.invalid && add?.touched && registerForm.type === 'EVENT'" class="error-box">
+                        Bạn phải nhập địa chỉ
+                    </div>
                 </div>
+
 
                 <!-- Chỉ hiện khi là EVENT -->
                 <div *ngIf="registerForm.type === 'EVENT'">
                     <div class="p-field mb-3">
                         <label>Ngày bắt đầu:</label>
                         <input type="date" pInputText [(ngModel)]="registerForm.startDate" name="startDate"
-                            class="w-full mt-2">
+                            class="w-full mt-2" [required]="registerForm.type === 'EVENT'" #date="ngModel"
+                            (ngModelChange)="validateStartDate()">
+                        <div *ngIf="date?.invalid && date?.touched && registerForm.type === 'EVENT'" class="error-box">
+                            {{ startDateError || 'Bạn phải chọn ngày bắt đầu' }}
+                        </div>
+                        <div *ngIf="startDateError" class="error-box">
+                            {{ startDateError }}
+                        </div>
                     </div>
+
 
                     <div class="p-field mb-3">
                         <label>Thời gian bắt đầu:</label>
                         <input type="time" pInputText [(ngModel)]="registerForm.startTime" name="startTime"
-                            class="w-full mt-2">
+                            class="w-full mt-2" [required]="registerForm.type === 'EVENT'" #times="ngModel">
+                        <div *ngIf="times?.invalid && times?.touched && registerForm.type === 'EVENT'"
+                            class="error-box">
+                            {{ timeError || 'Bạn phải chọn thời gian bắt đầu' }}
+                        </div>
                     </div>
+
 
                     <div class="p-field mb-3">
                         <label>Thời gian kết thúc:</label>
                         <input type="time" pInputText [(ngModel)]="registerForm.endTime" name="endTime"
-                            class="w-full mt-2">
+                            class="w-full mt-2" [required]="registerForm.type === 'EVENT'" #timee="ngModel">
+                        <div *ngIf="timee?.invalid && timee?.touched && registerForm.type === 'EVENT'"
+                            class="error-box">
+                            {{ timeError || 'Bạn phải chọn thời gian kết thúc' }}
+                        </div>
+                    </div>
+
+                    <div *ngIf="timeError" class="error-box">
+                        {{ timeError }}
+                    </div>
+
+                </div>
+
+                <div class="p-field mb-3">
+                    <label>Số điện thoại:</label>
+                    <input type="text" pInputText [(ngModel)]="registerForm.phone" name="phone" class="w-full mt-2"
+                        pattern="^(0[0-9]{9,10})$" #phone="ngModel">
+                    <div *ngIf="phone.invalid && phone.touched" class="error-box">
+                        Số điện thoại không được rỗng và phải đúng định dạng (VD: 0912345678)
+                    </div>
+                </div>
+
+                <div class="p-field mb-3">
+                    <label>Website:</label>
+                    <input type="text" pInputText [(ngModel)]="registerForm.website" name="website" class="w-full mt-2"
+                        pattern="^(https?:\/\/)?([\w\d-]+\.)+\w{2,}(\/.*)?$" #website="ngModel">
+                    <div *ngIf="website.invalid && website.touched" class="error-box">
+                        Website không hợp lệ (VD: https://example.com)
+                    </div>
+                </div>
+
+
+                <div class="p-field mb-3">
+                    <label>Email:</label>
+                    <input type="email" pInputText [(ngModel)]="registerForm.email" name="email" class="w-full mt-2"
+                        #email="ngModel">
+                    <div *ngIf="email.invalid && email.touched" class="error-box">
+                        Email không được rỗng và phải đúng định dạng
                     </div>
                 </div>
 

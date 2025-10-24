@@ -46,7 +46,7 @@ export class RelationshipService {
 
   updatev(id: string, status: string): Observable<any> {
     const formData = new FormData();
-    formData.append('idAc', id);
+    formData.append('id', id);
     formData.append('status', status);
     return this.http.put(RELATIONSHIP_API + 'updatev', formData);
   }

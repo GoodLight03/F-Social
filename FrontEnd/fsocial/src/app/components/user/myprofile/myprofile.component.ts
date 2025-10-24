@@ -128,6 +128,38 @@ export class MyprofileComponent implements OnInit {
     })
   }
 
+  startDateError: string = '';
+  timeError: string = '';
+
+  validateStartDate() {
+    if (!this.registerForm.startDate) {
+      this.startDateError = '';
+      return;
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // set giờ về 0 để so sánh chỉ ngày
+    const startDate = new Date(this.registerForm.startDate);
+
+    if (startDate.getTime() < today.getTime()) {
+      this.startDateError = 'Ngày bắt đầu không được trước ngày hiện tại';
+    } else {
+      this.startDateError = '';
+    }
+
+    this.validateTime();
+  }
+
+  validateTime() {
+    this.timeError = '';
+    if (!this.registerForm.startDate || !this.registerForm.startTime || !this.registerForm.endTime) return;
+
+    const start = new Date(`${this.registerForm.startDate}T${this.registerForm.startTime}`);
+    const end = new Date(`${this.registerForm.startDate}T${this.registerForm.endTime}`);
+
+    if (start > end) {
+      this.timeError = 'Thời gian bắt đầu không được sau thời gian kết thúc';
+    }
+  }
 
   report() {
     this.notificationCallApiService.createNotification(-1, this.name + '[' + this.storageService.getUser().username + ']' + '/bị báo cáo với nội dung:' + this.registerFormF.name, this.id, 'BAO_CAO_TKHOAN').subscribe({
@@ -325,8 +357,14 @@ export class MyprofileComponent implements OnInit {
   }
 
   onSubmit(form: any): void {
-    if (form.invalid) {
+    // Validate form fields
+    this.validateStartDate(); // check ngày
+    this.validateTime();      // check giờ
+
+    // Nếu có lỗi thì không submit
+    if (form.invalid || this.startDateError || this.timeError) {
       console.log('Form không hợp lệ');
+      this.notificationService.error('Vui lòng sửa các lỗi trước khi gửi!');
       return;
     }
 

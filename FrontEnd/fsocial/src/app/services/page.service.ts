@@ -132,8 +132,16 @@ export class PageService {
     return this.http.get(PAGE_API + 'searchallforme/' + id + '/' + type+ '/' + key, httpOptions);
   }
 
+  findProfilePagesByPageIdAndTypeAndName(id: number, type: String, key: String): Observable<any> {
+    return this.http.get(PAGE_API + 'searchmember/' + id + '/' + type+ '/' + key, httpOptions);
+  }
+
   lockPage(id: Number, enabled: String) {
     return this.http.get(PAGE_API + 'lock/' + id + '/' + enabled, httpOptions);
+  }
+
+  findProfilePagesByPageIdAndType(id: number, type: String): Observable<any> {
+    return this.http.get(PAGE_API + 'member/' + id + '/' + type, httpOptions);
   }
 
 }

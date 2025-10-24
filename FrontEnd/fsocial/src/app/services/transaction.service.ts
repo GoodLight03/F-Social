@@ -42,6 +42,10 @@ export class TransactionService {
         formData.append('file', file);
         return this.http.post(TRANSACTION_API + 'importexcel', formData, { responseType: 'text' });
     }
+
+    report(): Observable<any> {
+        return this.http.get(TRANSACTION_API + "report", httpOptions);
+    }
 }
 
 

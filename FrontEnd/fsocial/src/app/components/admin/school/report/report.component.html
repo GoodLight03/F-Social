@@ -1,16 +1,16 @@
 
 
-<div class="dashboard-grid">
-  <!-- Card: Tài liệu chờ duyệt -->
+<!-- <div class="dashboard-grid">
+
   <div class="stat-card border-primary">
     <div class="icon-wrap primary"><i class="fas fa-calendar"></i></div>
     <div class="stat-info">
       <div class="title">Tài liệu chờ duyệt</div>
-      <div class="value">15</div>
+      <div class="value">{{ reportData?.file | number }}</div>
     </div>
   </div>
 
-  <!-- Card: Tỷ lệ tương tác -->
+
   <div class="stat-card border-info">
     <div class="icon-wrap info"><i class="fas fa-clipboard-list"></i></div>
     <div class="stat-info">
@@ -22,30 +22,85 @@
     </div>
   </div>
 
-  <!-- Card: Bài đăng chờ duyệt -->
+
   <div class="stat-card border-warning">
     <div class="icon-wrap warning"><i class="fas fa-comments"></i></div>
     <div class="stat-info">
       <div class="title">Bài đăng chờ duyệt</div>
-      <div class="value">0</div>
+      <div class="value">{{ reportData?.post | number }}</div>
     </div>
   </div>
 
-  <!-- Card: Số tiền đã nhận -->
+
   <div class="stat-card border-success">
     <div class="icon-wrap success"><i class="fas fa-dollar-sign"></i></div>
     <div class="stat-info">
       <div class="title">Số tiền đã nhận</div>
-      <div class="value">24,000,000₫</div>
+      <div class="value">{{ reportData?.money | number }} VNĐ</div>
     </div>
   </div>
 </div>
 
-<div style="width: 100%;">
-    <div style="display: inline-block;width: 65%;">
-        <p-chart type="bar" [data]="basicData" [options]="basicOptions" />
+<div style="width: 100%; margin-top: 20px; padding: 20px; 
+            background-color: var(--surface-card);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+  <div style="display: inline-block;width: 65%;">
+    <p-chart type="bar" [data]="basicData" [options]="basicOptions"></p-chart>
+  </div>
+  <div style="display: inline-block;width: 25%;">
+    <p-chart type="pie" [data]="pieData" [options]="pieOptions"></p-chart>
+  </div>
+</div> -->
+
+<div class="single-box marketplace-item p-2 p-sm-5">
+<div class="dashboard-grid">
+  <div class="stat-card border-primary">
+    <div class="icon-wrap primary"><span><i class="fas fa-calendar"></i></span></div>
+    <div class="stat-info">
+      <div class="title"><span>Tài liệu chờ duyệt</span></div>
+      <div class="value"><span>{{ reportData?.file | number }}</span></div>
     </div>
-    <div style="display: inline-block;width: 25%;">
-        <p-chart type="pie" [data]="data" [options]="options" />
+  </div>
+
+
+  <div class="stat-card border-info">
+    <div class="icon-wrap info"><span><i class="fas fa-clipboard-list"></i></span></div>
+    <div class="stat-info">
+      <div class="title"><span>Tỷ lệ tương tác</span></div>
+      <div class="value"><span>78%</span></div>
+      <div class="progress">
+        <div class="progress-bar" style="width:78%"></div>
+      </div>
     </div>
+  </div>
+
+
+  <div class="stat-card border-warning">
+    <div class="icon-wrap warning"><span><i class="fas fa-comments"></i></span></div>
+    <div class="stat-info">
+      <div class="title"><span>Bài đăng chờ duyệt</span></div>
+      <div class="value"><span>{{ reportData?.post | number }}</span></div>
+    </div>
+  </div>
+
+
+  <div class="stat-card border-success">
+    <div class="icon-wrap success"><span><i class="fas fa-dollar-sign"></i></span></div>
+    <div class="stat-info">
+      <div class="title"><span>Số tiền đã nhận</span></div>
+      <div class="value"><span>{{ reportData?.money | number }} VNĐ</span></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="chart-section" style="width: 100%;">
+  <div class="bar-chart" style="display: inline-block;width: 65%;">
+    <p-chart type="bar" [data]="basicData" [options]="basicOptions"></p-chart>
+  </div>
+  <div class="pie-chart" style="display: inline-block;width: 25%;">
+    <p-chart type="pie" [data]="pieData" [options]="pieOptions"></p-chart>
+  </div>
+</div>
 </div>

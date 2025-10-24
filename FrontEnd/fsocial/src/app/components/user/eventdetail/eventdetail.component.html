@@ -2,7 +2,9 @@
     <div class="banner-area mb-5">
         <div class="single-box">
             <div class="avatar-box position-relative">
-                <img class="avatar-img w-100" style="width:100%; height:320px;" [src]="registerFormF.avatar ? 'data:image/jpg;base64,' + registerFormF.avatar : 'assets/images/group-avatar-1.png'" alt="image">
+                <img class="avatar-img w-100" style="width:100%; height:320px;"
+                    [src]="registerFormF.avatar ? 'data:image/jpg;base64,' + registerFormF.avatar : 'assets/images/group-avatar-1.png'"
+                    alt="image">
                 <div class="abs-area position-absolute top-0 p-3 p-lg-5 p-xl-10">
                     <span class="date-area mdtxt">{{registerFormF.startDate | date:'dd/MM/yyyy'}}</span>
                 </div>
@@ -77,46 +79,58 @@
                         <ul class="d-grid gap-2 my-5">
                             <li class="d-flex align-items-center gap-2">
                                 <i class="material-symbols-outlined mat-icon"> schedule </i>
-                                <span class="mdtxt">6 Day</span>
+                                <span class="mdtxt">{{ daysLeftText }}</span>
                             </li>
                             <li class="d-flex align-items-center gap-2">
                                 <i class="material-symbols-outlined mat-icon"> flag </i>
-                                <span class="mdtxt">Event by PLM (People Love Music)</span>
+                                <span class="mdtxt">Sự kiện tổ chức tại {{registerFormF.address}}</span>
                             </li>
                             <li class="d-flex align-items-center gap-2">
                                 <i class="material-symbols-outlined mat-icon"> language </i>
                                 <span class="mdtxt">Public</span>
                             </li>
                         </ul>
-                        <h5 class="time-schedule">Ngày {{ registerFormF.startDate | date:'dd/MM/yyyy'}} lúc 
-{{ registerFormF.startTime | date:'h:mm a' }} - 
-{{ registerFormF.endTime | date:'h:mm a' }}</h5>
+                        <h5 class="time-schedule">Ngày {{ registerFormF.startDate | date:'dd/MM/yyyy'}} lúc
+                            {{ registerFormF.startTime | date:'h:mm a' }} -
+                            {{ registerFormF.endTime | date:'h:mm a' }}</h5>
                         <div class="description-box mt-4">
                             <p class="mdtxt">{{registerFormF.description}}</p>
                             <div class="segment-area mt-7">
-                                <p class="mdtxt">The event will have some amazing segments:</p>
+                                <p class="mdtxt">Sự kiện sẽ có các hoạt động hấp dẫn:</p>
                                 <ul class="mdtxt">
-                                    <li>Programming contest</li>
-                                    <li>Graphics Design</li>
-                                    <li>Gaming (Brawlhalla)</li>
-                                    <li>Tech Quiz & IT Olympiad</li>
-                                    <li>PowerPoint Presentation.</li>
+                                    <li>Cuộc thi lập trình</li>
+                                    <li>Thi thiết kế đồ họa</li>
+                                    <li>Trò chơi & Mini game</li>
+                                    <li>Kiểm tra kiến thức công nghệ thông tin</li>
+                                    <li>Thuyết trình & trình bày ý tưởng</li>
                                 </ul>
-                                <p class="mdtxt">Wants to energize the vibe?</p>
-                                <p class="mdtxt">Winners will be given certificate, crests & many more.</p>
+                                <p class="mdtxt">
+                                    Người thắng cuộc sẽ nhận giấy chứng nhận, phần thưởng và nhiều quà tặng hấp dẫn
+                                    khác.
+                                </p>
                             </div>
                         </div>
                     </div>
                     <div class="col-xl-5">
                         <div class="find-tickets p-5">
-                            <h6 class="head-area">Tickets</h6>
-                            <a href="#" class="cmn-btn mt-5 mb-4 w-100 d-center gap-1">
-                                <i class="material-symbols-outlined mat-icon"> add </i>
-                                Find Tickets
-                            </a>
-                            <iframe
-                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d142723.46117209745!2d-122.36259993497053!3d37.7719269407752!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80859a6d00690021%3A0x4a501367f076adff!2sSan%20Francisco%2C%20CA%2C%20USA!5e0!3m2!1sen!2sbd!4v1677037248094!5m2!1sen!2sbd"></iframe>
-                            <p class="mdtxt">"International Convention City, (ICCB)"</p>
+                            <!-- Nếu chưa tham gia -->
+                            <button *ngIf="!relationship || relationship !== 'THAM_GIA_EVENT'" style="    margin-bottom: 30px;"
+                                class="cmn-btn justify-content-center gap-1 w-100" (click)="joinEvent()">
+                                <i class="material-symbols-outlined mat-icon"> event_available </i>
+                                Tham gia
+                            </button>
+
+                            <!-- Nếu đã tham gia -->
+                            <button *ngIf="relationship && relationship === 'THAM_GIA_EVENT'" style="    margin-bottom: 30px;"
+                                class="cmn-btn justify-content-center gap-1 w-100 bg-danger text-white"
+                                (click)="cancelJoinEvent()">
+                                <i class="material-symbols-outlined mat-icon"> event_busy </i>
+                                Hủy tham gia
+                            </button>
+                            <iframe width="100%" height="300" style="border:0" loading="lazy" allowfullscreen
+                                [src]="mapUrl">
+                            </iframe>
+                            <p class="mdtxt">{{registerFormF.address}}</p>
                         </div>
                     </div>
                 </div>
