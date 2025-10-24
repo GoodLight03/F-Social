@@ -7,7 +7,8 @@
 
                 <div class="btn-area d-flex gap-3" *ngIf="selectedIds.length > 0">
                     <button class="cmn-btn viewed-btn py-1 px-3" (click)="markAsRead('VIEWED')">Đánh dấu đọc</button>
-                    <button class="cmn-btn unviewed-btn py-1 px-3" (click)="markAsRead('UNVIEWED')">Đánh dấu chưa đọc</button>
+                    <button class="cmn-btn unviewed-btn py-1 px-3" (click)="markAsRead('UNVIEWED')">Đánh dấu chưa
+                        đọc</button>
                     <button class="cmn-btn delete-btn py-1 px-3" (click)="deleteSelected()">Xóa</button>
                     <button class="cmn-btn select-btn py-1 px-3" (click)="toggleSelectAll()">
                         {{ isAllSelected ? 'Unselect All' : 'Select All' }}
@@ -34,7 +35,9 @@
                             <!-- Text content -->
                             <div class="text-area text-start">
                                 <h6 class="m-0 mb-1">
-                                    <a href="public-profile-post.html" class="fw-bold">
+                                    <a [href]="itemp.type === 'BAO_CAO_NHOM' 
+              ? 'school/groupdetail/' + itemp.targetId
+              : 'public-profile-post.html'" class="fw-bold">
                                         {{ splitContent(itemp.content).name }}
                                     </a>
                                     <span class="opacity-75"> {{ splitContent(itemp.content).message }}</span>

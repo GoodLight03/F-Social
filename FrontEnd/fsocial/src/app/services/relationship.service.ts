@@ -35,6 +35,26 @@ export class RelationshipService {
     return this.http.delete(RELATIONSHIP_API + 'delete/'+idAc+'/'+idPag,httpOptions);
   }
 
+  createv(idAc: number, idPag: number, status: string): Observable<any> {
+    const formData = new FormData();
+    formData.append('idAc', idAc.toString());
+    formData.append('idPag', idPag.toString());
+    formData.append('status', status);
+    return this.http.post(RELATIONSHIP_API + 'createv', formData);
+  }
+
+
+  updatev(id: string, status: string): Observable<any> {
+    const formData = new FormData();
+    formData.append('idAc', id);
+    formData.append('status', status);
+    return this.http.put(RELATIONSHIP_API + 'updatev', formData);
+  }
+
+  deletev(id: string) {
+    return this.http.delete(RELATIONSHIP_API + 'deletev/'+id,httpOptions);
+  }
+
   get(idAc: string, idPag: number) {
     return this.http.get(RELATIONSHIP_API + 'get/'+idAc+'/'+idPag,httpOptions);
   }
@@ -42,5 +62,13 @@ export class RelationshipService {
   follow(idRe: number, idAc: string, idPag: number,follow: boolean) {
     return this.http.post(RELATIONSHIP_API + 'follow/'+idAc+'/'+idPag+'/'+idRe+'/'+follow,httpOptions);
   }
+
+  getMemberStats(pageId: number, days: number) {
+    return this.http.get<any[]>(RELATIONSHIP_API+'members/'+pageId+'/'+days,httpOptions);
+  }
+
+  // getPostStats(pageId: number, days: number) {
+  //   return this.http.get<any[]>(`${this.baseUrl}/posts/${pageId}?days=${days}`);
+  // }
 
 }

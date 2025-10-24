@@ -1,85 +1,116 @@
-
-        <div class="head-area mb-5">
-            <h6>Group</h6>
-        </div>
-        <div class="popular-area mb-5 d-center flex-wrap gap-3 justify-content-between">
-            <ul class="nav flex-wrap gap-2 tab-area" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link d-center active" id="popular-tab" data-bs-toggle="tab"
-                        data-bs-target="#popular-tab-pane" type="button" role="tab" aria-controls="popular-tab-pane"
-                        aria-selected="true">popular</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link d-center" id="most-member-tab" data-bs-toggle="tab"
-                        data-bs-target="#most-member-tab-pane" type="button" role="tab"
-                        aria-controls="most-member-tab-pane" aria-selected="false">most-member</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link d-center" id="suggested-group-tab" data-bs-toggle="tab"
-                        data-bs-target="#suggested-group-tab-pane" type="button" role="tab"
-                        aria-controls="suggested-group-tab-pane" aria-selected="false">suggested-group</button>
-                </li>
-            </ul>
-            <div class="btn-item">
-                <a href="group-create.html" class="cmn-btn gap-1">
-                    <i class="material-symbols-outlined mat-icon"> add </i>
-                    Create Group
-                </a>
-            </div>
-        </div>
-        <div class="tab-content">
-            <div class="tab-pane fade show active" id="popular-tab-pane" role="tabpanel" aria-labelledby="popular-tab"
-                tabindex="0">
-                <div class="row cus-mar friend-request">
-                    <div class="col-xl-4 col-sm-6 col-8" *ngFor="let item of listPage ">
-                        <div class="single-box p-5">
-                            <div class="avatar-box position-relative">
-                                <img class="avatar-img w-100" style="width:266px; height:110px; object-fit:cover;" [src]="item.coverPhoto ? 'data:image/jpg;base64,' + item.coverPhoto : 'assets/images/group-img-1.png'"  alt="avatar">
-                                <div class="abs-area w-100 position-absolute top-0 p-3 d-center justify-content-end">
-                                    <div class="btn-group cus-dropdown dropend">
-                                        <button type="button" class="dropdown-btn d-center px-2"
-                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                        </button>
-                                        <ul class="dropdown-menu p-4 pt-2">
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> person_remove </i>
-                                                    <span>Unfollow</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                    <span>Hide</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="abs-avatar-item">
-                                <img class="avatar-img max-un"  style="width:80px; height:80px; object-fit:cover;" [src]="item.avatar ? 'data:image/jpg;base64,' + item.avatar : 'assets/images/group-avatar-1.png'" alt="avatar">
-                            </div>
-                            <a href="javascript:void(0)" routerLink="/groupdetail/{{item.id}}">
-                                <h6 class="m-0 mb-2 mt-3">{{item.name.length > 20 ?
-                                                        item.name.substring(0, 15) + '...' : item.name}}</h6>
-                            </a>
-                            <p class="smtxt public-group">Public Group</p>
-                            <div class="friends-list d-center mt-3 gap-1 text-center">
-                                <ul class="d-center">
-                                    <li><img src="assets/images/avatar-2.png" alt="image"></li>
-                                    <li><img src="assets/images/avatar-3.png" alt="image"></li>
-                                    <li><img src="assets/images/avatar-4.png" alt="image"></li>
+<div class="head-area mb-5">
+    <h6>Group</h6>
+</div>
+<div class="popular-area mb-5 d-center flex-wrap gap-3 justify-content-between">
+    <ul class="nav flex-wrap gap-2 tab-area" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link d-center active" id="popular-tab" data-bs-toggle="tab"
+                data-bs-target="#popular-tab-pane" type="button" role="tab" aria-controls="popular-tab-pane"
+                aria-selected="true">popular</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link d-center" id="most-member-tab" data-bs-toggle="tab"
+                data-bs-target="#most-member-tab-pane" type="button" role="tab" aria-controls="most-member-tab-pane"
+                aria-selected="false">most-member</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link d-center" id="suggested-group-tab" data-bs-toggle="tab"
+                data-bs-target="#suggested-group-tab-pane" type="button" role="tab"
+                aria-controls="suggested-group-tab-pane" aria-selected="false">suggested-group</button>
+        </li>
+    </ul>
+    <div class="btn-item">
+        <a href="group-create.html" class="cmn-btn gap-1">
+            <i class="material-symbols-outlined mat-icon"> add </i>
+            Create Group
+        </a>
+    </div>
+</div>
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="popular-tab-pane" role="tabpanel" aria-labelledby="popular-tab"
+        tabindex="0">
+        <div class="row cus-mar friend-request">
+            <div class="col-xl-4 col-sm-6 col-8" *ngFor="let item of listPage ">
+                <div class="single-box p-5">
+                    <div class="avatar-box position-relative">
+                        <img class="avatar-img w-100" style="width:266px; height:110px; object-fit:cover;"
+                            [src]="item.coverPhoto ? 'data:image/jpg;base64,' + item.coverPhoto : 'assets/images/group-img-1.png'"
+                            alt="avatar">
+                        <div class="abs-area w-100 position-absolute top-0 p-3 d-center justify-content-end">
+                            <div class="btn-group cus-dropdown dropend">
+                                <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
+                                </button>
+                                <ul class="dropdown-menu p-4 pt-2">
+                                    <li>
+                                        <a class="droplist d-flex align-items-center gap-2" href="#">
+                                            <i class="material-symbols-outlined mat-icon"> person_remove </i>
+                                            <span>Unfollow</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="droplist d-flex align-items-center gap-2" href="#">
+                                            <i class="material-symbols-outlined mat-icon"> hide_source </i>
+                                            <span>Hide</span>
+                                        </a>
+                                    </li>
                                 </ul>
-                                <span class="smtxt m-0">30k Member</span>
-                            </div>
-                            <div class="d-center btn-border pt-5 gap-2 mt-4">
-                                <button class="cmn-btn fourth">Tham gia</button>
-                                <!-- <button class="cmn-btn alt third">Invite</button> -->
                             </div>
                         </div>
+                    </div>
+                    <div class="abs-avatar-item">
+                        <img class="avatar-img max-un" style="width:80px; height:80px; object-fit:cover;"
+                            [src]="item.avatar ? 'data:image/jpg;base64,' + item.avatar : 'assets/images/group-avatar-1.png'"
+                            alt="avatar">
+                    </div>
+                    <a href="javascript:void(0)" routerLink="/groupdetail/{{item.id}}">
+                        <h6 class="m-0 mb-2 mt-3">{{item.name.length > 20 ?
+                            item.name.substring(0, 15) + '...' : item.name}}</h6>
+                    </a>
+                    <p class="smtxt public-group">Public Group</p>
+                    <div class="friends-list d-center mt-3 gap-1 text-center">
+                        <ul class="d-center">
+                            <li><img src="assets/images/avatar-2.png" alt="image"></li>
+                            <li><img src="assets/images/avatar-3.png" alt="image"></li>
+                            <li><img src="assets/images/avatar-4.png" alt="image"></li>
+                        </ul>
+                        <span class="smtxt m-0">30k Member</span>
+                    </div>
+                    <div class="d-center btn-border pt-5 gap-2 mt-4">
+                        <!-- PUBLIC group - chưa tham gia -->
+                        <button *ngIf="item.regime === 'PUBLIC' && (!item.relationship || !item.relationship.type)"
+                            class="cmn-btn justify-content-center gap-1 w-100 bg-success text-white" (click)="joinGroup(item)">
+                            <i class="material-symbols-outlined mat-icon"> group_add </i>
+                            Tham gia nhóm
+                        </button>
+
+                        <!-- PRIVATE group - chưa tham gia -->
+                        <button *ngIf="item.regime === 'PRIVATE' && (!item.relationship || !item.relationship.type)"
+                            class="cmn-btn justify-content-center gap-1 w-100 bg-primary text-white"
+                            (click)="requestJoinGroup(item)">
+                            <i class="material-symbols-outlined mat-icon"> lock_person </i>
+                            Gửi yêu cầu tham gia
+                        </button>
+
+                        <!-- PRIVATE group - đang chờ duyệt -->
+                        <button *ngIf="item.regime === 'PRIVATE' && item.relationship?.type === 'CHO_DUYET_NHOM'"
+                            class="cmn-btn justify-content-center gap-1 w-100 bg-warning text-white"
+                            (click)="cancelJoinRequest(item)">
+                            <i class="material-symbols-outlined mat-icon"> hourglass_empty </i>
+                            Hủy yêu cầu
+                        </button>
+
+                        <!-- Thành viên (cả PUBLIC và PRIVATE) -->
+                        <button *ngIf="item.relationship?.type === 'THANH_VIEN_NHOM'"
+                            class="cmn-btn justify-content-center gap-1 w-100 bg-danger text-white"
+                            (click)="leaveGroup(item)">
+                            <i class="material-symbols-outlined mat-icon"> group_off </i>
+                            Rời nhóm
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+</div>

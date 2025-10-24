@@ -30,6 +30,8 @@ constructor(private storageService: StorangeService,
   }
   ngOnInit(): void {
     this.getListgetListPage();
+
+ 
   }
 
   listPage:any;
@@ -44,4 +46,6 @@ constructor(private storageService: StorangeService,
       }
     })
   }
+
+ 
 }

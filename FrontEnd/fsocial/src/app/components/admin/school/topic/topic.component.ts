@@ -21,6 +21,7 @@ export class TopicComponent implements OnInit {
   lockForm: boolean = false;
 
   registerForm: any = {
+    id: null,
     name: null,
     description: null,
   }
@@ -37,7 +38,7 @@ export class TopicComponent implements OnInit {
     description: null
   }
 
-   onUpdate: boolean = false;
+  onUpdate: boolean = false;
 
   ngOnInit(): void {
     this.getListTopic();
@@ -55,8 +56,8 @@ export class TopicComponent implements OnInit {
 
   }
 
-   onSubmit(form: any) {
-    if (form.invalid ) {
+  onSubmit(form: any) {
+    if (form.invalid) {
       console.log("Form không hợp lệ");
       return;
     }
@@ -68,8 +69,19 @@ export class TopicComponent implements OnInit {
     }
   }
 
-  update(){
+  update() {
+ const {id, name, description } = this.registerForm;
+    console.log(this.registerForm);
+    this.topicService.update(id,name, description).subscribe({
+      next: res => {
+        this.notificationService.success('Đăng ký thành công')
+        this.displayForm = false;
+        this.getListTopic();
+      }, error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
 
+      }
+    })
   }
 
   constructor(private storageService: StorangeService, private messageService: MessageService, private router: Router
@@ -83,9 +95,9 @@ export class TopicComponent implements OnInit {
 
   showForm() {
     this.displayForm = true;
-    this.registerForm.name='';
-    this.registerForm.description='';
-     this.selectedRole='';
+    this.registerForm.name = '';
+    this.registerForm.description = '';
+    this.selectedRole = '';
   }
 
   create(): void {
@@ -97,14 +109,18 @@ export class TopicComponent implements OnInit {
         this.displayForm = false;
         this.getListTopic();
       }, error: err => {
-         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
 
       }
     })
   }
 
-  onUpdateForm(category: any){
-
+  onUpdateForm(category: any) {
+    this.onUpdate = true;
+    this.displayForm = true;
+    this.registerForm.id = category.id;
+    this.registerForm.name = category.name;
+    this.registerForm.description = category.description;
   }
 
   getListTopic() {
@@ -113,7 +129,7 @@ export class TopicComponent implements OnInit {
         this.listTopic = res;
         console.log(res);
       }, error: err => {
-         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
   }
@@ -124,14 +140,15 @@ export class TopicComponent implements OnInit {
       console.log('Nha:' + key);
       this.getListTopic();
     } else {
-    this.topicService.getListUserAllByKey(key).subscribe({
-      next: res => {
-        this.listTopic = res;
-        console.log(res);
-      }, error: err => {
-         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
-      }
-    })}
+      this.topicService.getListUserAllByKey(key).subscribe({
+        next: res => {
+          this.listTopic = res;
+          console.log(res);
+        }, error: err => {
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+        }
+      })
+    }
   }
 
   delete(id: Number) {
@@ -153,7 +170,7 @@ export class TopicComponent implements OnInit {
       data: category.id
     }).subscribe(result => {
       if (result) {
-       
+
         this.delete(category.id);
       } else {
         console.log('Cancel khóa');

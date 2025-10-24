@@ -179,6 +179,9 @@ const routes: Routes = [
       },
       {
         path: 'pendingapproval/:id', component: PendingapprovalComponent,
+      },
+      {
+        path: 'groupdetail/:id', component: GroupdetailComponent,
       }
     ]
   },

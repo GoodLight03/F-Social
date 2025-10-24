@@ -1,65 +1,74 @@
-
-        <div class="head-area mb-5">
-            <h6>Trang</h6>
-        </div>
-        <div class="tab-content pages-create">
-            <div class="tab-pane fade show active" id="liked-tab-pane" role="tabpanel" aria-labelledby="liked-tab"
-                tabindex="0">
-                <div class="row cus-mar friend-request">
-                    <div class="col-xl-4 col-sm-6 col-8" *ngFor="let item of listPage ">
-                        <div class="single-box p-5">
-                            <div class="avatar-area" >
-                                <img  class="avatar-img w-100" style="width:266px; height:110px; object-fit:cover;" [src]="item.coverPhoto ? 'data:image/jpg;base64,' + item.coverPhoto : 'assets/images/page-img-1.png'" alt="avatar">
+<div class="head-area mb-5">
+    <h6>Trang</h6>
+</div>
+<div class="tab-content pages-create">
+    <div class="tab-pane fade show active" id="liked-tab-pane" role="tabpanel" aria-labelledby="liked-tab" tabindex="0">
+        <div class="row cus-mar friend-request">
+            <div class="col-xl-4 col-sm-6 col-8" *ngFor="let item of listPage ">
+                <div class="single-box p-5">
+                    <div class="avatar-area">
+                        <img class="avatar-img w-100" style="width:266px; height:110px; object-fit:cover;"
+                            [src]="item.coverPhoto ? 'data:image/jpg;base64,' + item.coverPhoto : 'assets/images/page-img-1.png'"
+                            alt="avatar">
+                    </div>
+                    <div class="head-area my-5 d-flex justify-content-between">
+                        <div class="d-flex gap-3 align-items-center">
+                            <div class="avatar-item">
+                                <img class="avatar-img max-un" style="width:57px; height:57px; object-fit:cover;"
+                                    [src]="item.avatar ? 'data:image/jpg;base64,' + item.avatar : 'assets/images/page-avatar-1.png'"
+                                    alt="avatar">
                             </div>
-                            <div class="head-area my-5 d-flex justify-content-between">
-                                <div class="d-flex gap-3 align-items-center">
-                                    <div class="avatar-item" >
-                                        <img class="avatar-img max-un" style="width:57px; height:57px; object-fit:cover;" [src]="item.avatar ? 'data:image/jpg;base64,' + item.avatar : 'assets/images/page-avatar-1.png'"
-                                            alt="avatar">
-                                    </div>
-                                    <div class="text-area text-start">
-                                        <h6 class="m-0 mb-1"><a href="javascript:void(0)" routerLink="/pagedetail/{{item.id}}">{{item.name.length > 20 ?
-                                                        item.name.substring(0, 15) + '...' : item.name}}</a></h6>
-                                        <p class="mdtxt">Zara</p>
-                                    </div>
-                                </div>
-                                <div class="btn-group bg-transparent cus-dropdown dropend">
-                                    <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
-                                        aria-expanded="false">
-                                        <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                    </button>
-                                    <ul class="dropdown-menu p-4 pt-2">
-                                        <li>
-                                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                <i class="material-symbols-outlined mat-icon"> person_remove </i>
-                                                <span>Unfollow</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                <span>Hide</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="friends-list d-flex gap-3 align-items-center text-center">
-                                <ul class="d-flex align-items-center justify-content-center">
-                                    <li><img src="assets/images/avatar-2.png" alt="image"></li>
-                                    <li><img src="assets/images/avatar-3.png" alt="image"></li>
-                                    <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                                </ul>
-                                <span class="smtxt d-center">30k Like</span>
-                            </div>
-                            <div class="btn-area mt-4">
-                                <button class="cmn-btn justify-content-center gap-1 w-100">
-                                    <i class="material-symbols-outlined mat-icon"> thumb_up </i>
-                                    Theo dõi
-                                </button>
+                            <div class="text-area text-start">
+                                <h6 class="m-0 mb-1"><a href="javascript:void(0)"
+                                        routerLink="/pagedetail/{{item.id}}">{{item.name.length > 20 ?
+                                        item.name.substring(0, 15) + '...' : item.name}}</a></h6>
+                                <p class="mdtxt">Zara</p>
                             </div>
                         </div>
+                        <div class="btn-group bg-transparent cus-dropdown dropend">
+                            <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
+                            </button>
+                            <ul class="dropdown-menu p-4 pt-2">
+                                <li>
+                                    <a class="droplist d-flex align-items-center gap-2" href="#">
+                                        <i class="material-symbols-outlined mat-icon"> person_remove </i>
+                                        <span>Unfollow</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="droplist d-flex align-items-center gap-2" href="#">
+                                        <i class="material-symbols-outlined mat-icon"> hide_source </i>
+                                        <span>Hide</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="friends-list d-flex gap-3 align-items-center text-center">
+                        <ul class="d-flex align-items-center justify-content-center">
+                            <li><img src="assets/images/avatar-2.png" alt="image"></li>
+                            <li><img src="assets/images/avatar-3.png" alt="image"></li>
+                            <li><img src="assets/images/avatar-4.png" alt="image"></li>
+                        </ul>
+                        <span class="smtxt d-center">30k Like</span>
+                    </div>
+                    <div class="btn-area mt-4">
+                        <button *ngIf="!item.relationship || !item.relationship.type"
+                            class="cmn-btn justify-content-center gap-1 w-100" (click)="followPage(item)">
+                            <i class="material-symbols-outlined mat-icon"> thumb_up </i>
+                            Theo dõi
+                        </button>
+
+                        <button *ngIf="item.relationship?.type === 'THEO_DOI_PAGE'"
+                            class="cmn-btn justify-content-center gap-1 w-100 active" (click)="unfollowPage(item)">
+                            <i class="material-symbols-outlined mat-icon"> thumb_down </i>
+                            Bỏ theo dõi
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+</div>

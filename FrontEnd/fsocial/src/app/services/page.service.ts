@@ -78,10 +78,6 @@ export class PageService {
 
   }
 
-  lockPage(id: Number, enabled: Boolean) {
-    return this.http.get(PAGE_API + 'lock/' + id + '/' + enabled, httpOptions);
-  }
-
   updatejoin(Pagename: String, log: Boolean) {
     return this.http.post(PAGE_API + 'updatejoin/' + Pagename + '/' + log, httpOptions);
   }
@@ -130,6 +126,14 @@ export class PageService {
 
   getPageByTypeForMe(id: number, type: String): Observable<any> {
     return this.http.get(PAGE_API + 'allforme/' + id + '/' + type, httpOptions);
+  }
+
+  searchtPageByTypeForMe(id: number, type: String, key: String): Observable<any> {
+    return this.http.get(PAGE_API + 'searchallforme/' + id + '/' + type+ '/' + key, httpOptions);
+  }
+
+  lockPage(id: Number, enabled: String) {
+    return this.http.get(PAGE_API + 'lock/' + id + '/' + enabled, httpOptions);
   }
 
 }
