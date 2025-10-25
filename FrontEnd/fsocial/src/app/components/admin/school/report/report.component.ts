@@ -101,7 +101,7 @@ export class ReportComponent implements OnInit {
               label: 'Tổng doanh thu (VNĐ)',
               data: totals,
               backgroundColor: documentStyle.getPropertyValue('--blue-500'),
-              hoverBackgroundColor: documentStyle.getPropertyValue('--blue-400')
+              hoverBackgroundColor: 'rgba(54, 162, 235, 1)'
             }
           ]
         };

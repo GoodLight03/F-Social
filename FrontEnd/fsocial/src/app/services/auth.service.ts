@@ -15,25 +15,29 @@ const httpOptions = {
 })
 export class AuthService {
 
-  constructor(private http: HttpClient,private storang:StorangeService) { }
+  constructor(private http: HttpClient, private storang: StorangeService) { }
 
 
-  login(username: string,password: string):Observable<any>{
-    return this.http.post(AUTH_API+ "login",{username,password},httpOptions);
+  login(username: string, password: string): Observable<any> {
+    return this.http.post(AUTH_API + "login", { username, password }, httpOptions);
   }
 
-  reset(username: string):Observable<any>{
-    return this.http.post(AUTH_API+ "reset/"+username,{},httpOptions);
+  check(model: any): Observable<any> {
+    return this.http.post(AUTH_API + "check/" + model.username+'/'+model.password, {},httpOptions);
   }
 
-  logout():Observable<any>{
-    return this.http.post(AUTH_API + "logout",{},httpOptions);
+  reset(username: string): Observable<any> {
+    return this.http.post(AUTH_API + "reset/" + username, {}, httpOptions);
+  }
+
+  logout(): Observable<any> {
+    return this.http.post(AUTH_API + "logout", {}, httpOptions);
   }
 
   validateLoginDetails(user: Users) {
-     window.sessionStorage.setItem("userdetails",JSON.stringify(user));
+    window.sessionStorage.setItem("userdetails", JSON.stringify(user));
     //this.storang.saveUser(user);
-    return this.http.get(AUTH_API + "login", { observe: 'response',withCredentials: true });
+    return this.http.get(AUTH_API + "login", { observe: 'response', withCredentials: true });
   }
-  
+
 }

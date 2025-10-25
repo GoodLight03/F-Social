@@ -179,28 +179,22 @@ export class LoginComponent implements OnDestroy, OnInit {
     });
   }
 
-  //   validateUserBeforeLogin() {
-  //   if (!this.model.username || !this.model.password) {
-  //     this.notificationService.error('Vui lòng nhập đủ thông tin!');
-  //     return;
-  //   }
+  checkLoginBeforeAuth(loginForm: NgForm) {
+    if (!this.model.username || !this.model.password) {
+      this.notificationService.error('Nhập đủ thông tin!');
+      return;
+    }
 
-  //   // 🔹 B1: Kiểm tra tài khoản
-  //   this.authService.validateUser(this.model).subscribe({
-  //     next: (response) => {
-  //       const body = response.body as any;
-
-  //       if (body.valid) {
-  //         // Nếu hợp lệ, gọi tiếp hàm login để lấy JWT
-  //         this.doLogin();
-  //       }
-  //     },
-  //     error: (error) => {
-  //       const msg = error.error?.error || 'Đăng nhập thất bại!';
-  //       this.notificationService.error(msg);
-  //     }
-  //   });
-  // }
+    // Gọi check trước
+    this.authService.check(this.model).subscribe({
+      next:res=> {
+          this.validateUser(loginForm);
+      },
+      error:err => {
+        this.notificationService.error(err.error.message || 'Tài khoản không hợp lệ!');
+      }
+    });
+  }
 
 
 
@@ -251,7 +245,7 @@ export class LoginComponent implements OnDestroy, OnInit {
           (!this.storageService.getUser().bankName || this.storageService.getUser().bankName.trim() === '') &&
           (!this.storageService.getUser().bankNumber || this.storageService.getUser().bankNumber.trim() === '') &&
           (!this.storageService.getUser().address || this.storageService.getUser().address.trim() === '')) {
-            this.storageService.saveItem("Update","false");
+          this.storageService.saveItem("Update", "false");
         }
 
 
@@ -285,6 +279,7 @@ export class LoginComponent implements OnDestroy, OnInit {
 
       },
       error => {
+       console.log(error);
         console.error(error.message);
         const msg = error.error?.error || 'Đăng nhập thất bại!';
         //this.notificationService.error("Sai tài khoản hoặc mật khẩu!");
