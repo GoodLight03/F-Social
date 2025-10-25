@@ -98,13 +98,20 @@
                                 </div>
                             </div>
 
-                            <button *ngIf="fileDetail.type !== 'FREE' && fileDetail.acount.id!=idAcount  && fileDetail.quantity>0" (click)="showForm()" [disabled]="quantityError"
+                            <button
+                                *ngIf="fileDetail.type !== 'FREE' && fileDetail.acount.id!=idAcount  && fileDetail.quantity>0"
+                                (click)="showForm()" [disabled]="quantityError"
                                 class="cmn-btn w-100 text-center d-flex justify-content-center">Thêm vào thư
                                 mục</button>
-                            <button *ngIf="fileDetail.type === 'FREE' && fileDetail.file && fileDetail.acount.id!=idAcount"
+                            <button
+                                *ngIf="fileDetail.type === 'FREE' && fileDetail.file && fileDetail.acount.id!=idAcount"
                                 (click)="downloadFileFromStoredString(fileDetail.file)"
                                 class="cmn-btn w-100 text-center d-flex justify-content-center align-items-center bg-success text-white">
                                 <i class="fas fa-download me-2"></i> Download
+                            </button>
+                            <button *ngIf="fileDetail.acount.id === idAcount" [routerLink]="['/file']"
+                                class="cmn-btn w-100 text-center d-flex justify-content-center align-items-center bg-info text-white">
+                                Đi tới thư mục của tôi
                             </button>
                         </form>
                     </div>
