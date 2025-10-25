@@ -62,7 +62,7 @@ const routes: Routes = [
       {
         path: 'feed', component: FeedComponent,
         canActivate: [RoleGuardService],
-        data: { expectedRole: ["ROLE_LECTURER", "ROLE_STUDENT", "ROLE_SCHOOL"] }
+        data: { expectedRole: ["ROLE_LECTURER", "ROLE_STUDENT", "ROLE_SCHOOL","ROLE_FACULTY"] }
       },
       {
         path: 'event', component: EventComponent,

@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { StorangeService } from '../../../../services/storange.service';
 import { FacultyService } from '../../../../services/faculty.service';
 import { NotificationService } from '../../../../services/notification.service';
 import { SearchService } from '../../../../services/search.service';
 import { ConfirmDialogService } from '../../../../services/dialog.service';
 import { TransactionService } from '../../../../services/transaction.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-transactions',
@@ -60,22 +61,29 @@ export class TransactionsComponent implements OnInit {
 
   selectedFile: File | null = null;
   message: string = '';
+  messagev: string = '';
 
+  @ViewChild('fileInput') fileInput!: ElementRef;
+  
   onFileSelected(event: any) {
     const file = event.target.files[0];
 
+    this.selectedFile = event.target.files[0];
+
     if (file) {
       this.selectedFile = file;
-      this.message = `📄 Bạn đã chọn file: ${file.name}`;
+      this.messagev = `📄 Bạn đã chọn file: ${file.name}`;
+      this.message = '';
     } else {
       this.selectedFile = null;
+      this.messagev = '';
       this.message = '';
     }
   }
 
-  viewUpdateF:boolean=false;
-  viewUpdate(){
-    this.viewUpdateF=true;
+  viewUpdateF: boolean = false;
+  viewUpdate() {
+    this.viewUpdateF = true;
   }
 
   onUpload() {
@@ -91,16 +99,35 @@ export class TransactionsComponent implements OnInit {
     this.transaction.importExcel(this.selectedFile).subscribe({
       next: (res) => {
         //this.message = 'Tải file và cập nhật thành công!';
-        this.viewUpdateF=false;
+        this.viewUpdateF = false;
         this.selectedFile = null;
         this.notificationService.success('Tải file và cập nhật thành công!');
-         this.getListgetLististgetListClass();
+        this.getListgetLististgetListClass();
+
+         this.fileInput.nativeElement.value = '';
       },
-      error: (err) => {
+      error: err => {
         console.error(err);
+        this.selectedFile = null;
+        //this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+        this.notificationService.error(this.extractServerMessage(err));
         this.message = 'Đã xảy ra lỗi khi tải file.';
+         this.messagev = '';
+
+         this.fileInput.nativeElement.value = '';
       }
     });
+  }
+
+  private extractServerMessage(err: HttpErrorResponse): string {
+    if (!err || !err.error) return 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!';
+    if (typeof err.error === 'object') return err.error.message || JSON.stringify(err.error);
+    try {
+      const parsed = JSON.parse(err.error);
+      return parsed.message || err.error;
+    } catch {
+      return err.error; // plain text
+    }
   }
 
   getListgetListListClassByKey(key: String) {

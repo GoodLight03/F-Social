@@ -256,7 +256,7 @@ export class LoginComponent implements OnDestroy, OnInit {
             next: (res) => {
               this.notificationService.success('Đăng nhập thành công!');
               if (this.roles[0] == "ROLE_FACULTY") {
-                this.router.navigate(['/faculty/report']);
+                this.router.navigate(['/']);
               } else if (this.roles[0] == "ROLE_SCHOOL") {
                 this.router.navigate(['/school/report']);
               } else {

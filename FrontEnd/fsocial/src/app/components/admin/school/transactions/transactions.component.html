@@ -58,7 +58,7 @@
       ">
                             Chọn file Excel
                             <input type="file" (change)="onFileSelected($event)" accept=".xlsx"
-                                style="display: none;" />
+                                style="display: none;" #fileInput/>
                         </label>
 
                         <button (click)="onUpload()" style="
@@ -74,7 +74,8 @@
                             Tải lên
                         </button>
 
-                        <p style="margin-top: 10px; font-size: 13px; color: #28a745;">{{ message }}</p>
+                        <p style="margin-top: 10px; font-size: 13px; color: red;">{{ message }}</p>
+                         <p style="margin-top: 10px; font-size: 13px; color: #28a745;">{{ messagev }}</p>
                     </div>
                 </div>
 </p-dialog>
