@@ -17,13 +17,11 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
                             FROM Transaction c
                             WHERE c.collection.id = :fileId
                         """)
-        Transaction existsByAccountAndFile(@Param("fileId") Long fileId);
+        Transaction existsByCollect(@Param("fileId") Long fileId);
 
         @Query("SELECT c FROM Transaction c WHERE " +
                         "LOWER(c.collection.file.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
                         "LOWER(c.content) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-                        // "LOWER(t.total ) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-                        "LOWER(c.type) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
                         "LOWER(c.status) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
                         "LOWER(c.collection.folder.acount.bankNumber) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
                         "LOWER(c.collection.folder.acount.bankName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +

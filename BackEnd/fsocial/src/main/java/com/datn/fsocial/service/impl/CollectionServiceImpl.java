@@ -199,8 +199,8 @@ public class CollectionServiceImpl implements CollectionService {
             file.setQuantity(file.getQuantity()+collection.getQuantity());
             filesRepository.save(file);
         } else if (List.of("Đã nhận").contains(status)) {
-            Transaction transaction = transactionRepository.existsByAccountAndFile(idColec);
-            transaction.setContent("[NHẬN THANH TOÁN TÀI LIỆU]" + collection.getFile().getAcount().getUsername());
+            Transaction transaction = transactionRepository.existsByCollect(idColec);
+            transaction.setContent("NHẬN THANH TOÁN TÀI LIỆU:" + collection.getFile().getAcount().getUsername());
             transaction.setCollection(collection);
             transaction.setStatus("NHẬN");
             transaction.setType("Chưa thống kê");

@@ -103,7 +103,7 @@ public class TransactionServiceImpl implements TransactionService {
     @Override
     public Transaction createTransaction(Long idFac,Transaction transition) {
         Collection collect = collectionRepository.findById(idFac)
-                .orElseThrow(() -> new RuntimeException("Account not found with id: " + idFac));
+                .orElseThrow(() -> new RuntimeException("Bộ sưu tập không tồn tại! "));
 
         transition.setCollection(collect);
         transition.setContent("GIAO DỊCH TỪ:" + collect.getFolder().getAcount().getUsername());
@@ -115,7 +115,7 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public Transaction updateTransaction(Long idAC,String status) {
-        Transaction transaction = transactionRepository.existsByAccountAndFile(idAC);
+        Transaction transaction = transactionRepository.existsByCollect(idAC);
         transaction.setStatus(status);
         return transactionRepository.save(transaction);
     }
