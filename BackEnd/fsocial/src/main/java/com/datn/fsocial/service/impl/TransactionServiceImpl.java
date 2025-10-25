@@ -24,10 +24,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Collection;
 import com.datn.fsocial.entity.Notification;
 import com.datn.fsocial.entity.Transaction;
 import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.repository.AcountRepository;
+import com.datn.fsocial.repository.CollectionRepository;
 import com.datn.fsocial.repository.FilesRepository;
 import com.datn.fsocial.repository.PostRepository;
 import com.datn.fsocial.repository.TransactionRepository;
@@ -95,13 +97,16 @@ public class TransactionServiceImpl implements TransactionService {
     @Autowired
     private PostRepository postRepository;
 
+     @Autowired
+    private CollectionRepository collectionRepository;
+
     @Override
-    public Transaction createTransaction(Long idFac, Long idF, Transaction transition) {
-        Account account = acountRepository.findById(idFac)
+    public Transaction createTransaction(Long idFac,Transaction transition) {
+        Collection collect = collectionRepository.findById(idFac)
                 .orElseThrow(() -> new RuntimeException("Account not found with id: " + idFac));
 
-        transition.setAcount(account);
-        transition.setContent("GIAO DỊCH TỪ:" + account.getUsername());
+        transition.setCollection(collect);
+        transition.setContent("GIAO DỊCH TỪ:" + collect.getFolder().getAcount().getUsername());
         transition.setStatus("Đã thanh toán");
         transition.setType("Chưa thống kê");
 
@@ -109,8 +114,8 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    public Transaction updateTransaction(Long idAC, Long idF, String status) {
-        Transaction transaction = transactionRepository.existsByAccountAndFile(idAC, idF);
+    public Transaction updateTransaction(Long idAC,String status) {
+        Transaction transaction = transactionRepository.existsByAccountAndFile(idAC);
         transaction.setStatus(status);
         return transactionRepository.save(transaction);
     }
@@ -216,9 +221,9 @@ public class TransactionServiceImpl implements TransactionService {
             long total = 0;
             for (Transaction t : tranList) {
                 table.addCell(new Phrase(String.valueOf(t.getId()), fontNormal));
-                table.addCell(new Phrase(t.getAcount().getBankName(), fontNormal));
-                table.addCell(new Phrase(t.getAcount().getBankNumber(), fontNormal));
-                table.addCell(new Phrase("THANH TOÁN GIAO DỊCH TÀI LIỆU: " + t.getAcount().getUsername(), fontNormal));
+                table.addCell(new Phrase(t.getCollection().getFolder().getAcount().getBankName(), fontNormal));
+                table.addCell(new Phrase(t.getCollection().getFolder().getAcount().getBankNumber(), fontNormal));
+                table.addCell(new Phrase(t.getContent(), fontNormal));
                 table.addCell(new Phrase(String.format("%,.0f", (double) t.getTotal()), fontNormal));
                 table.addCell(new Phrase(t.getStatus(), fontNormal));
                 total += t.getTotal();
@@ -287,7 +292,7 @@ public class TransactionServiceImpl implements TransactionService {
                                 "Giao dịch thành công từ hệ thống/Hệ thống đã thanh toán giao dịch tới bạn!");
                         notification.setType("GIAO_DICH");
 
-                        notificationService.tellingFuture(String.valueOf(transaction.getAcount().getId()),
+                        notificationService.tellingFuture(String.valueOf(transaction.getCollection().getFolder().getAcount().getId()),
                                 "Bạn có 1 giao dịch thành công");
 
                         transaction.setStatus("THÀNH CÔNG");
@@ -297,16 +302,14 @@ public class TransactionServiceImpl implements TransactionService {
                                 "Giao dịch thất bại/Bạn vui lòng kiếm tra thông tin ngân để được thanh toán trong đợt thanh toán tiếp theo!");
                         notification.setType("GIAO_DICH");
 
-                        notificationService.tellingFuture(String.valueOf(transaction.getAcount().getId()),
+                        notificationService.tellingFuture(String.valueOf(transaction.getCollection().getFolder().getAcount().getId()),
                                 "Bạn có 1 giao dịch thất bại");
 
                         transaction.setType("Chưa thống kê");
                     } else {
                         throw new BadRequestException("Trạng thái không hợp lệ ở dòng " + (i + 1));
-                        // System.out.println("Trạng thái không hợp lệ ở dòng " + (i + 1));
-                        // continue;
                     }
-                    notificationService.addNotification(transaction.getAcount().getId(), notification);
+                    notificationService.addNotification(transaction.getCollection().getFolder().getAcount().getId(), notification);
 
                     transactionRepository.save(transaction);
                 }
@@ -343,9 +346,9 @@ public class TransactionServiceImpl implements TransactionService {
 
             Row row = sheet.createRow(rowNum++);
             row.createCell(0).setCellValue(object.getId());
-            row.createCell(1).setCellValue(object.getAcount().getBankName());
-            row.createCell(2).setCellValue(object.getAcount().getBankNumber());
-            row.createCell(3).setCellValue("THANH TOAN GIAO DICH TAI LIEU:" + object.getAcount().getUsername());
+            row.createCell(1).setCellValue(object.getCollection().getFolder().getAcount().getBankName());
+            row.createCell(2).setCellValue(object.getCollection().getFolder().getAcount().getBankNumber());
+            row.createCell(3).setCellValue("THANH TOAN GIAO DICH TAI LIEU:" + object.getCollection().getFolder().getAcount().getUsername());
             row.createCell(4).setCellValue(object.getTotal());
             row.createCell(5).setCellValue(object.getStatus());
 
@@ -382,11 +385,10 @@ public class TransactionServiceImpl implements TransactionService {
                 .count();
         map.put("post", waitingPosts);
 
-        // Money: tổng tất cả giao dịch KHÔNG chứa [NHẬN THANH TOÁN TÀI LIỆU]
+        // Money: tổng tất cả giao dịch
         List<Transaction> transactions = transactionRepository.findAll();
 
         double totalMoney = transactions.stream()
-                .filter(t -> t.getContent() != null && !t.getContent().contains("[NHẬN THANH TOÁN TÀI LIỆU]"))
                 .mapToDouble(t -> t.getTotal() != null ? t.getTotal() : 0)
                 .sum();
 

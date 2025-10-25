@@ -10,9 +10,9 @@ import com.datn.fsocial.entity.Transaction;
 import jakarta.servlet.http.HttpServletResponse;
 
 public interface TransactionService {
-    Transaction createTransaction(Long idFac,Long idF, Transaction createStudentRequest);
+    Transaction createTransaction(Long idFac,Transaction createStudentRequest);
 
-    Transaction updateTransaction(Long idAC,Long idF, String status);
+    Transaction updateTransaction(Long idAC,String status);
 
     List<Transaction> getAll();
 

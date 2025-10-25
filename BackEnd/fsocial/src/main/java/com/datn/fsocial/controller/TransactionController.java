@@ -95,7 +95,7 @@ public class TransactionController {
             notification.setType("GIAO_DICH");
             notificationService.addNotification(id, notification);
             notificationService.tellingFuture(id.toString(), "Bạn có 1 giao dịch thành công");
-            // billService.updatePayment(id, name);
+
 
             return ResponseEntity.status(HttpStatus.FOUND).header(HttpHeaders.LOCATION, angularSuccessUrl).build();
         }

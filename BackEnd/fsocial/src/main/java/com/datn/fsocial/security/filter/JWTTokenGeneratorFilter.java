@@ -36,8 +36,8 @@ public class JWTTokenGeneratorFilter extends OncePerRequestFilter {
                     .claim("username", authentication.getName())
                     .claim("authorities", populateAuthorities(authentication.getAuthorities()))
                     .issuedAt(new Date())
-                    //.expiration(new Date((new Date()).getTime() + 30000000))
-                    .expiration(new Date(System.currentTimeMillis() + 3 * 60 * 1000))
+                    .expiration(new Date((new Date()).getTime() + 30000000))
+                    //.expiration(new Date(System.currentTimeMillis() + 3 * 60 * 1000))
                     .signWith(key).compact();
                 
             response.setHeader(SecurityConstants.JWT_HEADER, jwt);

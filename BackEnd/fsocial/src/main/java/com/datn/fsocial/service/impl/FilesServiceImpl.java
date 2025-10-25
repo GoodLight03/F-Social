@@ -105,9 +105,8 @@ public class FilesServiceImpl implements FilesService {
 
         // Kiểm tra nếu có dữ liệu liên quan
         boolean hasCollections = file.getCollections() != null && !file.getCollections().isEmpty();
-        boolean hasTransactions = file.getTransactions() != null && !file.getTransactions().isEmpty();
 
-        if (hasCollections || hasTransactions) {
+        if (hasCollections ) {
             throw new BadRequestException(
                     "Không thể xóa vì còn dữ liệu liên quan!");
         }

@@ -55,12 +55,6 @@ public class CollectionServiceImpl implements CollectionService {
             throw new BadRequestException("File này đã tồn tại trong một thư mục của tài khoản!");
         }
 
-        // Optional<Collection> existing =
-        // collectionRepository.findByFolderAndFileAndAccount(idFodel, idF, idAC);
-        // if (existing.isPresent()) {
-        // throw new BadRequestException(" File này đã có trong thư mục của bạn!");
-        // }
-
         Files file = filesRepository.findById(idF)
                 .orElseThrow(() -> new BadRequestException("Không tìm thấy file id " + idF));
         Folder folder = folderRepository.findById(idFodel)
@@ -168,8 +162,8 @@ public class CollectionServiceImpl implements CollectionService {
             // Tạo Transition mới
             Transaction transition = new Transaction();
             transition.setTotal(colect.getQuantity() * colect.getFile().getPrice());
-            transition.setFile(colect.getFile()); // nếu Colect có field document
-            transactionService.createTransaction(idAC, colect.getFile().getId(), transition);
+            transition.setCollection(colect); 
+            transactionService.createTransaction(colectId, transition);
 
             file.setQuantity(count);
             filesRepository.save(file);
@@ -200,20 +194,20 @@ public class CollectionServiceImpl implements CollectionService {
         collection.setStatus(status);
 
         if (List.of("Từ chối", "Đã hủy").contains(status)) {
-            transactionService.updateTransaction(collection.getFolder().getAcount().getId(),
-                    collection.getFile().getId(), "HOÀN");
+            transactionService.updateTransaction(idColec, "HOÀN");
+            Files file=filesRepository.findById(collection.getFile().getId()).get();
+            file.setQuantity(file.getQuantity()+collection.getQuantity());
+            filesRepository.save(file);
         } else if (List.of("Đã nhận").contains(status)) {
-            Transaction transaction = new Transaction();
+            Transaction transaction = transactionRepository.existsByAccountAndFile(idColec);
             transaction.setContent("[NHẬN THANH TOÁN TÀI LIỆU]" + collection.getFile().getAcount().getUsername());
-            transaction.setAcount(collection.getFile().getAcount());
-            transaction.setFile(collection.getFile());
+            transaction.setCollection(collection);
             transaction.setStatus("NHẬN");
             transaction.setType("Chưa thống kê");
             transaction.setTotal(collection.getQuantity() * collection.getFile().getPrice());
             transactionRepository.save(transaction);
         } else {
-            transactionService.updateTransaction(collection.getFolder().getAcount().getId(),
-                    collection.getFile().getId(), status);
+            transactionService.updateTransaction(idColec, status);
         }
         collectionRepository.save(collection);
 

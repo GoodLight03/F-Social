@@ -63,8 +63,4 @@ public class Files {
     @JsonBackReference
     @OneToMany(mappedBy = "file", cascade = CascadeType.ALL)
     private List<Collection> collections;
-
-    @JsonBackReference
-    @OneToMany(mappedBy = "file", cascade = CascadeType.ALL)
-    private List<Transaction> transactions;
 }

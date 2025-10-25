@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -37,11 +38,7 @@ public class Transaction {
 
     private Date timeCreate=new Date(System.currentTimeMillis());
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "acount_id", referencedColumnName = "acount_id")
-    private Account acount;
-
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "file_id", referencedColumnName = "file_id")
-    private Files file;
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "collection_id", referencedColumnName = "collection_id",nullable = true)
+    private Collection collection;
 }

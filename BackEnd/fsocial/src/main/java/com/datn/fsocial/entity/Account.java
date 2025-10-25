@@ -115,8 +115,4 @@ public class Account {
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Files> files;
 
-    @JsonBackReference("transaction-acount")
-    @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
-    private List<Transaction> transactions;
-
 }
