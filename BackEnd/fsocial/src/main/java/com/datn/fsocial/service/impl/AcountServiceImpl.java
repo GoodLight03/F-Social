@@ -6,11 +6,13 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.model.exception.BadRequestException;
+import com.datn.fsocial.model.request.LoginRequest;
 import com.datn.fsocial.model.request.UpdateUserRequest;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.service.AcountService;
@@ -159,6 +161,22 @@ public class AcountServiceImpl implements AcountService {
                 user.get().setJoindate(new java.util.Date());
             }
             acountRepository.save(user.get());
+        }
+    }
+
+    @Override
+    public void checkLogin(LoginRequest loginRequest) {
+         Account user = acountRepository.findByUsername(loginRequest.getUsername())
+                .orElseThrow(() -> new BadRequestException("Tài khoản không tồn tại, vui lòng nhập lại!"));
+
+        // Kiểm tra mật khẩu
+        if (!encoder.matches(loginRequest.getPassword(), user.getPassword())) {
+            throw new BadRequestException("Mật khẩu sai, vui lòng nhập lại!");
+        }
+
+        // Kiểm tra trạng thái tài khoản
+        if (!user.isEnabled()) {
+            throw new BadRequestException("Tài khoản đã bị khóa, không thể đăng nhập!");
         }
     }
 

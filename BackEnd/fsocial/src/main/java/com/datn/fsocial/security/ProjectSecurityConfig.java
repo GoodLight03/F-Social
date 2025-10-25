@@ -2,6 +2,7 @@ package com.datn.fsocial.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -28,6 +29,7 @@ import java.util.Collections;
 
 @Configuration
 public class ProjectSecurityConfig {
+
 
         @Bean
         SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
@@ -58,6 +60,7 @@ public class ProjectSecurityConfig {
                                                                 "/topic/*", "/swagger-ui/**",
                                                                 "/v3/api-docs/**", "/swagger-resources/**")
                                                 .csrfTokenRepository(csrfTokenRepository()))
+                        
                                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
                                 .addFilterBefore(new RequestValidationBeforeFilter(),
                                                 BasicAuthenticationFilter.class)
@@ -70,12 +73,13 @@ public class ProjectSecurityConfig {
                                 .addFilterBefore(new JWTTokenValidatorFilter(),
                                                 BasicAuthenticationFilter.class)
                                 .authorizeHttpRequests((requests) -> requests
-                                                .requestMatchers("/api/notification/**","/api/topic/**")
+                                                .requestMatchers("/api/auth/check/**","/api/notification/**", "/api/topic/**")
                                                 .permitAll()
                                                 .requestMatchers("/api/document/view/**").permitAll()
                                                 .requestMatchers("/api/acount/username**", "/api/acount/update/**",
                                                                 "/api/acount/updatejoin/**", "/api/acount/page/**",
-                                                                "/api/relationship/**", "/api/member/**","/api/page/**",
+                                                                "/api/relationship/**", "/api/member/**",
+                                                                "/api/page/**",
                                                                 "/api/chats/**")
                                                 .hasAnyRole("STUDENT", "LECTURER", "FACULTY", "SCHOOL")
                                                 .requestMatchers("/api/acount/**", "/api/faculty/**",
@@ -89,7 +93,7 @@ public class ProjectSecurityConfig {
                                                 .requestMatchers("/api/files/**", "/api/folder/**", "/api/document/**",
                                                                 "/api/collection/**")
                                                 .hasAnyRole("STUDENT", "SCHOOL")
-                                                .requestMatchers("/api/auth/login",  "/api/post/**",
+                                                .requestMatchers("/api/auth/login", "/api/post/**",
                                                                 "/chat/**")
                                                 .authenticated()
                                                 .requestMatchers("/chat-socket/**", "/topic/*", "/swagger-ui/**",
@@ -98,8 +102,8 @@ public class ProjectSecurityConfig {
                                                 .permitAll())
                                 // .formLogin().disable()
                                 // .httpBasic().disable();
-                .formLogin(Customizer.withDefaults())
-                .httpBasic(Customizer.withDefaults());
+                                .formLogin(Customizer.withDefaults())
+                                .httpBasic(Customizer.withDefaults());
 
                 return http.build();
         }
@@ -116,5 +120,7 @@ public class ProjectSecurityConfig {
                 repository.setSecure(true); // Đảm bảo cookie chỉ được gửi qua HTTPS
                 return repository;
         }
+
+
 
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.model.request.LoginRequest;
 import com.datn.fsocial.model.request.UpdateUserRequest;
 
 
@@ -26,4 +27,6 @@ public interface AcountService {
     String generateFacultyCode(String facultyName);
 
     void updatejoin(String username, Boolean log);
+
+    void checkLogin(LoginRequest loginRequest);
 }

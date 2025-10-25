@@ -1,5 +1,6 @@
 package com.datn.fsocial.controller;
 
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,10 +11,12 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.LoginRequest;
 import com.datn.fsocial.service.AcountService;
 
@@ -48,30 +51,13 @@ public class AuthController {
 
         }
 
-        // @PostMapping("/check")
-        // public ResponseEntity<?> checkLogin(@RequestBody LoginRequest login) {
-        // Optional<Account> user =
-        // accountRepository.findByUsername(login.getUsername());
+        @PostMapping("/check/{us}/{pw}")
+        public ResponseEntity<?> checkLogin(@PathVariable String us, @PathVariable String pw) {
+                LoginRequest loginRequest = new LoginRequest(us, pw);  
 
-        // if (user.isEmpty()) {
-        // return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-        // .body(Map.of("valid", false, "error", "Tài khoản không tồn tại!"));
-        // }
+                userService.checkLogin(loginRequest);
+                return ResponseEntity.ok().build();
 
-        // if (!passwordEncoder.matches(login.getPassword(), user.get().getPassword()))
-        // {
-        // return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-        // .body(Map.of("valid", false, "error", "Sai mật khẩu!"));
-        // }
-
-        // if (!user.get().isEnabled()) {
-        // return ResponseEntity.status(HttpStatus.FORBIDDEN)
-        // .body(Map.of("valid", false, "error", "Tài khoản bị khóa!"));
-        // }
-
-        // return ResponseEntity.ok(Map.of("valid", true));
-        // }
-
-       
+        }
 
 }
