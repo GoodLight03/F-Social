@@ -14,6 +14,8 @@ import { Conversation } from '../../../models/conversation';
 import { User } from '../../../models/user';
 import { RelationshipService } from '../../../services/relationship.service';
 import { CommonModule, NgFor } from '@angular/common';
+import { PostService } from '../../../services/post.service';
+import { ConfirmDialogService } from '../../../services/dialog.service';
 
 @Component({
   selector: 'app-notification',
@@ -41,7 +43,10 @@ export class NotificationComponent implements OnInit {
     private searchService: SearchService,
     private communitiService: CommunitiService,
     private notificationCallApiService: NotificationCallApiService,
-    private relationshipService: RelationshipService
+    private relationshipService: RelationshipService,
+    private postService: PostService
+        , private dialogService: ConfirmDialogService
+    
   ) {
   }
   ngOnInit(): void {
@@ -125,6 +130,47 @@ export class NotificationComponent implements OnInit {
     });
   }
 
+  handleItemClick(item: any) {
+    switch (item.type) {
+      case 'BAO_CAO_NHOM':
+        // Chuyển đến chi tiết nhóm
+        this.router.navigate(['/school/groupdetail', item.targetId]);
+        break;
+
+      case 'BAO_CAO_POST':
+        // Mở dialog báo cáo bài viết
+        this.openReportPostDialog(item);
+        break;
+
+      case 'BAO_CAO_PAGE':
+        // Nếu có thêm loại PAGE
+        this.router.navigate(['/school/pagedetail', item.targetId]);
+        break;
+
+      default:
+        // Mặc định chuyển đến trang profile công khai
+        this.router.navigate(['/school/notification']);
+        break;
+    }
+  }
+
+  post:any;
+  displayPost:boolean=false;
+  openReportPostDialog(item: any) {
+     this.postService.getPostId(item.targetId).subscribe({
+      next: (res) => {
+        this.post = res;
+        this.displayPost=true;
+        console.log(res);
+      },
+      error: (err) => {
+        console.log(err)
+      }
+    });
+  }
+
+
+
   markAsRead(status: string) {
     this.notificationCallApiService.updateNotificationsList(this.selectedIds, status).subscribe({
       next: () => {
@@ -153,14 +199,47 @@ export class NotificationComponent implements OnInit {
       console.log('Nha:' + key);
       this.getPage();
     } else {
-    this.notificationCallApiService.getListgetListNOAllByKey(key,this.storageService.getUser().id).subscribe({
-      next: res => {
-        this.listNo = res;
-        console.log(res);
-      }, error: err => {
-        console.log(err);
+      this.notificationCallApiService.getListgetListNOAllByKey(key, this.storageService.getUser().id).subscribe({
+        next: res => {
+          this.listNo = res;
+          console.log(res);
+        }, error: err => {
+          console.log(err);
+        }
+      })
+    }
+  }
+
+   deletePost(id: number) {
+
+    this.postService.deletePost(id).subscribe({
+      next: (res) => {
+        this.notificationService.success('Xóa thành công')
+         this.post = '';
+        this.displayPost=false;
+      },
+      error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
       }
-    })}
+    });
+
+  }
+
+  deleteFac(id: number) {
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn có chắc muốn xóa <b>Bài đăng</b>?`,
+      data: id
+    }).subscribe(result => {
+      if (result) {
+        console.log(' id:', id);
+        this.deletePost(id);
+      } else {
+        console.log('Cancel khóa');
+      }
+    });
   }
 
 }

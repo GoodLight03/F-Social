@@ -10,6 +10,7 @@ import { ShareDataService } from '../../../services/share-data.service';
 import { User } from '../../../models/user';
 import { PostService } from '../../../services/post.service';
 import { Users } from '../../../models/users';
+import { ConfirmDialogService } from '../../../services/dialog.service';
 
 @Component({
   selector: 'app-mypost',
@@ -52,6 +53,7 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     private shareData: ShareDataService,
     private postService: PostService,
     private route: ActivatedRoute
+    , private dialogService: ConfirmDialogService
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -66,18 +68,19 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
   id!: number;
   idUS: number = 0;
   onUpdate: boolean = false;
+   myself: boolean = false;
   ngOnInit(): void {
 
     this.user = this.storageService.getUser();
 
     this.route.parent?.paramMap.subscribe(params => {
       const idParam = params.get('id');
-    if (idParam) {
-      this.id = +idParam; // ép string -> number
-      console.log('ID từ URL:', this.id);
-    } else {
-      console.warn('Không tìm thấy ID trong URL!');
-    }
+      if (idParam) {
+        this.id = +idParam; // ép string -> number
+        console.log('ID từ URL:', this.id);
+      } else {
+        console.warn('Không tìm thấy ID trong URL!');
+      }
     });
 
     // setInterval(() => {
@@ -86,6 +89,11 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     this.idUS = this.storageService.getUser().id;
 
     this.getPageById();
+
+     if (this.myself == false) {
+      this.getRelationship();
+    }
+
     this.getPostsByPageAndAccount(this.id, this.user.id);
 
 
@@ -192,14 +200,19 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
   }
 
   idPg = 0;
+  remge='';
   getPageById() {
-    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+     this.pageservice.getPageById(this.id).subscribe({
       next: res => {
-        console.log('DATA:' + res);
-        this.registerForm.pageId = res.id;
-        this.idPg = res.id;
-        console.log('ID:' + this.idPg);
-        //this.getPostsByPageAndAccount(this.idPg, this.user.id);
+        console.log(res);
+        console.log(res.acount.id);
+        console.log(this.storageService.getUser().id);
+        if (res.acount.id == this.storageService.getUser().id) {
+          this.myself = true;
+          console.log(this.myself);
+        }
+        this.remge=res.regime;
+
       }, error: err => {
         console.log(err);
       }
@@ -207,6 +220,20 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
 
 
   }
+
+  relationship='';
+  getRelationship() {
+    this.relationshipService.get(this.storageService.getUser().id, this.id).subscribe({
+      next: res => {
+        console.log(res);
+        this.relationship = (res as any).type;
+
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
   newAvatarFile: File | null = null;
 
   createPost() {
@@ -299,18 +326,19 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
 
   //  Xóa bài đăng
   deletePost(id: number) {
-    if (confirm('Bạn có chắc muốn xóa bài đăng này không?')) {
-      this.postService.deletePost(id).subscribe({
-        next: (res) => {
-          this.message = '✅ ' + res;
-          this.posts = this.posts.filter(p => p.id !== id);
-        },
-        error: (err) => {
-          console.error(err);
-          this.message = '❌ Lỗi khi xóa bài đăng!';
-        }
-      });
-    }
+
+    this.postService.deletePost(id).subscribe({
+      next: (res) => {
+        this.notificationService.success('Xóa thành công')
+         this.getPostsByPageAndAccount(this.id, this.user.id);
+      },
+      error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
+    });
+
   }
 
   getPostsByPageAndAccount(pageId: number, accountId: number) {
@@ -393,6 +421,22 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
 
     // Nếu quá lâu thì trả về định dạng ngày/tháng
     return time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  }
+
+  deleteFac(category: any) {
+    this.registerForm.id = category.id;
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn có chắc muốn xóa <b>Bài đăng</b>?`,
+      data: category.id
+    }).subscribe(result => {
+      if (result) {
+        console.log(' id:', category.id);
+        this.deletePost(category.id);
+      } else {
+        console.log('Cancel khóa');
+      }
+    });
   }
 
 }

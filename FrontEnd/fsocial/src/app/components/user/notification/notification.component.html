@@ -1,3 +1,121 @@
+<p-dialog header="Giao dịch" [(visible)]="displayPost" [modal]="true" [transitionOptions]="'.3s'" *ngIf="displayPost">
+    <div class="col-xl-12">
+        <form action="" style="max-width: 1000px; margin: auto; background-color: #5276b9; padding: 30px;
+         border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+         font-family: Arial, sans-serif; display: flex; gap: 30px;">
+            <div class="post-single-box p-3 p-sm-5" style="background: #88dbff;
+    border-radius: 20px;">
+                <div class="top-area pb-5">
+                    <div class="profile-area d-center justify-content-between">
+                        <div class="avatar-item d-flex gap-3 align-items-center">
+                            <div class="avatar position-relative">
+                                <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar">
+                            </div>
+                            <div class="info-area">
+                                <h6 class="m-0"><a href="public-profile-post.html">{{post.page.name}}</a>
+                                </h6>
+                                <span class="mdtxt status">{{ getTimeAgo(post.createTime) }}</span>
+                                <i class="material-symbols-outlined mat-icon ms-1" *ngIf="post.regime === 'PUBLIC'">
+                                    public </i>
+                                <i class="material-symbols-outlined mat-icon ms-1" *ngIf="post.regime === 'PRIVATE'">
+                                    lock </i>
+                                <i class="material-symbols-outlined mat-icon ms-1" *ngIf="post.regime === 'FRIEND'">
+                                    group </i>
+                            </div>
+                        </div>
+                        <div class="btn-group cus-dropdown">
+                            <button type="button" class="dropdown-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
+                            </button>
+                            <ul class="dropdown-menu p-4 pt-2">
+                                <li>
+                                    <a class="droplist d-flex align-items-center gap-2" (click)="deleteFac(post.id)"
+                                        style="cursor: pointer;">
+                                        <i class="material-symbols-outlined mat-icon"> hide_source </i>
+                                        <span>Xóa</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="py-4">
+                        <p class="description">{{post.content}}</p>
+                    </div>
+                    <div class="post-img" *ngIf="post.img">
+                        <img [src]="'data:image/jpg;base64,' + post.img" class="w-100" alt="image">
+                    </div>
+                </div>
+                <div class="total-react-share pb-4 d-center gap-2 flex-wrap justify-content-between">
+                    <div class="friends-list d-flex gap-3 align-items-center text-center">
+                        <ul class="d-flex align-items-center justify-content-center">
+                            <li><img src="assets/images/avatar-2.png" alt="image"></li>
+                            <li><img src="assets/images/avatar-3.png" alt="image"></li>
+                            <li><img src="assets/images/avatar-4.png" alt="image"></li>
+                            <li><span class="mdtxt d-center">8+</span></li>
+                        </ul>
+                    </div>
+                    <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
+                        <button class="mdtxt">4 Comments</button>
+                        <button class="mdtxt">1 Shares</button>
+                    </div>
+                </div>
+                <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
+                    <button class="d-center gap-1 gap-sm-2 mdtxt">
+                        <i class="material-symbols-outlined mat-icon"> favorite </i>
+                        Like
+                    </button>
+                    <button class="d-center gap-1 gap-sm-2 mdtxt">
+                        <i class="material-symbols-outlined mat-icon"> chat </i>
+                        Comment
+                    </button>
+                    <button class="d-center gap-1 gap-sm-2 mdtxt">
+                        <i class="material-symbols-outlined mat-icon"> share </i>
+                        Share
+                    </button>
+                </div>
+                <form action="#">
+                    <div class="d-flex mt-5 gap-3">
+                        <div class="profile-box d-none d-xxl-block">
+                            <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
+                        </div>
+                        <div class="form-content input-area py-1 d-flex gap-2 align-items-center w-100">
+                            <input placeholder="Write a comment..">
+                            <div class="file-input d-flex gap-1 gap-md-2">
+                                <div class="file-upload">
+                                    <label class="file">
+                                        <input type="file">
+                                        <span class="file-custom border-0 d-grid text-center">
+                                            <span class="material-symbols-outlined mat-icon m-0 xxltxt">
+                                                gif_box </span>
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="file-upload">
+                                    <label class="file">
+                                        <input type="file">
+                                        <span class="file-custom border-0 d-grid text-center">
+                                            <span class="material-symbols-outlined mat-icon m-0 xxltxt">
+                                                perm_media </span>
+                                        </span>
+                                    </label>
+                                </div>
+                                <span class="mood-area">
+                                    <span class="material-symbols-outlined mat-icon m-0 xxltxt"> mood
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="btn-area d-flex">
+                            <button class="cmn-btn px-2 px-sm-5 px-lg-6">
+                                <i class="material-symbols-outlined mat-icon m-0 fs-xxl"> near_me </i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </form>
+    </div>
+</p-dialog>
 <div class="row">
     <div class="col-xxl-12">
 
@@ -35,9 +153,8 @@
                             <!-- Text content -->
                             <div class="text-area text-start">
                                 <h6 class="m-0 mb-1">
-                                    <a [href]="itemp.type === 'BAO_CAO_NHOM' 
-              ? 'school/groupdetail/' + itemp.targetId
-              : 'public-profile-post.html'" class="fw-bold">
+                                    <a href="javascript:void(0)" (click)="handleItemClick(itemp)" class="fw-bold"
+                                        style="cursor: pointer;">
                                         {{ splitContent(itemp.content).name }}
                                     </a>
                                     <span class="opacity-75"> {{ splitContent(itemp.content).message }}</span>

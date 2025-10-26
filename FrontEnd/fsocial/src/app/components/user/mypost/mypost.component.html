@@ -83,11 +83,11 @@
                         </select> -->
                     </div>
                     <div class="btn-area d-flex justify-content-end gap-2">
-                         <button class="cmn-btn" (click)="createPost()"*ngIf="!onUpdate">Đăng</button>
+                        <button class="cmn-btn" (click)="createPost()" *ngIf="!onUpdate">Đăng</button>
                         <button class="cmn-btn" (click)="updatePost()" *ngIf="onUpdate">Sửa</button>
                         <button type="button" class="cmn-btn alt" aria-label="Close"
                             (click)="closeForm()">Cancel</button>
-                       
+
                     </div>
                 </div>
             </div>
@@ -165,7 +165,7 @@
         </div>
     </div>
     <div class="col-xxl-6 col-xl-5 col-lg-8 mt-0 mt-lg-10 mt-xl-0 d-flex flex-column gap-7 cus-z">
-        <div class="share-post d-flex gap-3 gap-sm-5 p-3 p-sm-5">
+        <div class="share-post d-flex gap-3 gap-sm-5 p-3 p-sm-5" *ngIf="myself || (relationship=='BAN_BE'&&remge=='PUBLIC')">
             <div class="profile-box">
                 <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
             </div>
@@ -206,37 +206,39 @@
                                 <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
                             </button>
                             <ul class="dropdown-menu p-4 pt-2">
-                                        <li *ngIf="idUS==item.account.id">
-                                            <a class="droplist d-flex align-items-center gap-2" (click)="onUpdateForm(item)" style="cursor: pointer;">
-                                                <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
-                                                <span>Sửa</span>
-                                            </a>
-                                        </li>
-                                        <!-- <li>
+                                <li *ngIf="idUS==item.account.id">
+                                    <a class="droplist d-flex align-items-center gap-2" (click)="onUpdateForm(item)"
+                                        style="cursor: pointer;">
+                                        <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
+                                        <span>Sửa</span>
+                                    </a>
+                                </li>
+                                <!-- <li>
                                             <a class="droplist d-flex align-items-center gap-2" href="#">
                                                 <i class="material-symbols-outlined mat-icon"> person_remove </i>
                                                 <span>Unfollow</span>
                                             </a>
                                         </li> -->
-                                        <li *ngIf="idUS==item.account.id">
-                                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                <span>Xóa</span>
-                                            </a>
-                                        </li>
-                                        <!-- <li>
+                                <li *ngIf="idUS==item.account.id">
+                                    <a class="droplist d-flex align-items-center gap-2" (click)="deleteFac(item)"
+                                        style="cursor: pointer;">
+                                        <i class="material-symbols-outlined mat-icon"> hide_source </i>
+                                        <span>Xóa</span>
+                                    </a>
+                                </li>
+                                <!-- <li>
                                             <a class="droplist d-flex align-items-center gap-2" href="#">
                                                 <i class="material-symbols-outlined mat-icon"> lock </i>
                                                 <span>Block</span>
                                             </a>
                                         </li> -->
-                                        <li *ngIf="idUS!=item.account.id">
-                                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                <span>Báo cáo</span>
-                                            </a>
-                                        </li>
-                                    </ul>
+                                <li *ngIf="idUS!=item.account.id">
+                                    <a class="droplist d-flex align-items-center gap-2" href="#">
+                                        <i class="material-symbols-outlined mat-icon"> flag </i>
+                                        <span>Báo cáo</span>
+                                    </a>
+                                </li>
+                            </ul>
                         </div>
                     </div>
                     <div class="py-4">

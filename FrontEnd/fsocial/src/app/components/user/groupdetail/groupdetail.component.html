@@ -1,4 +1,3 @@
-
 <div class="overlay" *ngIf="blocked">
     <div class="overlay-content">
         <i class="material-symbols-outlined fs-2 text-danger">block</i>
@@ -13,7 +12,7 @@
         style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
         <div class="p-field">
             <label for="username">Nội dung báo cáo: </label>
-            <textarea type="text" pInputText class="w-full mt-2" [(ngModel)]="registerForm.name" name="name"
+            <textarea type="text" pInputText class="w-full mt-2" [(ngModel)]="registerFormX.name" name="name"
                 pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #name="ngModel" required></textarea>
             <div *ngIf="name.invalid && name.touched" class="error-box">
                 Nội dung báo cáo không hợp lệ: không được rỗng và không chứa ký tự đặc biệt
@@ -33,6 +32,94 @@
         </div>
     </form>
 </p-dialog>
+
+<div class="col-lg-8" *ngIf="displayForm" [ngStyle]="{
+    position: 'fixed',
+    top: '0',
+    left: '0',
+    width: '100%',
+    height: '100%',
+    background: 'rgba(0, 0, 0, 0.4)',
+    backdropFilter: 'blur(3px)',
+    zIndex: 999,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transition: 'opacity 0.3s ease, visibility 0.3s ease',
+  }">
+    <div class="modal cmn-modal fade show" id="activityMod" style="display: block;" aria-modal="true" role="dialog"
+        [ngStyle]="{
+      transform: isShowing ? 'translateY(0)' : 'translateY(-20px)',
+      opacity: isShowing ? '1' : '0',
+      transition: 'transform 0.3s ease, opacity 0.3s ease'
+    }">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-5">
+                <div class="modal-header justify-content-center">
+                    <button type="button" class="btn-close" aria-label="Close" (click)="closeForm()">
+                        <i class="material-symbols-outlined mat-icon xxltxt"> close </i>
+                    </button>
+                </div>
+                <div class="top-content pb-5">
+                    <h5>Đăng bài</h5>
+                </div>
+                <div class="mid-area">
+                    <div class="d-flex mb-5 gap-3">
+                        <div class="profile-box">
+                            <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
+                        </div>
+                        <textarea cols="10" rows="2" [(ngModel)]="registerForm.content" name="content"
+                            placeholder="Bạn đang nghĩ gì?"></textarea>
+                    </div>
+                    <div class="file-upload">
+                        <label>Upload attachment</label>
+                        <label class="file mt-1" *ngIf="!previewUrl">
+                            <input type="file" (change)="onFileSelected($event)" accept="image/*">
+                            <span class="file-custom pt-8 pb-8 d-grid text-center">
+                                <i class="material-symbols-outlined mat-icon"> perm_media </i>
+                                <span>Drag here or click to upload photo.</span>
+                            </span>
+                        </label>
+                        <div *ngIf="previewUrl" class="preview mt-2 text-center">
+                            <img [src]="previewUrl" alt="Preview" (click)="changeImage()"
+                                style="max-width: 100%; max-height: 250px; border-radius: 8px; object-fit: cover;">
+                        </div>
+
+                        <input type="file" #fileInput style="display: none" (change)="onFileSelected($event)"
+                            accept="image/*" />
+                    </div>
+                    <div class="tooltips-area d-flex mt-3 gap-2">
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Fallings/Activity">
+                            <i class="material-symbols-outlined mat-icon"> mood </i>
+                        </button>
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Video">
+                            <i class="material-symbols-outlined mat-icon"> movie </i>
+                        </button>
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Maps">
+                            <i class="material-symbols-outlined mat-icon"> location_on </i>
+                        </button>
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Tag">
+                            <i class="material-symbols-outlined mat-icon"> sell </i>
+                        </button>
+                    </div>
+                </div>
+                <div class="footer-area d-flex justify-content-between pt-5">
+                    <div class="left-area">
+                        <!-- <select [(ngModel)]="registerForm.regime" name="regime">
+                            <option value="PUBLIC">Công khai</option>
+                            <option value="PRIVATE">Riêng tư</option>
+                        </select> -->
+                    </div>
+                    <div class="btn-area d-flex justify-content-end gap-2">
+                        <button type="button" class="cmn-btn alt" aria-label="Close"
+                            (click)="closeForm()">Cancel</button>
+                        <button class="cmn-btn" (click)="createPost()">Post</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="col-xl-9 col-lg-8">
     <div class="banner-area pages-create mb-5">
@@ -54,14 +141,38 @@
                         <p class="mdtxt">Public Group-30k Member</p>
                     </div>
                 </div>
-                <div class="btn-item d-center gap-3">
-                    <a href="#" class="cmn-btn fourth gap-1">
-                        Joined
-                    </a>
-                    <a href="#" class="cmn-btn third gap-1">
-                        <i class="material-symbols-outlined mat-icon fs-xl"> add_box </i>
-                        Invite
-                    </a>
+                <div class="btn-item d-center gap-3" *ngIf="!myself">
+                    <!-- PUBLIC group - chưa tham gia -->
+                    <button *ngIf="registerFormF.regime === 'PUBLIC' && (!relationship)"
+                        class="cmn-btn justify-content-center gap-1 w-100 bg-success text-white"
+                        (click)="joinGroup(registerFormF)">
+                        <i class="material-symbols-outlined mat-icon"> group_add </i>
+                        Tham gia nhóm
+                    </button>
+
+                    <!-- PRIVATE group - chưa tham gia -->
+                    <button *ngIf="registerFormF.regime === 'PRIVATE' && (!relationship)"
+                        class="cmn-btn justify-content-center gap-1 w-100 bg-primary text-white"
+                        (click)="requestJoinGroup(registerFormF)">
+                        <i class="material-symbols-outlined mat-icon"> lock_person </i>
+                        Gửi yêu cầu tham gia
+                    </button>
+
+                    <!-- PRIVATE group - đang chờ duyệt -->
+                    <button *ngIf="registerFormF.regime === 'PRIVATE' && relationship === 'CHO_DUYET_NHOM'"
+                        class="cmn-btn justify-content-center gap-1 w-100 bg-warning text-white"
+                        (click)="cancelJoinRequest(registerFormF)">
+                        <i class="material-symbols-outlined mat-icon"> hourglass_empty </i>
+                        Hủy yêu cầu
+                    </button>
+
+                    <!-- Thành viên (cả PUBLIC và PRIVATE) -->
+                    <button *ngIf="relationship === 'THANH_VIEN_NHOM'"
+                        class="cmn-btn justify-content-center gap-1 w-100 bg-danger text-white"
+                        (click)="leaveGroup(registerFormF)">
+                        <i class="material-symbols-outlined mat-icon"> group_off </i>
+                        Rời nhóm
+                    </button>
                     <div class="btn-group cus-dropdown dropend">
                         <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
                             aria-expanded="false">
@@ -69,7 +180,7 @@
                         </button>
                         <ul class="dropdown-menu p-4 pt-2">
                             <li>
-                                <a class="droplist d-flex align-items-center gap-2" (click)="showFormF()"
+                                <a class="droplist d-flex align-items-center gap-2" (click)="showFormX()"
                                     style="cursor: pointer;">
                                     <span class="material-symbols-outlined">
                                         warning
@@ -78,7 +189,8 @@
                                 </a>
                             </li>
                             <li *ngIf="role=='ROLE_SCHOOL'">
-                                <a class="droplist d-flex align-items-center gap-2" (click)="lockconfirm(registerFormF)"  style="cursor: pointer;">
+                                <a class="droplist d-flex align-items-center gap-2" (click)="lockconfirm(registerFormF)"
+                                    style="cursor: pointer;">
                                     <i class="material-symbols-outlined mat-icon"> hide_source </i>
                                     <span *ngIf="registerFormF.status=='ACTIVE'">Khóa</span>
                                     <span *ngIf="registerFormF.status!='ACTIVE'">Mở Khóa</span>
@@ -138,942 +250,145 @@
             tabindex="0">
             <div class="row">
                 <div class="col-xxl-8 col-xl-8 col-lg-12 d-flex flex-column gap-7">
-                    <div class="share-post d-flex gap-3 gap-sm-5 p-3 p-sm-5">
-                        <div class="profile-box">
-                            <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
-                        </div>
-                        <form action="#" class="w-100 position-relative">
-                            <textarea cols="10" rows="2" placeholder="Write something to Lerio.."></textarea>
-                            <div class="abs-area position-absolute d-none d-sm-block">
-                                <i class="material-symbols-outlined mat-icon xxltxt"> sentiment_satisfied </i>
+                    <div *ngIf="myself || relationship==='THANH_VIEN_NHOM' || role==='ROLE_SCHOOL'">
+                        <div class="share-post d-flex gap-3 gap-sm-5 p-3 p-sm-5">
+                            <div class="profile-box">
+                                <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
                             </div>
-                            <ul class="d-flex justify-content-between flex-wrap mt-3 gap-3">
-                                <li class="d-flex align-items-center gap-2" data-bs-toggle="modal"
-                                    data-bs-target="#goLiveMod">
-                                    <img src="assets/images/icon/live-video.png" class="max-un" alt="icon">
-                                    <span>Live</span>
-                                </li>
-                                <li class="d-flex align-items-center gap-2" data-bs-toggle="modal"
-                                    data-bs-target="#photoVideoMod">
-                                    <img src="assets/images/icon/vgallery.png" class="max-un" alt="icon">
-                                    <span>Photo/Video</span>
-                                </li>
-                                <li class="d-flex align-items-center gap-2" data-bs-toggle="modal"
-                                    data-bs-target="#activityMod">
-                                    <img src="assets/images/icon/emoji-laughing.png" class="max-un" alt="icon">
-                                    <span>Fallings/Activity</span>
-                                </li>
-                            </ul>
-                        </form>
-                    </div>
-                    <div class="post-item d-flex flex-column gap-5 gap-md-7">
-                        <div class="post-single-box p-3 p-sm-5">
-                            <div class="top-area pb-5">
-                                <div class="profile-area d-center justify-content-between">
-                                    <div class="avatar-item d-flex gap-3 align-items-center">
-                                        <div class="avatar position-relative">
-                                            <img class="avatar-img max-un" src="assets/images/avatar-1.png"
-                                                alt="avatar">
-                                        </div>
-                                        <div class="info-area">
-                                            <h6 class="m-0"><a href="public-profile-post.html">Lori Cortez</a></h6>
-                                            <span class="mdtxt status">Active</span>
-                                        </div>
-                                    </div>
-                                    <div class="btn-group cus-dropdown">
-                                        <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
-                                            aria-expanded="false">
-                                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                        </button>
-                                        <ul class="dropdown-menu p-4 pt-2">
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
-                                                    <span>Saved Post</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> person_remove </i>
-                                                    <span>Unfollow</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                    <span>Hide Post</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> lock </i>
-                                                    <span>Block</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                    <span>Report Post</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="py-4">
-                                    <p class="description">I created Roughly plugin to sketch crafted hand-drawn
-                                        elements which can be used to any usage (diagrams/flows/decoration/etc)</p>
-                                </div>
-                                <div class="post-img">
-                                    <img src="assets/images/post-img-1.png" class="w-100" alt="image">
-                                </div>
-                            </div>
-                            <div class="total-react-share pb-4 d-center gap-2 flex-wrap justify-content-between">
-                                <div class="friends-list d-flex gap-3 align-items-center text-center">
-                                    <ul class="d-flex align-items-center justify-content-center">
-                                        <li><img src="assets/images/avatar-2.png" alt="image"></li>
-                                        <li><img src="assets/images/avatar-3.png" alt="image"></li>
-                                        <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                                        <li><span class="mdtxt d-center">8+</span></li>
-                                    </ul>
-                                </div>
-                                <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
-                                    <button class="mdtxt">4 Comments</button>
-                                    <button class="mdtxt">1 Shares</button>
-                                </div>
-                            </div>
-                            <div
-                                class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> favorite </i>
-                                    Like
-                                </button>
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> chat </i>
-                                    Comment
-                                </button>
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> share </i>
-                                    Share
-                                </button>
-                            </div>
-                            <form action="#">
-                                <div class="d-flex mt-5 gap-3">
-                                    <div class="profile-box d-none d-xxl-block">
-                                        <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un"
-                                                alt="icon"></a>
-                                    </div>
-                                    <div class="form-content input-area py-1 d-flex gap-2 align-items-center w-100">
-                                        <input placeholder="Write a comment..">
-                                        <div class="file-input d-flex gap-1 gap-md-2">
-                                            <div class="file-upload">
-                                                <label class="file">
-                                                    <input type="file">
-                                                    <span class="file-custom border-0 d-grid text-center">
-                                                        <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                            gif_box </span>
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <div class="file-upload">
-                                                <label class="file">
-                                                    <input type="file">
-                                                    <span class="file-custom border-0 d-grid text-center">
-                                                        <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                            perm_media </span>
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <span class="mood-area">
-                                                <span class="material-symbols-outlined mat-icon m-0 xxltxt"> mood
-                                                </span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div class="btn-area d-flex">
-                                        <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                            <i class="material-symbols-outlined mat-icon m-0 fs-xxl"> near_me </i>
-                                        </button>
-                                    </div>
-                                </div>
+                            <form action="#" class="w-100 position-relative">
+                                <ul class="d-flex justify-content-between flex-wrap mt-3 gap-3" (click)="showForm()">
+                                    <li class="d-flex align-items-center gap-2">
+                                        <div> Bạn đang nghĩ gì? </div>
+                                    </li>
+                                    <li class="d-flex align-items-center gap-2">
+                                        <img src="assets/images/icon/vgallery.png" class="max-un" alt="icon">
+
+                                    </li>
+                                </ul>
                             </form>
                         </div>
-                        <div class="post-single-box p-3 p-sm-5">
-                            <div class="top-area pb-5">
-                                <div class="profile-area d-center justify-content-between">
-                                    <div class="avatar-item d-flex gap-3 align-items-center">
-                                        <div class="avatar position-relative">
-                                            <img class="avatar-img max-un" src="assets/images/avatar-1.png"
-                                                alt="avatar">
-                                        </div>
-                                        <div class="info-area">
-                                            <h6 class="m-0"><a href="public-profile-post.html">Lori Cortez</a></h6>
-                                            <span class="mdtxt status">Active</span>
-                                        </div>
-                                    </div>
-                                    <div class="btn-group cus-dropdown">
-                                        <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
-                                            aria-expanded="false">
-                                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                        </button>
-                                        <ul class="dropdown-menu p-4 pt-2">
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
-                                                    <span>Saved Post</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> person_remove </i>
-                                                    <span>Unfollow</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                    <span>Hide Post</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> lock </i>
-                                                    <span>Block</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                    <span>Report Post</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="py-4">
-                                    <p class="description">I created Roughly plugin to sketch crafted hand-drawn
-                                        elements which can be used to any usage (diagrams/flows/decoration/etc)</p>
-                                </div>
-                                <div class="post-img  d-flex justify-content-between flex-wrap gap-2 gap-lg-3">
-                                    <div class="single">
-                                        <img src="assets/images/post-img-2.png" alt="image">
-                                    </div>
-                                    <div class="single d-grid gap-3">
-                                        <img src="assets/images/post-img-3.png" alt="image">
-                                        <img src="assets/images/post-img-4.png" alt="image">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="total-react-share pb-4 d-center gap-2 flex-wrap justify-content-between">
-                                <div class="friends-list d-flex gap-3 align-items-center text-center">
-                                    <ul class="d-flex align-items-center justify-content-center">
-                                        <li><img src="assets/images/avatar-2.png" alt="image"></li>
-                                        <li><img src="assets/images/avatar-3.png" alt="image"></li>
-                                        <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                                        <li><span class="mdtxt d-center">8+</span></li>
-                                    </ul>
-                                </div>
-                                <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
-                                    <button class="mdtxt">4 Comments</button>
-                                    <button class="mdtxt">1 Shares</button>
-                                </div>
-                            </div>
-                            <div
-                                class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> favorite </i>
-                                    Like
-                                </button>
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> chat </i>
-                                    Comment
-                                </button>
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> share </i>
-                                    Share
-                                </button>
-                            </div>
-                            <form action="#">
-                                <div class="d-flex mt-5 gap-3">
-                                    <div class="profile-box d-none d-xxl-block">
-                                        <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un"
-                                                alt="icon"></a>
-                                    </div>
-                                    <div class="form-content input-area py-1 d-flex gap-2 align-items-center w-100">
-                                        <input placeholder="Write a comment..">
-                                        <div class="file-input d-flex gap-1 gap-md-2">
-                                            <div class="file-upload">
-                                                <label class="file">
-                                                    <input type="file">
-                                                    <span class="file-custom border-0 d-grid text-center">
-                                                        <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                            gif_box </span>
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <div class="file-upload">
-                                                <label class="file">
-                                                    <input type="file">
-                                                    <span class="file-custom border-0 d-grid text-center">
-                                                        <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                            perm_media </span>
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <span class="mood-area">
-                                                <span class="material-symbols-outlined mat-icon m-0 xxltxt"> mood
-                                                </span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div class="btn-area d-flex">
-                                        <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                            <i class="material-symbols-outlined mat-icon m-0 fs-xxl"> near_me </i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                            <div class="comments-area mt-5">
-                                <div class="single-comment-area ms-1 ms-xxl-15">
-                                    <div class="parent-comment d-flex gap-2 gap-sm-4">
-                                        <div class="avatar-item d-center align-items-baseline">
-                                            <img class="avatar-img max-un" src="assets/images/avatar-3.png"
-                                                alt="avatar">
-                                        </div>
-                                        <div class="info-item">
-                                            <div
-                                                class="top-area px-4 py-3 d-flex gap-3 align-items-start justify-content-between">
-                                                <div class="title-area">
-                                                    <h6 class="m-0 mb-3"><a href="public-profile-post.html">Lori
-                                                            Cortez</a></h6>
-                                                    <p class="mdtxt">The only way to solve the problem is to code for
-                                                        the hardware directly</p>
-                                                </div>
-                                                <div class="btn-group dropend cus-dropdown">
-                                                    <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
-                                                        aria-expanded="false">
-                                                        <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                                    </button>
-                                                    <ul class="dropdown-menu p-4 pt-2">
-                                                        <li>
-                                                            <a class="droplist d-flex align-items-center gap-2"
-                                                                href="#">
-                                                                <i class="material-symbols-outlined mat-icon">
-                                                                    hide_source </i>
-                                                                <span>Hide Comments</span>
-                                                            </a>
-                                                        </li>
-                                                        <li>
-                                                            <a class="droplist d-flex align-items-center gap-2"
-                                                                href="#">
-                                                                <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                                <span>Report Comments</span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            <ul class="like-share d-flex gap-6 mt-2">
-                                                <li class="d-center">
-                                                    <button class="mdtxt">Like</button>
-                                                </li>
-                                                <li class="d-center flex-column">
-                                                    <button class="mdtxt reply-btn">Reply</button>
-                                                </li>
-                                                <li class="d-center">
-                                                    <button class="mdtxt">Share</button>
-                                                </li>
-                                            </ul>
-                                            <form action="#" class="comment-form">
-                                                <div class="d-flex gap-3">
-                                                    <input placeholder="Write a comment.." class="py-3">
-                                                    <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                                        <i class="material-symbols-outlined mat-icon m-0 fs-xxl">
-                                                            near_me </i>
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                    <div class="single-comment-area comment-item-nested mt-4 mt-sm-7 ms-13 ms-sm-15">
-                                        <div class="d-flex gap-2 gap-sm-4 align-items-baseline">
-                                            <div class="avatar-item">
-                                                <img class="avatar-img max-un" src="assets/images/avatar-4.png"
+
+                        <div class="post-item d-flex flex-column gap-5 gap-md-7">
+                            <div class="post-single-box p-3 p-sm-5" *ngFor="let item of posts ">
+                                <div class="top-area pb-5">
+                                    <div class="profile-area d-center justify-content-between">
+                                        <div class="avatar-item d-flex gap-3 align-items-center">
+                                            <div class="avatar position-relative">
+                                                <img class="avatar-img max-un" src="assets/images/avatar-1.png"
                                                     alt="avatar">
                                             </div>
-                                            <div class="info-item">
-                                                <div
-                                                    class="top-area px-4 py-3 d-flex gap-3 align-items-start justify-content-between">
-                                                    <div class="title-area">
-                                                        <h6 class="m-0 mb-3"><a href="public-profile-post.html">Alex</a>
-                                                        </h6>
-                                                        <p class="mdtxt">The only way to solve the</p>
-                                                    </div>
-                                                    <div class="btn-group dropend cus-dropdown">
-                                                        <button type="button" class="dropdown-btn"
-                                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz
-                                                            </i>
-                                                        </button>
-                                                        <ul class="dropdown-menu p-4 pt-2">
-                                                            <li>
-                                                                <a class="droplist d-flex align-items-center gap-2"
-                                                                    href="#">
-                                                                    <i class="material-symbols-outlined mat-icon">
-                                                                        hide_source </i>
-                                                                    <span>Hide Comments</span>
-                                                                </a>
-                                                            </li>
-                                                            <li>
-                                                                <a class="droplist d-flex align-items-center gap-2"
-                                                                    href="#">
-                                                                    <i class="material-symbols-outlined mat-icon"> flag
-                                                                    </i>
-                                                                    <span>Report Comments</span>
-                                                                </a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                                <ul class="like-share d-flex gap-6 mt-2">
-                                                    <li class="d-center">
-                                                        <button class="mdtxt">Like</button>
-                                                    </li>
-                                                    <li class="d-center flex-column">
-                                                        <button class="mdtxt reply-btn">Reply</button>
-                                                    </li>
-                                                    <li class="d-center">
-                                                        <button class="mdtxt">Share</button>
-                                                    </li>
-                                                </ul>
-                                                <form action="#" class="comment-form">
-                                                    <div class="d-flex gap-3">
-                                                        <input placeholder="Write a comment.." class="py-3">
-                                                        <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                                            <i class="material-symbols-outlined mat-icon m-0 fs-xxl">
-                                                                near_me </i>
-                                                        </button>
-                                                    </div>
-                                                </form>
+                                            <div class="info-area">
+                                                <h6 class="m-0"><a
+                                                        href="public-profile-post.html">{{item.page.name}}</a>
+                                                </h6>
+                                                <span class="mdtxt status">{{ getTimeAgo(item.createTime) }}</span>
+                                                <i class="material-symbols-outlined mat-icon ms-1"
+                                                    *ngIf="item.regime === 'PUBLIC'"> public </i>
+                                                <i class="material-symbols-outlined mat-icon ms-1"
+                                                    *ngIf="item.regime === 'PRIVATE'"> lock </i>
+                                                <i class="material-symbols-outlined mat-icon ms-1"
+                                                    *ngIf="item.regime === 'FRIEND'"> group </i>
                                             </div>
                                         </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="post-single-box p-3 p-sm-5">
-                            <div class="top-area pb-5">
-                                <div class="profile-area d-center justify-content-between">
-                                    <div class="avatar-item d-flex gap-3 align-items-center">
-                                        <div class="avatar-item">
-                                            <img class="avatar-img max-un" src="assets/images/avatar-5.png"
-                                                alt="avatar">
-                                        </div>
-                                        <div class="info-area">
-                                            <h6 class="m-0"><a href="public-profile-post.html">Loprayos</a></h6>
-                                            <span class="mdtxt status">20m Ago</span>
-                                        </div>
-                                    </div>
-                                    <div class="btn-group cus-dropdown">
-                                        <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
-                                            aria-expanded="false">
-                                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                        </button>
-                                        <ul class="dropdown-menu p-4 pt-2">
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
-                                                    <span>Saved Post</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> person_remove </i>
-                                                    <span>Unfollow</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                    <span>Hide Post</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> lock </i>
-                                                    <span>Block</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                    <span>Report Post</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="py-4">
-                                    <p class="description">Nam ornare a nibh id sagittis. Vestibulum nec molestie urna,
-                                        eget convallis mi. Vestibulum rhoncus ligula eget sem sollicitudin interdum.
-                                        Aliquam massa lectus, fringilla non diam ut, laoreet convallis risus. Curabitur
-                                        at metus imperdiet, pellentesque ligula vel,</p>
-                                </div>
-                            </div>
-                            <div class="total-react-share pb-4 d-center gap-2 flex-wrap justify-content-between">
-                                <div class="friends-list d-flex gap-3 align-items-center text-center">
-                                    <ul class="d-flex align-items-center justify-content-center">
-                                        <li><img src="assets/images/avatar-2.png" alt="image"></li>
-                                        <li><img src="assets/images/avatar-3.png" alt="image"></li>
-                                        <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                                        <li><span class="mdtxt d-center">8+</span></li>
-                                    </ul>
-                                </div>
-                                <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
-                                    <button class="mdtxt">4 Comments</button>
-                                    <button class="mdtxt">1 Shares</button>
-                                </div>
-                            </div>
-                            <div
-                                class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> favorite </i>
-                                    Like
-                                </button>
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> chat </i>
-                                    Comment
-                                </button>
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> share </i>
-                                    Share
-                                </button>
-                            </div>
-                            <form action="#">
-                                <div class="d-flex mt-5 gap-3">
-                                    <div class="profile-box d-none d-xxl-block">
-                                        <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un"
-                                                alt="icon"></a>
-                                    </div>
-                                    <div class="form-content input-area py-1 d-flex gap-2 align-items-center w-100">
-                                        <input placeholder="Write a comment..">
-                                        <div class="file-input d-flex gap-1 gap-md-2">
-                                            <div class="file-upload">
-                                                <label class="file">
-                                                    <input type="file">
-                                                    <span class="file-custom border-0 d-grid text-center">
-                                                        <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                            gif_box </span>
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <div class="file-upload">
-                                                <label class="file">
-                                                    <input type="file">
-                                                    <span class="file-custom border-0 d-grid text-center">
-                                                        <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                            perm_media </span>
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <span class="mood-area">
-                                                <span class="material-symbols-outlined mat-icon m-0 xxltxt"> mood
-                                                </span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div class="btn-area d-flex">
-                                        <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                            <i class="material-symbols-outlined mat-icon m-0 fs-xxl"> near_me </i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                            <div class="comments-area mt-5">
-                                <div class="single-comment-area ms-1 ms-xxl-15">
-                                    <div class="parent-comment d-flex gap-2 gap-sm-4">
-                                        <div class="avatar-item d-center align-items-baseline">
-                                            <img class="avatar-img max-un" src="assets/images/avatar-3.png"
-                                                alt="avatar">
-                                        </div>
-                                        <div class="info-item active">
-                                            <div
-                                                class="top-area px-4 py-3 d-flex gap-3 align-items-start justify-content-between">
-                                                <div class="title-area">
-                                                    <h6 class="m-0 mb-3"><a href="public-profile-post.html">Lori
-                                                            Cortez</a></h6>
-                                                    <p class="mdtxt">The only way to solve the problem is to code for
-                                                        the hardware directly</p>
-                                                </div>
-                                                <div class="btn-group dropend cus-dropdown">
-                                                    <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
-                                                        aria-expanded="false">
-                                                        <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                                    </button>
-                                                    <ul class="dropdown-menu p-4 pt-2">
-                                                        <li>
-                                                            <a class="droplist d-flex align-items-center gap-2"
-                                                                href="#">
-                                                                <i class="material-symbols-outlined mat-icon">
-                                                                    hide_source </i>
-                                                                <span>Hide Comments</span>
-                                                            </a>
-                                                        </li>
-                                                        <li>
-                                                            <a class="droplist d-flex align-items-center gap-2"
-                                                                href="#">
-                                                                <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                                <span>Report Comments</span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            <ul class="like-share d-flex gap-6 mt-2">
-                                                <li class="d-center">
-                                                    <button class="mdtxt">Like</button>
+                                        <div class="btn-group cus-dropdown" *ngIf="myself">
+                                            <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
+                                                aria-expanded="false">
+                                                <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
+                                            </button>
+                                            <ul class="dropdown-menu p-4 pt-2">
+                                                <li>
+                                                    <a class="droplist d-flex align-items-center gap-2" href="#">
+                                                        <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
+                                                        <span>Sửa</span>
+                                                    </a>
                                                 </li>
-                                                <li class="d-center flex-column">
-                                                    <button class="mdtxt reply-btn">Reply</button>
-                                                </li>
-                                                <li class="d-center">
-                                                    <button class="mdtxt">Share</button>
+
+                                                <li>
+                                                    <a class="droplist d-flex align-items-center gap-2" href="#">
+                                                        <i class="material-symbols-outlined mat-icon"> hide_source </i>
+                                                        <span>Xóa</span>
+                                                    </a>
                                                 </li>
                                             </ul>
-                                            <form action="#" class="comment-form">
-                                                <div class="d-flex gap-3">
-                                                    <input placeholder="Write a comment.." class="py-3">
-                                                    <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                                        <i class="material-symbols-outlined mat-icon m-0 fs-xxl">
-                                                            near_me </i>
-                                                    </button>
-                                                </div>
-                                            </form>
                                         </div>
                                     </div>
-                                    <div
-                                        class="sibling-comment comment-item-nested single-comment-area mt-7 ms-13 ms-sm-15">
-                                        <div class="d-flex gap-2 gap-sm-4 align-items-baseline">
-                                            <div class="avatar-item">
-                                                <img class="avatar-img max-un" src="assets/images/avatar-4.png"
-                                                    alt="avatar">
-                                            </div>
-                                            <div class="info-item">
-                                                <div
-                                                    class="top-area px-4 py-3 d-flex gap-3 align-items-start justify-content-between">
-                                                    <div class="title-area">
-                                                        <h6 class="m-0 mb-3"><a
-                                                                href="public-profile-post.html">Alexa</a></h6>
-                                                        <p class="mdtxt">The only way to solve the</p>
-                                                    </div>
-                                                    <div class="btn-group dropend cus-dropdown">
-                                                        <button type="button" class="dropdown-btn"
-                                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz
-                                                            </i>
-                                                        </button>
-                                                        <ul class="dropdown-menu p-4 pt-2">
-                                                            <li>
-                                                                <a class="droplist d-flex align-items-center gap-2"
-                                                                    href="#">
-                                                                    <i class="material-symbols-outlined mat-icon">
-                                                                        hide_source </i>
-                                                                    <span>Hide Comments</span>
-                                                                </a>
-                                                            </li>
-                                                            <li>
-                                                                <a class="droplist d-flex align-items-center gap-2"
-                                                                    href="#">
-                                                                    <i class="material-symbols-outlined mat-icon"> flag
-                                                                    </i>
-                                                                    <span>Report Comments</span>
-                                                                </a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                                <ul class="like-share d-flex gap-6 mt-2">
-                                                    <li class="d-center">
-                                                        <button class="mdtxt">Like</button>
-                                                    </li>
-                                                    <li class="d-center flex-column">
-                                                        <button class="mdtxt reply-btn">Reply</button>
-                                                    </li>
-                                                    <li class="d-center">
-                                                        <button class="mdtxt">Share</button>
-                                                    </li>
-                                                </ul>
-                                                <form action="#" class="comment-form">
-                                                    <div class="d-flex gap-3">
-                                                        <input placeholder="Write a comment.." class="py-3">
-                                                        <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                                            <i class="material-symbols-outlined mat-icon m-0 fs-xxl">
-                                                                near_me </i>
-                                                        </button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
+                                    <div class="py-4">
+                                        <p class="description">{{item.content}}</p>
                                     </div>
-                                    <div class="single-comment-area comment-item-nested mt-7 ms-13 ms-sm-15">
-                                        <div class="d-flex gap-2 gap-sm-4 align-items-baseline">
-                                            <div class="avatar-item">
-                                                <img class="avatar-img max-un" src="assets/images/avatar-7.png"
-                                                    alt="avatar">
-                                            </div>
-                                            <div class="info-item">
-                                                <div
-                                                    class="top-area px-4 py-3 d-flex gap-3 align-items-start justify-content-between">
-                                                    <div class="title-area">
-                                                        <h6 class="m-0 mb-3"><a
-                                                                href="public-profile-post.html">Haplika</a></h6>
-                                                        <p class="mdtxt">The only way to solve the</p>
-                                                    </div>
-                                                    <div class="btn-group dropend cus-dropdown">
-                                                        <button type="button" class="dropdown-btn"
-                                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz
-                                                            </i>
-                                                        </button>
-                                                        <ul class="dropdown-menu p-4 pt-2">
-                                                            <li>
-                                                                <a class="droplist d-flex align-items-center gap-2"
-                                                                    href="#">
-                                                                    <i class="material-symbols-outlined mat-icon">
-                                                                        hide_source </i>
-                                                                    <span>Hide Comments</span>
-                                                                </a>
-                                                            </li>
-                                                            <li>
-                                                                <a class="droplist d-flex align-items-center gap-2"
-                                                                    href="#">
-                                                                    <i class="material-symbols-outlined mat-icon"> flag
-                                                                    </i>
-                                                                    <span>Report Comments</span>
-                                                                </a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                                <ul class="like-share d-flex gap-6 mt-2">
-                                                    <li class="d-center">
-                                                        <button class="mdtxt">Like</button>
-                                                    </li>
-                                                    <li class="d-center flex-column">
-                                                        <button class="mdtxt reply-btn">Reply</button>
-                                                    </li>
-                                                    <li class="d-center">
-                                                        <button class="mdtxt">Share</button>
-                                                    </li>
-                                                </ul>
-                                                <form action="#" class="comment-form">
-                                                    <div class="d-flex gap-3">
-                                                        <input placeholder="Write a comment.." class="py-3">
-                                                        <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                                            <i class="material-symbols-outlined mat-icon m-0 fs-xxl">
-                                                                near_me </i>
-                                                        </button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
+                                    <div class="post-img" *ngIf="item.img">
+                                        <img [src]="'data:image/jpg;base64,' + item.img" class="w-100" alt="image">
                                     </div>
                                 </div>
-                            </div>
-                            <div class="comments-area mt-5">
-                                <div class="single-comment-area ms-1 ms-xxl-15">
-                                    <div class="d-flex gap-4">
-                                        <div class="avatar-item d-center align-items-baseline">
-                                            <img class="avatar-img max-un" src="assets/images/avatar-3.png"
-                                                alt="avatar">
-                                        </div>
-                                        <div class="info-item w-100">
-                                            <div
-                                                class="top-area px-4 py-3 d-flex gap-3 align-items-start justify-content-between">
-                                                <div class="title-area">
-                                                    <h6 class="m-0 mb-3"><a href="public-profile-post.html">Marlio</a>
-                                                    </h6>
-                                                    <div class="post-img">
-                                                        <img src="assets/images/icon/emoji-love-2.png" alt="icon">
-                                                    </div>
-                                                </div>
-                                                <div class="btn-group dropend cus-dropdown">
-                                                    <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
-                                                        aria-expanded="false">
-                                                        <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                                    </button>
-                                                    <ul class="dropdown-menu p-4 pt-2">
-                                                        <li>
-                                                            <a class="droplist d-flex align-items-center gap-2"
-                                                                href="#">
-                                                                <i class="material-symbols-outlined mat-icon">
-                                                                    hide_source </i>
-                                                                <span>Hide Comments</span>
-                                                            </a>
-                                                        </li>
-                                                        <li>
-                                                            <a class="droplist d-flex align-items-center gap-2"
-                                                                href="#">
-                                                                <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                                <span>Report Comments</span>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            <ul class="like-share d-flex gap-6 mt-2">
-                                                <li class="d-center">
-                                                    <button class="mdtxt">Like</button>
-                                                </li>
-                                                <li class="d-center flex-column">
-                                                    <button class="mdtxt reply-btn">Reply</button>
-                                                </li>
-                                                <li class="d-center">
-                                                    <button class="mdtxt">Share</button>
-                                                </li>
-                                            </ul>
-                                            <form action="#" class="comment-form">
-                                                <div class="d-flex gap-3">
-                                                    <input placeholder="Write a comment.." class="py-3">
-                                                    <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                                        <i class="material-symbols-outlined mat-icon m-0 fs-xxl">
-                                                            near_me </i>
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="post-single-box p-3 p-sm-5">
-                            <div class="top-area pb-5">
-                                <div class="profile-area d-center justify-content-between">
-                                    <div class="avatar-item d-flex gap-3 align-items-center">
-                                        <div class="avatar position-relative">
-                                            <img class="avatar-img max-un" src="assets/images/avatar-1.png"
-                                                alt="avatar">
-                                        </div>
-                                        <div class="info-area">
-                                            <h6 class="m-0"><a href="public-profile-post.html">Lori Cortez</a></h6>
-                                            <span class="mdtxt status">Active</span>
-                                        </div>
-                                    </div>
-                                    <div class="btn-group cus-dropdown">
-                                        <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
-                                            aria-expanded="false">
-                                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                        </button>
-                                        <ul class="dropdown-menu p-4 pt-2">
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
-                                                    <span>Saved Post</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> person_remove </i>
-                                                    <span>Unfollow</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                    <span>Hide Post</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> lock </i>
-                                                    <span>Block</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                    <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                    <span>Report Post</span>
-                                                </a>
-                                            </li>
+                                <div class="total-react-share pb-4 d-center gap-2 flex-wrap justify-content-between">
+                                    <div class="friends-list d-flex gap-3 align-items-center text-center">
+                                        <ul class="d-flex align-items-center justify-content-center">
+                                            <li><img src="assets/images/avatar-2.png" alt="image"></li>
+                                            <li><img src="assets/images/avatar-3.png" alt="image"></li>
+                                            <li><img src="assets/images/avatar-4.png" alt="image"></li>
+                                            <li><span class="mdtxt d-center">8+</span></li>
                                         </ul>
                                     </div>
-                                </div>
-                                <div class="py-4">
-                                    <p class="description">I created Roughly plugin to sketch crafted hand-drawn
-                                        elements which can be used to any usage (diagrams/flows/decoration/etc)</p>
-                                </div>
-                                <div class="post-img">
-                                    <img src="assets/images/post-img-1.png" class="w-100" alt="image">
-                                </div>
-                            </div>
-                            <div class="total-react-share pb-4 d-center gap-2 flex-wrap justify-content-between">
-                                <div class="friends-list d-flex gap-3 align-items-center text-center">
-                                    <ul class="d-flex align-items-center justify-content-center">
-                                        <li><img src="assets/images/avatar-2.png" alt="image"></li>
-                                        <li><img src="assets/images/avatar-3.png" alt="image"></li>
-                                        <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                                        <li><span class="mdtxt d-center">8+</span></li>
-                                    </ul>
-                                </div>
-                                <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
-                                    <button class="mdtxt">4 Comments</button>
-                                    <button class="mdtxt">1 Shares</button>
-                                </div>
-                            </div>
-                            <div
-                                class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> favorite </i>
-                                    Like
-                                </button>
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> chat </i>
-                                    Comment
-                                </button>
-                                <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                    <i class="material-symbols-outlined mat-icon"> share </i>
-                                    Share
-                                </button>
-                            </div>
-                            <form action="#">
-                                <div class="d-flex mt-5 gap-3">
-                                    <div class="profile-box d-none d-xxl-block">
-                                        <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un"
-                                                alt="icon"></a>
+                                    <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
+                                        <button class="mdtxt">4 Comments</button>
+                                        <button class="mdtxt">1 Shares</button>
                                     </div>
-                                    <div class="form-content input-area py-1 d-flex gap-2 align-items-center w-100">
-                                        <input placeholder="Write a comment..">
-                                        <div class="file-input d-flex gap-1 gap-md-2">
-                                            <div class="file-upload">
-                                                <label class="file">
-                                                    <input type="file">
-                                                    <span class="file-custom border-0 d-grid text-center">
-                                                        <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                            gif_box </span>
+                                </div>
+                                <div
+                                    class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
+                                    <button class="d-center gap-1 gap-sm-2 mdtxt">
+                                        <i class="material-symbols-outlined mat-icon"> favorite </i>
+                                        Like
+                                    </button>
+                                    <button class="d-center gap-1 gap-sm-2 mdtxt">
+                                        <i class="material-symbols-outlined mat-icon"> chat </i>
+                                        Comment
+                                    </button>
+                                    <button class="d-center gap-1 gap-sm-2 mdtxt">
+                                        <i class="material-symbols-outlined mat-icon"> share </i>
+                                        Share
+                                    </button>
+                                </div>
+                                <form action="#">
+                                    <div class="d-flex mt-5 gap-3">
+                                        <div class="profile-box d-none d-xxl-block">
+                                            <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un"
+                                                    alt="icon"></a>
+                                        </div>
+                                        <div class="form-content input-area py-1 d-flex gap-2 align-items-center w-100">
+                                            <input placeholder="Write a comment..">
+                                            <div class="file-input d-flex gap-1 gap-md-2">
+                                                <div class="file-upload">
+                                                    <label class="file">
+                                                        <input type="file">
+                                                        <span class="file-custom border-0 d-grid text-center">
+                                                            <span class="material-symbols-outlined mat-icon m-0 xxltxt">
+                                                                gif_box </span>
+                                                        </span>
+                                                    </label>
+                                                </div>
+                                                <div class="file-upload">
+                                                    <label class="file">
+                                                        <input type="file">
+                                                        <span class="file-custom border-0 d-grid text-center">
+                                                            <span class="material-symbols-outlined mat-icon m-0 xxltxt">
+                                                                perm_media </span>
+                                                        </span>
+                                                    </label>
+                                                </div>
+                                                <span class="mood-area">
+                                                    <span class="material-symbols-outlined mat-icon m-0 xxltxt"> mood
                                                     </span>
-                                                </label>
-                                            </div>
-                                            <div class="file-upload">
-                                                <label class="file">
-                                                    <input type="file">
-                                                    <span class="file-custom border-0 d-grid text-center">
-                                                        <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                            perm_media </span>
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <span class="mood-area">
-                                                <span class="material-symbols-outlined mat-icon m-0 xxltxt"> mood
                                                 </span>
-                                            </span>
+                                            </div>
+                                        </div>
+                                        <div class="btn-area d-flex">
+                                            <button class="cmn-btn px-2 px-sm-5 px-lg-6">
+                                                <i class="material-symbols-outlined mat-icon m-0 fs-xxl"> near_me </i>
+                                            </button>
                                         </div>
                                     </div>
-                                    <div class="btn-area d-flex">
-                                        <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                            <i class="material-symbols-outlined mat-icon m-0 fs-xxl"> near_me </i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>

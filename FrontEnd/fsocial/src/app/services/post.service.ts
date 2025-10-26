@@ -26,7 +26,7 @@ export class PostService {
 
   //  Xóa bài đăng
   deletePost(id: number): Observable<any> {
-    return this.http.delete(POST_API + id);
+    return this.http.delete(POST_API+'delete/' + id,httpOptions);
   }
 
   //  Tìm kiếm bài đăng theo keyword
@@ -54,7 +54,7 @@ export class PostService {
     return this.http.get(POST_API + `feed/${accountId}`);
   }
 
-  getFeedgetFeedId(idP: number): Observable<any> {
+  getPostId(idP: number): Observable<any> {
     return this.http.get(POST_API + `get/${idP}`);
   }
 
