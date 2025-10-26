@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { StorangeService } from '../../../services/storange.service';
 import { ChatService } from '../../../services/chat.service';
 import { NotificationService } from '../../../services/notification.service';
@@ -9,6 +9,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RelationshipService } from '../../../services/relationship.service';
 import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { PostService } from '../../../services/post.service';
 
 @Component({
   selector: 'app-eventdetail',
@@ -29,6 +30,7 @@ export class EventdetailComponent implements OnInit {
     private relationshipService: RelationshipService,
     private notificationCallApiService: NotificationCallApiService,
     private sanitizer: DomSanitizer,
+    private postService: PostService
   ) {
 
   }
@@ -36,10 +38,13 @@ export class EventdetailComponent implements OnInit {
   id: number = 0;
   mapUrl: SafeResourceUrl = '';
 
+  idUS:number=0;
+
   ngOnInit(): void {
     this.id = this.route.snapshot.params['id'];
     this.getPageById();
-    
+
+    this.idUS=this.storageService.getUser().id;
 
   }
 
@@ -61,11 +66,120 @@ export class EventdetailComponent implements OnInit {
           this.getMapUrl(this.registerFormF.address);
         }
 
+        this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+
       }, error: err => {
         console.log(err);
       }
     })
   }
+
+  createPost() {
+
+    const formData = new FormData();
+    formData.append('title', this.registerForm.title || '');
+    formData.append('content', this.registerForm.content || '');
+    formData.append('pageId', this.id.toString());
+    formData.append('acountId', this.storageService.getUser().id.toString());
+    formData.append('topicId', this.registerForm.topicId);
+    formData.append('type', this.registerForm.type || 'POST');
+    formData.append('regime', this.registerForm.regime || 'PUBLIC');
+    if (this.registerForm.img) {
+      formData.append('img', this.registerForm.img);
+    }
+
+    const formObj: any = {};
+    formData.forEach((value, key) => {
+      formObj[key] = value;
+    });
+    console.log(formObj);
+
+    this.postService.createPost(formData).subscribe({
+      next: (res) => {
+        this.message = ' Tạo bài đăng thành công!';
+        this.posts.unshift(res);
+        console.log('Tạo bài đăng:', res);
+        this.displayForm = false;
+        this.isShowing = false;
+        this.notificationService.success(`Đăng bài thành công`);
+        this.resetForm();
+        this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+      },
+      error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    });
+  }
+
+  resetForm() {
+    this.registerForm = {
+      id: null,
+      title: null,
+      content: null,
+      img: null,
+      // pageId: null,
+      // acountId: null,
+      topicId: 0,
+      type: 'POST',
+      regime: 'PUBLIC'
+    };
+    this.previewUrl = null;
+    this.fileInput.nativeElement.value = '';
+  }
+
+  previewUrl: string | ArrayBuffer | null = null;
+  
+    onFileSelected(event: any) {
+      const file = event.target.files[0];
+      if (file) {
+        this.registerForm.img = file; // lưu vào form để gửi về backend
+  
+        // Tạo preview bằng FileReader
+        const reader = new FileReader();
+        reader.onload = e => this.previewUrl = reader.result;
+        reader.readAsDataURL(file);
+      }
+    }
+  
+    @ViewChild('fileInput') fileInput!: ElementRef;
+    changeImage() {
+      // khi click ảnh, kích hoạt input ẩn để chọn lại
+      this.fileInput.nativeElement.click();
+    }
+
+  getPostsByPageAndAccount(pageId: number, accountId: number) {
+    this.postService.getPostsByPageAndAccount(pageId, accountId).subscribe({
+      next: (res) => {
+        this.posts = res;
+        console.log(res);
+      },
+      error: (err) => {
+        console.log(err)
+      }
+    });
+  }
+
+  activePostId: number | null = null;
+
+  displayForm: boolean = false;
+
+  isShowing = false;
+
+  showForm() {
+    this.displayForm = true;
+    requestAnimationFrame(() => {
+      this.isShowing = true;
+    });
+  }
+
+  closeForm() {
+    this.isShowing = false;
+    setTimeout(() => {
+      this.displayForm = false;
+    }, 300);
+  }
+
 
   daysLeftText: string = '';
 
@@ -97,7 +211,7 @@ export class EventdetailComponent implements OnInit {
   }
 
   relationship = ''
-  idre='';
+  idre = '';
   getRelationship() {
     this.relationshipService.get(this.storageService.getUser().id, this.id).subscribe({
       next: res => {
@@ -112,7 +226,7 @@ export class EventdetailComponent implements OnInit {
   }
 
   joinEvent() {
-    this.relationshipService.createv(this.storageService.getUser().id,this.id,'THAM_GIA_EVENT').subscribe({
+    this.relationshipService.createv(this.storageService.getUser().id, this.id, 'THAM_GIA_EVENT').subscribe({
       next: res => {
         this.notificationService.success('Đã tham gia');
         console.log(res);
@@ -135,4 +249,44 @@ export class EventdetailComponent implements OnInit {
     })
   }
 
+  isFavorite: boolean = false;
+  showComment: boolean = false;
+  listPage: any;
+  countRequest = 0;
+
+  registerForm: any = {
+    id: null,
+    title: null,
+    content: null,
+    img: null,
+    pageId: null,
+    acountId: null,
+    topicId: 0,
+    type: 'POST',
+    regime: 'PUBLIC'
+  };
+
+  posts: any[] = [];
+  message: string = '';
+
+  getTimeAgo(date: string | Date): string {
+    const now = new Date();
+    const time = new Date(date);
+    const diffMs = now.getTime() - time.getTime();
+
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (seconds < 60) return 'Vừa xong';
+    if (minutes < 60) return `${minutes} phút trước`;
+    if (hours < 24) return `${hours} giờ trước`;
+    if (days === 1) return 'Hôm qua';
+    if (days < 7) return `${days} ngày trước`;
+
+    // Nếu quá lâu thì trả về định dạng ngày/tháng
+    return time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  }
+  
 }

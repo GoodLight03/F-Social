@@ -1,13 +1,15 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { StorangeService } from './../../../services/storange.service';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { PageService } from '../../../services/page.service';
-import { StorangeService } from '../../../services/storange.service';
 import { RelationshipService } from '../../../services/relationship.service';
 import { NotificationService } from '../../../services/notification.service';
 import { CommunitiService } from '../../../services/communiti.service';
 import { Conversation } from '../../../models/conversation';
 import { ShareDataService } from '../../../services/share-data.service';
 import { User } from '../../../models/user';
+import { PostService } from '../../../services/post.service';
+import { Users } from '../../../models/users';
 
 @Component({
   selector: 'app-feed',
@@ -22,9 +24,24 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
   contacts: any = [];
   conversations: Conversation[] = [];
   chatConversation!: Conversation;
-  user!: User;
+  user!: Users;
   listPage: any;
   countRequest = 0;
+
+  registerForm: any = {
+    id: null,
+    title: null,
+    content: null,
+    img: null,
+    pageId: null,
+    acountId: null,
+    topicId: 0,
+    type: 'POST',
+    regime: 'PUBLIC'
+  };
+
+  posts: any[] = [];
+  message: string = '';
 
   constructor(private router: Router,
     private pageservice: PageService,
@@ -32,7 +49,8 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     private relationshipService: RelationshipService,
     private notificationService: NotificationService,
     private communitiService: CommunitiService,
-    private shareData: ShareDataService
+    private shareData: ShareDataService,
+    private postService: PostService
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -44,12 +62,16 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
       }
     });
   }
+  idUS:number=0;
   ngOnInit(): void {
     this.user = this.storageService.getUser();
     this.getPage();
     // setInterval(() => {
     //   this.getPage();
     // }, 1000);
+    this.idUS=this.storageService.getUser().id;
+
+    this.getPageById();
 
     this.communitiService.logout();
 
@@ -90,30 +112,6 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     }
   }
 
-  submitPost() {
-    console.log('Đăng bài:', this.content);
-    this.visibleGoLive = false;
-  }
-
-
-  toggleFavorite() {
-    this.isFavorite = !this.isFavorite;
-  }
-
-  openGoLive() {
-    this.visibleGoLive = true;
-  }
-
-  goLive() {
-    // Xử lý khi nhấn Go Live
-    console.log('Going live...');
-    this.visibleGoLive = false;
-  }
-  posts = [
-    { id: 1, title: 'Bài viết 1', content: 'Nội dung bài viết 1' },
-    { id: 2, title: 'Bài viết 2', content: 'Nội dung bài viết 2' },
-    { id: 3, title: 'Bài viết 3', content: 'Nội dung bài viết 3' }
-  ];
 
   // ID của bài viết đang hiển thị comment
   activePostId: number | null = null;
@@ -136,15 +134,6 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     }, 300);
   }
 
-
-  toggleComment(postId: number) {
-
-    this.activePostId = this.activePostId === postId ? null : postId;
-  }
-
-  active() {
-    this.activePostId = 1;
-  }
 
   getPage() {
     this.pageservice.getPagesByAccountTypeRequest(this.storageService.getUser().id, 'CHO_KET_BAN').subscribe({
@@ -195,4 +184,223 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     //this.router.navigate(['/mychat']);
   }
 
+  idPg=0;
+  getPageById() {
+    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+        this.registerForm.pageId = res.id;
+        this.idPg=res.id;
+        this.getFeedPosts(this.storageService.getUser().id);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  createPost() {
+
+    const formData = new FormData();
+    formData.append('title', this.registerForm.title || '');
+    formData.append('content', this.registerForm.content || '');
+    formData.append('pageId', this.idPg.toString());
+    formData.append('acountId', this.storageService.getUser().id.toString());
+    formData.append('topicId', this.registerForm.topicId);
+    formData.append('type', this.registerForm.type || 'POST');
+    formData.append('regime', this.registerForm.regime || 'PUBLIC');
+    if (this.registerForm.img) {
+      formData.append('img', this.registerForm.img);
+    }
+
+    const formObj: any = {};
+    formData.forEach((value, key) => {
+      formObj[key] = value;
+    });
+    console.log(formObj);
+
+    this.postService.createPost(formData).subscribe({
+      next: (res) => {
+        this.message = ' Tạo bài đăng thành công!';
+       this.getFeedPosts(this.storageService.getUser().id);
+        console.log('Tạo bài đăng:', res);
+         this.displayForm = false;
+         this.isShowing = false;
+         this.notificationService.success(`Đăng bài thành công`);
+         this.resetForm();
+      },
+      error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    });
+  }
+
+  //  Cập nhật bài đăng
+  updatePost() {
+    const formData = new FormData();
+    formData.append('title', this.registerForm.title || '');
+    formData.append('content', this.registerForm.content || '');
+    formData.append('pageId', this.registerForm.pageId);
+    formData.append('acountId', this.registerForm.acountId);
+    formData.append('topicId', this.registerForm.topicId);
+    formData.append('type', this.registerForm.type || 'POST');
+    formData.append('regime', this.registerForm.regime || 'PUBLIC');
+    if (this.registerForm.img) {
+      formData.append('img', this.registerForm.img);
+    }
+
+    this.postService.updatePost(this.registerForm.id, formData).subscribe({
+      next: (res) => {
+        this.message = ' Cập nhật bài đăng thành công!';
+        console.log('Cập nhật:', res);
+      },
+      error: (err) => {
+        console.error(err);
+        this.message = ' Lỗi khi cập nhật!';
+      }
+    });
+  }
+
+  //  Xóa bài đăng
+  deletePost(id: number) {
+    if (confirm('Bạn có chắc muốn xóa bài đăng này không?')) {
+      this.postService.deletePost(id).subscribe({
+        next: (res) => {
+          this.message = ' ' + res;
+          this.posts = this.posts.filter(p => p.id !== id);
+        },
+        error: (err) => {
+          console.error(err);
+          this.message = ' Lỗi khi xóa bài đăng!';
+        }
+      });
+    }
+  }
+
+  //  Tìm kiếm bài đăng
+  searchPost(keyword: string) {
+    this.postService.searchPost(keyword).subscribe({
+      next: (data) => {
+        this.posts = data;
+        console.log('Kết quả tìm kiếm:', data);
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  //  Duyệt bài đăng
+  approvePost(id: number) {
+    this.postService.approvePost(id).subscribe({
+      next: (res) => {
+        this.message = 'Duyệt bài đăng thành công!';
+        console.log(res);
+      },
+      error: (err) => {
+        console.error(err);
+        this.message = 'Lỗi khi duyệt bài đăng!';
+      }
+    });
+  }
+
+  //  Lấy danh sách bài chờ duyệt
+  getPendingPosts() {
+    this.postService.getPendingPosts().subscribe({
+      next: (data) => {
+        this.posts = data;
+        console.log('Danh sách chờ duyệt:', data);
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  //  Lấy bài đăng theo page + account
+  getPostsByPageAndAccount(pageId: number, accountId: number) {
+    this.postService.getPostsByPageAndAccount(pageId, accountId).subscribe({
+      next: (data) => {
+        this.posts = data;
+        console.log('Bài đăng của trang:', data);
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  //  Lấy feed cho account
+  getFeedPosts(accountId: number) {
+    this.postService.getFeedPosts(accountId).subscribe({
+      next: (data) => {
+        this.posts = data;
+        console.log('Feed:', data);
+      },
+      error: (err) => {
+        console.error(err);
+        this.message = 'Không thể tải feed!';
+      }
+    });
+  }
+
+  // Khi chọn ảnh (input type="file")
+  onImageSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.registerForm.img = file;
+    }
+  }
+
+  //  Reset form
+  resetForm() {
+    this.registerForm = {
+      id: null,
+      title: null,
+      content: null,
+      img: null,
+      // pageId: null,
+      // acountId: null,
+      topicId: 0,
+      type: 'POST',
+      regime: 'PUBLIC'
+    };
+
+    this.previewUrl = null;                    
+    this.fileInput.nativeElement.value = '';  
+  }
+
+  previewUrl: string | ArrayBuffer | null = null;
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.registerForm.img = file; // lưu vào form để gửi về backend
+
+      // Tạo preview bằng FileReader
+      const reader = new FileReader();
+      reader.onload = e => this.previewUrl = reader.result;
+      reader.readAsDataURL(file);
+    }
+  }
+
+  @ViewChild('fileInput') fileInput!: ElementRef;
+  changeImage() {
+    // khi click ảnh, kích hoạt input ẩn để chọn lại
+    this.fileInput.nativeElement.click();
+  }
+
+  getTimeAgo(date: string | Date): string {
+    const now = new Date();
+    const time = new Date(date);
+    const diffMs = now.getTime() - time.getTime();
+
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (seconds < 60) return 'Vừa xong';
+    if (minutes < 60) return `${minutes} phút trước`;
+    if (hours < 24) return `${hours} giờ trước`;
+    if (days === 1) return 'Hôm qua';
+    if (days < 7) return `${days} ngày trước`;
+
+    // Nếu quá lâu thì trả về định dạng ngày/tháng
+    return time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  }
 }

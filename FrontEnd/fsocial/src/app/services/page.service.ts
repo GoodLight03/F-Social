@@ -144,4 +144,8 @@ export class PageService {
     return this.http.get(PAGE_API + 'member/' + id + '/' + type, httpOptions);
   }
 
+   profile(id: number): Observable<any> {
+    return this.http.get(PAGE_API + 'profile/' + id, httpOptions);
+  }
+
 }

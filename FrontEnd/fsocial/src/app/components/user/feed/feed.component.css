@@ -4,3 +4,24 @@
   background: #2196f3;
   border-radius: 50%;
 }
+
+.file-upload {
+  position: relative;
+  margin-top: 1rem;
+}
+
+.file-custom {
+  border: 2px dashed #ccc;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* .file-custom:hover {
+  border-color: #888;
+  background-color: #f8f9fa;
+} */
+
+.preview img {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
