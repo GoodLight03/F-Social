@@ -25,5 +25,5 @@ public interface PostService {
 
     List<PostDTO> getPostsToFeed(Long acountId);
 
-    Post getPostById(Long id);
+    PostDTO getPostById(Long id);
 }

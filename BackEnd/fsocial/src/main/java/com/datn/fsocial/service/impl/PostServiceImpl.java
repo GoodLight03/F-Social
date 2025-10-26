@@ -64,14 +64,19 @@ public class PostServiceImpl implements PostService {
         Page page = pageRepository.findById(post.getPage().getId())
                 .orElseThrow(() -> new BadRequestException("Page not found with ID: " + post.getPage().getId()));
 
-        String pageType = page.getType() != null ? page.getType().toUpperCase() : "";
-        String pageRegime = page.getRegime() != null ? page.getRegime().toUpperCase() : "";
+        String pageType = page.getType();
+        String pageRegime = page.getRegime();
 
         // Thiết lập trạng thái (status)
         switch (pageType) {
             case "GROUP":
                 if ("PRIVATE".equals(pageRegime)) {
-                    post.setStatus("CHO_DUYET");
+                    if (post.getAcount().getId() == page.getAcount().getId()) {
+                        post.setStatus("DUYET");
+                    } else {
+                        post.setStatus("CHO_DUYET");
+                    }
+
                 } else if ("PUBLIC".equals(pageRegime)) {
                     post.setStatus("DUYET");
                 }
@@ -286,62 +291,63 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public List<PostDTO> getPostsByPageAndAccount(Long pageId, Long accountId) {
-        Page page = pageRepository.findById(pageId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy Trang với ID: " + pageId));
-
-        String pageType = page.getType();
-        String pageRegime = page.getRegime() != null ? page.getRegime().toUpperCase() : "PUBLIC";
-
         List<Post> posts = List.of();
-
-        // Lấy Page PROFILE của người xem
-        Page myProfilePage = pageRepository.findAll().stream()
-                .filter(p -> Objects.equals(p.getAcount().getId(), accountId) && "PROFILE".equals(p.getType()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy trang PROFILE của account"));
-
-        // Chỉ khi người xem không phải chủ trang
-        String relationDone = "NONE";
-        if (!Objects.equals(page.getAcount().getId(), accountId)) {
-            Optional<Relationship> relationType = relationRepository.findRelationBetween(
-                    accountId, // người xem
-                    pageId, // page đang xem
-                    page.getAcount().getId(), // chủ trang
-                    myProfilePage.getId() // profile của người xem
-            );
-            relationDone = relationType.map(Relationship::getType).orElse("NONE");
-        }
-        relationDone=relationService.getrelation(accountId, pageId).getType();
-
-        log.info(relationDone + " - " + pageType);
-        if (Objects.equals(page.getAcount().getId(), accountId)) {
-            // Chủ trang xem tất cả
-            posts = postRepository.findAllByPage(pageId);
-        } else if ("PROFILE".equals(pageType)) {
-            // Trang cá nhân của người khác
-            if ("BAN_BE".equals(relationDone) || "THEO_DOI".equals(relationDone)) {
-                posts = postRepository.findPublicAndFriendPosts(pageId);
-            } else {
-                posts = postRepository.findPublicPosts(pageId);
-            }
-        } else if ("GROUP".equals(pageType)) {
-            if ("PUBLIC".equals(pageRegime)) {
-                posts = postRepository.findApprovedPublicPosts(pageId);
-            } else if ("PRIVATE".equals(pageRegime) && "THANH_VIEN_GROUP".equalsIgnoreCase(relationDone)) {
-                posts = postRepository.findApprovedPublicPosts(pageId);
-            } else {
-                posts = postRepository.findAllByPage(pageId);
-            }
-        } else if ("PAGE".equals(pageType)) {
-            if ("THEO_DOI_PAGE".equals(relationDone)) {
-                posts = postRepository.findPublicPosts(pageId);
-            } else {
-                posts = postRepository.findAllByPage(pageId);
-            }
-        } else if ("EVENT".equals(pageType)) {
+        if (accountRepository.findById(accountId).get().getRole().equals("ROLE_SCHOOL")) {
             posts = postRepository.findAllByPage(pageId);
         } else {
-            throw new BadRequestException("Loại trang không hợp lệ: " + pageType);
+            Page page = pageRepository.findById(pageId)
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy Trang với ID: " + pageId));
+
+            String pageType = page.getType();
+            String pageRegime = page.getRegime();
+
+            // Lấy Page PROFILE của người xem
+            Page myProfilePage = pageRepository.findAll().stream()
+                    .filter(p -> Objects.equals(p.getAcount().getId(), accountId) && "PROFILE".equals(p.getType()))
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy trang PROFILE của account"));
+
+            // Chỉ khi người xem không phải chủ trang
+            String relationDone = "NONE";
+            if (!Objects.equals(page.getAcount().getId(), accountId)) {
+                Optional<Relationship> relationType = relationRepository.findRelationBetween(
+                        accountId, // người xem
+                        pageId, // page đang xem
+                        page.getAcount().getId(), // chủ trang
+                        myProfilePage.getId() // profile của người xem
+                );
+                relationDone = relationType.map(Relationship::getType).orElse("NONE");
+            }
+            relationDone = relationService.getrelation(accountId, pageId).getType();
+
+            log.info(relationDone + " - " + pageType);
+            if (Objects.equals(page.getAcount().getId(), accountId)) {
+                // Chủ trang xem tất cả
+                posts = postRepository.findAllByPage(pageId);
+            } else if ("PROFILE".equals(pageType)) {
+                // Trang cá nhân của người khác
+                if ("BAN_BE".equals(relationDone) || "THEO_DOI".equals(relationDone)) {
+                    posts = postRepository.findPublicAndFriendPosts(pageId);
+                } else {
+                    posts = postRepository.findPublicPosts(pageId);
+                }
+            } else if ("GROUP".equals(pageType)) {
+                if ("THANH_VIEN_NHOM".equals(relationDone)) {
+                    posts = postRepository.findApprovedPublicPosts(pageId);
+                } else {
+                    posts = postRepository.findAllByPage(pageId);
+                }
+            } else if ("PAGE".equals(pageType)) {
+                if ("THEO_DOI_PAGE".equals(relationDone)) {
+                    posts = postRepository.findPublicPosts(pageId);
+                } else {
+                    posts = postRepository.findAllByPage(pageId);
+                }
+            } else if ("EVENT".equals(pageType)) {
+                posts = postRepository.findAllByPage(pageId);
+            } else {
+                throw new BadRequestException("Loại trang không hợp lệ: " + pageType);
+            }
         }
 
         return posts.stream()
@@ -439,8 +445,15 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public Post getPostById(Long id) {
-        return postRepository.findById(id)
+    public PostDTO getPostById(Long id) {
+        // return postRepository.findById(id)
+        //         .orElseThrow(() -> new BadRequestException("Post not found with id: " + id));
+        Post post=postRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Post not found with id: " + id));
+        
+        PostDTO postDTO=convertToPostDTO(post);
+        postDTO.setAccount(post.getAcount());
+        postDTO.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+        return postDTO;
     }
 }

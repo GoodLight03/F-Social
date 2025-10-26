@@ -132,10 +132,10 @@ public class PostController {
 
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<?> deletePost(@PathVariable Long id) {
         postService.deletePost(id);
-        return ResponseEntity.ok("Bài đăng " + id + " đã được xóa thành công.");
+        return ResponseEntity.ok().build();
 
     }
 
@@ -192,8 +192,8 @@ public class PostController {
     }
 
     @GetMapping("/get/{id}")
-    public ResponseEntity<Post> getPost(@PathVariable Long id) {
-        Post post = postService.getPostById(id);
+    public ResponseEntity<PostDTO> getPost(@PathVariable Long id) {
+        PostDTO post = postService.getPostById(id);
         return ResponseEntity.ok(post);
     }
 }
