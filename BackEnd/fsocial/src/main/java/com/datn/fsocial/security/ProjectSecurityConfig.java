@@ -73,7 +73,7 @@ public class ProjectSecurityConfig {
                                 .addFilterBefore(new JWTTokenValidatorFilter(),
                                                 BasicAuthenticationFilter.class)
                                 .authorizeHttpRequests((requests) -> requests
-                                                .requestMatchers("/api/transaction/**","/api/auth/check/**","/api/notification/**", "/api/topic/**")
+                                                .requestMatchers("/api/post/**","/api/transaction/**","/api/auth/check/**","/api/notification/**", "/api/topic/**")
                                                 .permitAll()
                                                 .requestMatchers("/api/document/view/**").permitAll()
                                                 .requestMatchers("/api/acount/username**", "/api/acount/update/**",
@@ -93,7 +93,7 @@ public class ProjectSecurityConfig {
                                                 .requestMatchers("/api/files/**", "/api/folder/**", "/api/document/**",
                                                                 "/api/collection/**")
                                                 .hasAnyRole("STUDENT", "SCHOOL")
-                                                .requestMatchers("/api/auth/login", "/api/post/**",
+                                                .requestMatchers("/api/auth/login", 
                                                                 "/chat/**")
                                                 .authenticated()
                                                 .requestMatchers("/chat-socket/**", "/topic/*", "/swagger-ui/**",

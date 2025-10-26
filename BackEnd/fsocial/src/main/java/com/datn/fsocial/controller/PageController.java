@@ -229,7 +229,7 @@ public class PageController {
         return ResponseEntity.ok(pages);
     }
 
-      @GetMapping("/searchmember/{idAc}/{type}/{key}")
+    @GetMapping("/searchmember/{idAc}/{type}/{key}")
     public ResponseEntity<List<PageTypeDTO>> searchsearchMember(
             @PathVariable Long idAc,
             @PathVariable String type,
@@ -239,6 +239,16 @@ public class PageController {
         log.info("type+" + idAc + type);
 
         List<PageTypeDTO> pages = pageService.findProfilePagesByPageIdAndTypeAndName(idAc, type,key);
+        return ResponseEntity.ok(pages);
+    }
+
+    @GetMapping("/profile/{idAc}")
+    public ResponseEntity<Page> profile(
+            @PathVariable Long idAc
+            ) {
+
+                log.info("IDAC:"+idAc);
+        Page pages = pageService.findMyProfile(idAc);
         return ResponseEntity.ok(pages);
     }
 

@@ -1,0 +1,44 @@
+package com.datn.fsocial.model.response;
+import java.util.Date;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import com.datn.fsocial.entity.Topic;
+import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.entity.Interaction;
+import com.datn.fsocial.entity.Reaction;
+import com.datn.fsocial.entity.Comment;
+
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+public class PostDTO {
+	private long id;
+    private String title;
+    private String content;
+	private Date createTime;
+    private String regime;
+    private String img;
+	private String type;
+    private String status;
+    private Account account;
+    private Topic Topic;
+	private Page Page;
+    private List<Interaction> interactions;
+    private List<Reaction> reactions;
+    private List<Comment> comments;
+}

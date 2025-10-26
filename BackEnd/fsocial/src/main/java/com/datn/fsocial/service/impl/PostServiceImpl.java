@@ -1,18 +1,430 @@
 package com.datn.fsocial.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.entity.Post;
+import com.datn.fsocial.entity.Relationship;
+import com.datn.fsocial.entity.Topic;
+import com.datn.fsocial.model.exception.BadRequestException;
+import com.datn.fsocial.model.request.UpdatePostRequest;
+import com.datn.fsocial.model.response.PostDTO;
+import com.datn.fsocial.repository.AcountRepository;
+import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.PostRepository;
+import com.datn.fsocial.repository.RelationshipRepository;
+import com.datn.fsocial.repository.TopicRepository;
+import com.datn.fsocial.service.PostService;
+import com.datn.fsocial.service.RelationshipService;
 
-public class PostServiceImpl {
+import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+public class PostServiceImpl implements PostService {
 
     @Autowired
     public PostRepository postRepository;
+
+    @Autowired
+    private PageRepository pageRepository;
+
+    @Autowired
+    private AcountRepository accountRepository;
+
+    @Autowired
+    private RelationshipRepository relationRepository;
+
+    @Autowired
+    private TopicRepository topicRepository;
+
+    @Autowired
+    private RelationshipService relationService;
+
+    @Override
+    public Post createPost(Post post) {
+        if (post.getPage() == null || post.getPage().getId() == 0) {
+            throw new BadRequestException("Page ID is required when creating a post");
+        }
+
+        // Lấy thông tin Page theo id
+        Page page = pageRepository.findById(post.getPage().getId())
+                .orElseThrow(() -> new BadRequestException("Page not found with ID: " + post.getPage().getId()));
+
+        String pageType = page.getType() != null ? page.getType().toUpperCase() : "";
+        String pageRegime = page.getRegime() != null ? page.getRegime().toUpperCase() : "";
+
+        // Thiết lập trạng thái (status)
+        switch (pageType) {
+            case "GROUP":
+                if ("PRIVATE".equals(pageRegime)) {
+                    post.setStatus("CHO_DUYET");
+                } else if ("PUBLIC".equals(pageRegime)) {
+                    post.setStatus("DUYET");
+                }
+                break;
+            case "FORUM":
+                post.setStatus("CHO_DUYET");
+                break;
+            case "PAGE":
+            case "EVENT":
+            case "PROFILE":
+                post.setStatus("DUYET");
+                break;
+            default:
+                post.setStatus("CHO_DUYET");
+                break;
+        }
+
+        // Nếu thể loại chưa có, mặc định là POST
+        if (post.getType() == null || post.getType().isEmpty()) {
+            post.setType("POST");
+        }
+
+        // Nếu chế độ chưa có, set mặc định tùy theo loại trang
+        if (post.getRegime() == null || post.getRegime().isEmpty()) {
+            switch (pageType) {
+                case "EVENT":
+                case "GROUP":
+                    post.setRegime("PUBLIC");
+                    break;
+                case "PROFILE":
+                    post.setRegime("FRIEND");
+                    break;
+                default:
+                    post.setRegime("PUBLIC");
+                    break;
+            }
+        }
+
+        if (post.getTopic() == null || post.getTopic().getId() == 0) {
+            Topic defaultTopic = topicRepository.findByNameIgnoreCase("Cá nhân")
+                    .orElseGet(() -> {
+                        Topic t = new Topic();
+                        t.setName("Cá nhân");
+                        t.setDescription("Chủ đề mặc định cho bài đăng cá nhân");
+                        return topicRepository.save(t);
+                    });
+            post.setTopic(defaultTopic);
+        }
+
+        post.setCreateTime(new Date(System.currentTimeMillis()));
+        return postRepository.save(post);
+    }
+
+    @Override
+    public Post updatePost(Long id, UpdatePostRequest request) {
+
+        Post existingPost = postRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy bài đăng có ID: " + id));
+
+        existingPost.setTitle(request.getTitle());
+        existingPost.setContent(request.getContent());
+        existingPost.setImg(request.getImg());
+
+        if (request.getType() != null && !request.getType().isEmpty()) {
+            existingPost.setType(request.getType().toUpperCase());
+        }
+
+        if (request.getPageId() != null && request.getPageId() > 0) {
+            Page page = pageRepository.findById(request.getPageId())
+                    .orElseThrow(() -> new BadRequestException("Không tìm thấy trang với ID: " + request.getPageId()));
+            existingPost.setPage(page);
+
+            String pageType = page.getType() != null ? page.getType().toUpperCase() : "";
+            String pageRegime = page.getRegime() != null ? page.getRegime().toUpperCase() : "";
+
+            switch (pageType) {
+                case "GROUP":
+                    if ("PRIVATE".equals(pageRegime)) {
+                        existingPost.setStatus("CHO_DUYET");
+                    } else {
+                        existingPost.setStatus("DUYET");
+                    }
+                    break;
+
+                case "FORUM":
+                    existingPost.setStatus("CHO_DUYET");
+                    break;
+
+                case "PAGE":
+                case "EVENT":
+                case "PROFILE":
+                    existingPost.setStatus("DUYET");
+                    break;
+
+                default:
+                    existingPost.setStatus("CHO_DUYET");
+                    break;
+            }
+
+            String postRegime = request.getRegime() != null ? request.getRegime().toUpperCase()
+                    : existingPost.getRegime();
+
+            switch (pageType) {
+                case "EVENT":
+                case "GROUP":
+                    existingPost.setRegime("PUBLIC");
+                    break;
+
+                case "PROFILE":
+                    if (!postRegime.equals("PUBLIC") && !postRegime.equals("PRIVATE") && !postRegime.equals("FRIEND")) {
+                        existingPost.setRegime("PUBLIC");
+                    } else {
+                        existingPost.setRegime(postRegime);
+                    }
+                    break;
+
+                case "PAGE":
+                    if (!postRegime.equals("PUBLIC") && !postRegime.equals("PRIVATE")) {
+                        existingPost.setRegime("PUBLIC");
+                    } else {
+                        existingPost.setRegime(postRegime);
+                    }
+                    break;
+
+                default:
+                    existingPost.setRegime("PUBLIC");
+                    break;
+            }
+        }
+
+        if (request.getAcountId() != null && request.getAcountId() > 0) {
+            Account account = new Account();
+            account.setId(request.getAcountId());
+            existingPost.setAcount(account);
+        }
+        if (request.getTopicId() != null && request.getTopicId() > 0) {
+            Topic topic = new Topic();
+            topic.setId(request.getTopicId());
+            existingPost.setTopic(topic);
+        }
+
+        existingPost.setCreateTime(new Date(System.currentTimeMillis()));
+
+        return postRepository.save(existingPost);
+    }
+
+    @Override
+    public List<Post> getAll() {
+        return postRepository.findAll();
+    }
+
+    @Override
+    public List<PostDTO> searchPost(String keyword) {
+        List<Post> posts;
+
+        if (keyword == null || keyword.trim().isEmpty()) {
+            posts = postRepository.findAll();
+        } else {
+            posts = postRepository.searchPosts(keyword.trim());
+        }
+
+        return posts.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    dto.setReactions(post.getReactions());
+                    dto.setComments(post.getComments());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void deletePost(Long id) {
+        Optional<Post> postOptional = postRepository.findById(id);
+        if (postOptional.isPresent()) {
+            postRepository.deleteById(id);
+        } else {
+            throw new BadRequestException("Không tìm thấy " + id + " để xóa.");
+        }
+    }
+
+    @Override
+    public Post approvePost(Long id) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy bài viết có id: " + id));
+
+        if (!"Chờ duyệt".equalsIgnoreCase(post.getStatus())) {
+            throw new BadRequestException("Bài viết này không ở trạng thái chờ duyệt");
+        }
+
+        post.setStatus("Duyệt");
+        return postRepository.save(post);
+    }
+
+    @Override
+    public List<PostDTO> getPendingPost() {
+        List<Post> posts = postRepository.findByStatus("Chờ duyệt");
+
+        return posts.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PostDTO> getPostsByPageAndAccount(Long pageId, Long accountId) {
+        Page page = pageRepository.findById(pageId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy Trang với ID: " + pageId));
+
+        String pageType = page.getType();
+        String pageRegime = page.getRegime() != null ? page.getRegime().toUpperCase() : "PUBLIC";
+
+        List<Post> posts = List.of();
+
+        // Lấy Page PROFILE của người xem
+        Page myProfilePage = pageRepository.findAll().stream()
+                .filter(p -> Objects.equals(p.getAcount().getId(), accountId) && "PROFILE".equals(p.getType()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy trang PROFILE của account"));
+
+        // Chỉ khi người xem không phải chủ trang
+        String relationDone = "NONE";
+        if (!Objects.equals(page.getAcount().getId(), accountId)) {
+            Optional<Relationship> relationType = relationRepository.findRelationBetween(
+                    accountId, // người xem
+                    pageId, // page đang xem
+                    page.getAcount().getId(), // chủ trang
+                    myProfilePage.getId() // profile của người xem
+            );
+            relationDone = relationType.map(Relationship::getType).orElse("NONE");
+        }
+        relationDone=relationService.getrelation(accountId, pageId).getType();
+
+        log.info(relationDone + " - " + pageType);
+        if (Objects.equals(page.getAcount().getId(), accountId)) {
+            // Chủ trang xem tất cả
+            posts = postRepository.findAllByPage(pageId);
+        } else if ("PROFILE".equals(pageType)) {
+            // Trang cá nhân của người khác
+            if ("BAN_BE".equals(relationDone) || "THEO_DOI".equals(relationDone)) {
+                posts = postRepository.findPublicAndFriendPosts(pageId);
+            } else {
+                posts = postRepository.findPublicPosts(pageId);
+            }
+        } else if ("GROUP".equals(pageType)) {
+            if ("PUBLIC".equals(pageRegime)) {
+                posts = postRepository.findApprovedPublicPosts(pageId);
+            } else if ("PRIVATE".equals(pageRegime) && "THANH_VIEN_GROUP".equalsIgnoreCase(relationDone)) {
+                posts = postRepository.findApprovedPublicPosts(pageId);
+            } else {
+                posts = postRepository.findAllByPage(pageId);
+            }
+        } else if ("PAGE".equals(pageType)) {
+            if ("THEO_DOI_PAGE".equals(relationDone)) {
+                posts = postRepository.findPublicPosts(pageId);
+            } else {
+                posts = postRepository.findAllByPage(pageId);
+            }
+        } else if ("EVENT".equals(pageType)) {
+            posts = postRepository.findAllByPage(pageId);
+        } else {
+            throw new BadRequestException("Loại trang không hợp lệ: " + pageType);
+        }
+
+        return posts.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    dto.setInteractions(post.getInteractions());
+                    dto.setReactions(post.getReactions());
+                    dto.setComments(post.getComments());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PostDTO> getPostsToFeed(Long acountId) {
+        // Lấy danh sách page bạn bè hai chiều
+        List<Long> relatedPageIds = relationRepository.findMutualFriendPageIds(acountId);
+
+        // Lấy page profile của chính user
+        Page myProfilePage = pageRepository.findAll()
+                .stream()
+                .filter(p -> Objects.equals(p.getAcount().getId(), acountId))
+                .findFirst()
+                .orElse(null);
+
+        if (myProfilePage == null)
+            return Collections.emptyList();
+
+        // Thêm page của chính mình vào danh sách
+        relatedPageIds.add(myProfilePage.getId());
+
+        // Lấy bài viết từ các page liên quan
+        List<Post> posts = postRepository.findFeedPosts(relatedPageIds, List.of("PUBLIC", "FRIEND"));
+
+        // Lọc bài viết theo quyền xem
+        List<Post> filtered = posts.stream()
+                .filter(post -> {
+                    Long postOwnerId = post.getPage().getAcount().getId();
+                    String regime = post.getRegime();
+
+                    // Bài của chính mình sẽ luôn thấy
+                    if (Objects.equals(postOwnerId, acountId))
+                        return true;
+
+                    // Bài của bạn bè sễ cài quyền FRIEND hoặc PUBLIC
+                    if (relatedPageIds.contains(post.getPage().getId()))
+                        return regime.equals("FRIEND") || regime.equals("PUBLIC");
+
+                    // Người lạ sẽ chỉ thấy PUBLIC
+                    return regime.equals("PUBLIC");
+                })
+                .collect(Collectors.toList());
+
+        // Chuyển sang DTO
+        return filtered.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    dto.setInteractions(post.getInteractions());
+                    dto.setReactions(post.getReactions());
+                    dto.setComments(post.getComments());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private PostDTO convertToPostDTO(Post post) {
+        PostDTO dto = new PostDTO();
+        dto.setId(post.getId());
+        dto.setTitle(post.getTitle());
+        dto.setContent(post.getContent());
+        dto.setCreateTime(post.getCreateTime());
+        dto.setRegime(post.getRegime());
+        dto.setImg(post.getImg());
+        dto.setType(post.getType());
+        dto.setStatus(post.getStatus());
+        return dto;
+    }
 
     public List<Map<String, Object>> getPostStats(Long pageId, int days) {
         List<Object[]> data = postRepository.countPostsByDate(pageId, days);
@@ -24,5 +436,11 @@ public class PostServiceImpl {
             result.add(map);
         }
         return result;
+    }
+
+    @Override
+    public Post getPostById(Long id) {
+        return postRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Post not found with id: " + id));
     }
 }

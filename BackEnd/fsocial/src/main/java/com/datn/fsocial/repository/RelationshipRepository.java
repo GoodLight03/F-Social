@@ -79,4 +79,23 @@ public interface RelationshipRepository extends JpaRepository<Relationship, Long
             "WHERE r.page.id = :pageId " +
             "AND r.type = :type")
     List<Relationship> findByPageIdAndType(@Param("pageId") Long pageId, @Param("type") String type);
+
+    //dev2
+    @Query("SELECT r.page.id FROM Relationship r WHERE r.acount.id = :acountId " +
+           "AND (r.type IN ('BAN_BE', 'THEO_DOI', 'THEO_DOI_PAGE', 'THANH_VIEN_GROUP', 'THAM_GIA_EVENT')) " +
+           "AND (r.type <> 'BAN_BE' OR r.follow = true)")
+    List<Long> findRelatedPageIds(@Param("acountId") Long acountId);
+
+     @Query("SELECT r.type FROM Relationship r " +
+           "WHERE r.acount.id = :acountId AND r.page.id = :pageId")
+    Optional<String> findRelationType(
+        @Param("acountId") Long acountId,
+        @Param("pageId") Long pageId
+    );
+
+     @Query("SELECT DISTINCT r.page.id " +
+           "FROM Relationship r " +
+           "WHERE r.acount.id = :accountId " +
+           "OR r.page.acount.id = :accountId")
+    List<Long> findMutualFriendPageIds(@Param("accountId") Long accountId);
 }

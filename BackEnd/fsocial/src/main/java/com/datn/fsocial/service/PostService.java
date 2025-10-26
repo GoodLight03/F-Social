@@ -1,5 +1,29 @@
 package com.datn.fsocial.service;
 
+import java.util.List;
+
+import com.datn.fsocial.entity.Post;
+import com.datn.fsocial.model.request.UpdatePostRequest;
+import com.datn.fsocial.model.response.PostDTO;
+
 public interface PostService {
-    
+    Post createPost(Post postC);
+
+    Post updatePost(Long id, UpdatePostRequest postU);
+
+    List<Post> getAll();
+
+    List<PostDTO> searchPost(String key);
+
+    void deletePost(Long id);
+
+    Post approvePost(Long id);
+
+     List<PostDTO> getPendingPost();
+
+    List<PostDTO> getPostsByPageAndAccount(Long pageId, Long acountId);
+
+    List<PostDTO> getPostsToFeed(Long acountId);
+
+    Post getPostById(Long id);
 }

@@ -265,4 +265,10 @@ public interface PageRepository extends JpaRepository<Page, Long> {
             @Param("pageId") Long pageId,
             @Param("type") String type,
             @Param("keyword") String keyword);
+
+    @Query("SELECT p FROM Page p " +
+            "WHERE p.type = 'PROFILE' " +
+            "AND p.acount.id = :idAC")
+    Page findMyProfile(
+            @Param("idAC") Long idAC);
 }

@@ -396,4 +396,9 @@ public class PageServiceImpl implements PageService {
                 })
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public Page findMyProfile(Long idAC) {
+        return pageRepository.findMyProfile(idAC);
+    }
 }

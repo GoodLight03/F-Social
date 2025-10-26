@@ -1,26 +1,199 @@
 package com.datn.fsocial.controller;
 
+import java.io.IOException;
+import java.util.Base64;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.entity.Post;
+import com.datn.fsocial.entity.Topic;
+import com.datn.fsocial.model.exception.BadRequestException;
+import com.datn.fsocial.model.request.UpdatePostRequest;
+import com.datn.fsocial.model.response.PostDTO;
+import com.datn.fsocial.service.PostService;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
-
 
 @RestController
 @RequestMapping("/api/post")
 @CrossOrigin(origins = "*", maxAge = 3600)
 @Slf4j
 public class PostController {
-    
+    @Autowired
+    private PostService postService;
 
-    //  @GetMapping("/posts/{pageId}")
-    // public ResponseEntity<?> getPostStats(@PathVariable Long pageId, @RequestParam int days) {
-    //     return ResponseEntity.ok(pageStatisticService.getPostStats(pageId, days));
-    // }
+    @PostMapping("/create")
+    public ResponseEntity<?> createPost(
+            @RequestParam("title") String title,
+            @RequestParam("content") String content,
+            @RequestParam("pageId") Long pageId,
+            @RequestParam("acountId") Long acountId,
+            @RequestParam("topicId") Long topicId,
+            @RequestParam(value = "img", required = false) MultipartFile img,
+            @RequestParam("type") String type,
+            @RequestParam("regime") String regime) {
+        log.info("[CREATE POST REQUEST]" + title + content + pageId + acountId + topicId + type + regime);
+
+        Post post = new Post();
+        post.setTitle(title);
+        post.setContent(content);
+
+        try {
+
+            if (img != null && !img.isEmpty()) {
+                post.setImg(Base64.getEncoder().encodeToString(img.getBytes()));
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Error reading file or image", e);
+        }
+
+        if (type == null || type.isEmpty()) {
+            post.setType("POST");
+        } else {
+            post.setType(type.toUpperCase());
+        }
+
+        if (regime != null && !regime.isEmpty()) {
+            post.setRegime(regime.toUpperCase());
+        }
+
+        Page page = new Page();
+        page.setId(pageId);
+        post.setPage(page);
+
+        Account account = new Account();
+        account.setId(acountId);
+        post.setAcount(account);
+
+        Topic topic = new Topic();
+        topic.setId(topicId);
+        post.setTopic(topic);
+
+        Post createdPost = postService.createPost(post);
+
+        return ResponseEntity.ok(createdPost);
+
+    }
+
+    @PutMapping("/update/{id}")
+    public ResponseEntity<?> updatePost(
+            @PathVariable Long id,
+            @RequestParam("title") String title,
+            @RequestParam("content") String content,
+            @RequestParam("pageId") Long pageId,
+            @RequestParam("acountId") Long acountId,
+            @RequestParam("topicId") Long topicId,
+            @RequestParam(value = "img", required = false) MultipartFile img,
+            @RequestParam("type") String type,
+            @RequestParam("regime") String regime) {
+        UpdatePostRequest request = new UpdatePostRequest();
+        request.setTitle(title);
+        request.setContent(content);
+        try {
+
+            if (img != null && !img.isEmpty()) {
+                request.setImg(Base64.getEncoder().encodeToString(img.getBytes()));
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Error reading file or image", e);
+        }
+        request.setPageId(pageId);
+        request.setAcountId(acountId);
+        request.setTopicId(topicId);
+
+        // Nếu không truyền type => giữ nguyên ở service
+        if (type != null && !type.isEmpty()) {
+            request.setType(type.toUpperCase());
+        }
+
+        // Nếu không truyền regime => giữ nguyên ở service
+        if (regime != null && !regime.isEmpty()) {
+            request.setRegime(regime.toUpperCase());
+        }
+
+        Post updatedPost = postService.updatePost(id, request);
+        return ResponseEntity.ok(updatedPost);
+
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deletePost(@PathVariable Long id) {
+        postService.deletePost(id);
+        return ResponseEntity.ok("Bài đăng " + id + " đã được xóa thành công.");
+
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<?> searchPosts(@RequestParam("keyword") String keyword) {
+        List<PostDTO> results = postService.searchPost(keyword);
+        return ResponseEntity.ok(results);
+    }
+
+    @PutMapping("/approve/{id}")
+    public ResponseEntity<?> approvePost(@PathVariable Long id) {
+        try {
+            Post post = postService.approvePost(id);
+            return ResponseEntity.ok(post);
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/pending")
+    public ResponseEntity<?> getPendingPosts() {
+        List<PostDTO> pending = postService.getPendingPost();
+        return ResponseEntity.ok(pending);
+    }
+
+    @GetMapping("/page/{pageId}/account/{accountId}")
+    public ResponseEntity<?> getPostsByPageAndAccount(
+            @PathVariable Long pageId,
+            @PathVariable Long accountId) {
+        try {
+            List<PostDTO> posts = postService.getPostsByPageAndAccount(pageId, accountId);
+            return ResponseEntity.ok(posts);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Lỗi khi hiển thị bài đăng: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/feed/{acountId}")
+    public ResponseEntity<?> getFeedPosts(@PathVariable("acountId") Long acountId) {
+        List<PostDTO> posts = postService.getPostsToFeed(acountId);
+
+        if (posts.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT)
+                    .body("Không có bài đăng nào để hiển thị trên bảng Feed.");
+        }
+
+        return ResponseEntity.ok(posts);
+
+    }
+
+    @GetMapping("/get/{id}")
+    public ResponseEntity<Post> getPost(@PathVariable Long id) {
+        Post post = postService.getPostById(id);
+        return ResponseEntity.ok(post);
+    }
 }
