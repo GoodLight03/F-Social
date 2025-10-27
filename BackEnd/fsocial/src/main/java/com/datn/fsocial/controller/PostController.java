@@ -103,6 +103,7 @@ public class PostController {
             @RequestParam("type") String type,
             @RequestParam("regime") String regime) {
         UpdatePostRequest request = new UpdatePostRequest();
+        log.info("REUPDATE"+request.toString());
         request.setTitle(title);
         request.setContent(content);
         try {
@@ -196,4 +197,27 @@ public class PostController {
         PostDTO post = postService.getPostById(id);
         return ResponseEntity.ok(post);
     }
+
+    @GetMapping("/pending/forum")
+    public ResponseEntity<?> getPendingPostsForum() {
+        List<PostDTO> pendingPosts = postService.getPendingPostsForum();
+        return ResponseEntity.ok(pendingPosts);
+
+    }
+
+    @GetMapping("/pending/group/{pageId}")
+    public ResponseEntity<?> getPendingPostsGroup(@PathVariable Long pageId) {
+         List<PostDTO> pendingPosts = postService.getPendingPostsGroup(pageId);
+         return ResponseEntity.ok(pendingPosts);
+
+     }
+    
+    @GetMapping("/approved/{pageId}")
+    public ResponseEntity<?> getApprovedPostsByPage(@PathVariable Long pageId) {
+        
+        List<PostDTO> posts = postService.getApprovedPostsByPage(pageId);
+        return ResponseEntity.ok(posts);
+        
+    }
+
 }

@@ -133,6 +133,7 @@ public class PostServiceImpl implements PostService {
     @Override
     public Post updatePost(Long id, UpdatePostRequest request) {
 
+        log.info("ID:"+id);
         Post existingPost = postRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy bài đăng có ID: " + id));
 
@@ -365,47 +366,52 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public List<PostDTO> getPostsToFeed(Long acountId) {
-        // Lấy danh sách page bạn bè hai chiều
-        List<Long> relatedPageIds = relationRepository.findMutualFriendPageIds(acountId);
+    public List<PostDTO> getPostsToFeed(Long accountId) {
+        // Lấy danh sách page bạn bè hai chiều (mutual friends)
+        List<Relationship> mutualFriendPageIds = relationRepository.findMutualFriendPageIds(accountId);
 
-        // Lấy page profile của chính user
-        Page myProfilePage = pageRepository.findAll()
-                .stream()
-                .filter(p -> Objects.equals(p.getAcount().getId(), acountId))
+        List<Long> mutualFriendPageIdss = mutualFriendPageIds.stream()
+                .map(r -> r.getPage().getId())
+                .collect(Collectors.toList());
+
+        // Lấy page PROFILE của chính user
+        Page myProfilePage = pageRepository.findAll().stream()
+                .filter(p -> Objects.equals(p.getAcount().getId(), accountId)
+                        && "PROFILE".equalsIgnoreCase(p.getType()))
                 .findFirst()
                 .orElse(null);
 
         if (myProfilePage == null)
             return Collections.emptyList();
 
-        // Thêm page của chính mình vào danh sách
-        relatedPageIds.add(myProfilePage.getId());
+        // Thêm page cá nhân của chính mình vào danh sách
+        mutualFriendPageIdss.add(myProfilePage.getId());
 
-        // Lấy bài viết từ các page liên quan
-        List<Post> posts = postRepository.findFeedPosts(relatedPageIds, List.of("PUBLIC", "FRIEND"));
+        // Lấy bài viết từ các page này — gồm bài công khai (PUBLIC) và bạn bè (FRIEND /
+        // BAN_BE)
+        List<Post> posts = postRepository.findFeedPosts(mutualFriendPageIdss, List.of("PUBLIC", "FRIEND", "BAN_BE"));
 
-        // Lọc bài viết theo quyền xem
+        // Lọc bài viết hợp lệ (đảm bảo quan hệ)
         List<Post> filtered = posts.stream()
                 .filter(post -> {
                     Long postOwnerId = post.getPage().getAcount().getId();
-                    String regime = post.getRegime();
+                    String regime = post.getRegime() != null ? post.getRegime().toUpperCase() : "PUBLIC";
 
-                    // Bài của chính mình sẽ luôn thấy
-                    if (Objects.equals(postOwnerId, acountId))
+                    // Bài của chính mình luôn thấy
+                    if (Objects.equals(postOwnerId, accountId))
                         return true;
 
-                    // Bài của bạn bè sễ cài quyền FRIEND hoặc PUBLIC
-                    if (relatedPageIds.contains(post.getPage().getId()))
-                        return regime.equals("FRIEND") || regime.equals("PUBLIC");
+                    // Bài của bạn bè 2 chiều => thấy nếu là FRIEND hoặc BAN_BE hoặc PUBLIC
+                    if (mutualFriendPageIds.contains(post.getPage().getId()))
+                        return regime.equals("FRIEND") || regime.equals("BAN_BE") || regime.equals("PUBLIC");
 
-                    // Người lạ sẽ chỉ thấy PUBLIC
+                    // Người lạ chỉ thấy PUBLIC
                     return regime.equals("PUBLIC");
                 })
                 .collect(Collectors.toList());
 
         // Chuyển sang DTO
-        return filtered.stream()
+        return  filtered.stream()
                 .map(post -> {
                     PostDTO dto = convertToPostDTO(post);
                     dto.setAccount(post.getAcount());
@@ -447,13 +453,75 @@ public class PostServiceImpl implements PostService {
     @Override
     public PostDTO getPostById(Long id) {
         // return postRepository.findById(id)
-        //         .orElseThrow(() -> new BadRequestException("Post not found with id: " + id));
-        Post post=postRepository.findById(id)
+        // .orElseThrow(() -> new BadRequestException("Post not found with id: " + id));
+        Post post = postRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Post not found with id: " + id));
-        
-        PostDTO postDTO=convertToPostDTO(post);
+
+        PostDTO postDTO = convertToPostDTO(post);
         postDTO.setAccount(post.getAcount());
         postDTO.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
         return postDTO;
     }
+
+    @Override
+    public List<PostDTO> getPendingPostsForum() {
+        List<Post> posts = postRepository.findByStatusAndPageType("CHO_DUYET", "FORUM");
+        return posts.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    dto.setInteractions(post.getInteractions());
+                    dto.setReactions(post.getReactions());
+                    dto.setComments(post.getComments());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PostDTO> getPendingPostsGroup(Long pageId) {
+        Page page = pageRepository.findById(pageId)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy group có ID: " + pageId));
+
+        if (!"GROUP".equalsIgnoreCase(page.getType()) || !"PRIVATE".equalsIgnoreCase(page.getRegime())) {
+            throw new BadRequestException("Trang này không phải group private.");
+        }
+
+        List<Post> posts = postRepository.findByStatusAndPage("CHO_DUYET", page);
+        return posts.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    dto.setInteractions(post.getInteractions());
+                    dto.setReactions(post.getReactions());
+                    dto.setComments(post.getComments());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PostDTO> getApprovedPostsByPage(Long pageId) {
+        Page page = pageRepository.findById(pageId)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy Page có ID: " + pageId));
+
+        List<Post> posts = postRepository.findByStatusAndPage("DUYET", page);
+        return posts.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    dto.setInteractions(post.getInteractions());
+                    dto.setReactions(post.getReactions());
+                    dto.setComments(post.getComments());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
 }

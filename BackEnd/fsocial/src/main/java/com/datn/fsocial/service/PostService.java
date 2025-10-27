@@ -26,4 +26,10 @@ public interface PostService {
     List<PostDTO> getPostsToFeed(Long acountId);
 
     PostDTO getPostById(Long id);
+
+    List<PostDTO> getPendingPostsForum();
+
+    List<PostDTO> getPendingPostsGroup(Long pageId);
+
+    List<PostDTO> getApprovedPostsByPage(Long pageId);
 }
