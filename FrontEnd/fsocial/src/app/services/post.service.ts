@@ -36,7 +36,7 @@ export class PostService {
 
   //  Duyệt bài đăng
   approvePost(id: number): Observable<any> {
-    return this.http.put(POST_API + 'approve/' + id, {}, httpOptions);
+    return this.http.put(POST_API + 'approved/' + id, {}, httpOptions);
   }
 
   //  Lấy danh sách bài đang chờ duyệt
@@ -57,5 +57,14 @@ export class PostService {
   getPostId(idP: number): Observable<any> {
     return this.http.get(POST_API + `get/${idP}`);
   }
+
+   pendingforum(): Observable<any> {
+    return this.http.get(POST_API + 'pending/forum' );
+  }
+
+   pendinggroup(id: number): Observable<any> {
+    return this.http.get(POST_API + 'pending/group/' + id);
+  }
+
 
 }
