@@ -72,6 +72,8 @@ import { EventdetailComponent } from './components/user/eventdetail/eventdetail.
 import { MemberrequestComponent } from './components/user/memberrequest/memberrequest.component';
 import { PendingapprovalComponent } from './components/user/pendingapproval/pendingapproval.component';
 import { UpdatepageComponent } from './components/user/updatepage/updatepage.component';
+import { PostComponent } from './components/admin/school/post/post.component';
+import { PostdetailComponent } from './components/user/postdetail/postdetail.component';
 
 @NgModule({
   declarations: [
@@ -126,6 +128,8 @@ import { UpdatepageComponent } from './components/user/updatepage/updatepage.com
     MemberrequestComponent,
     PendingapprovalComponent,
     UpdatepageComponent,
+    PostComponent,
+    PostdetailComponent,
   ],
   imports: [
     BrowserModule,

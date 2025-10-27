@@ -85,7 +85,7 @@ export class PendingapprovalComponent implements OnInit {
     const formData = new FormData();
     // formData.append('id', item.id);
     formData.append('status', 'DUYET');
-    this.postService.updatePost(item.id,formData).subscribe({
+    this.postService.approvePost(item.id).subscribe({
       next: res => {
         this.notificationService.success('Đã phê duyệt');
         this.getPageById();

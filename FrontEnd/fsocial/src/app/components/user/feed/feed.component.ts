@@ -52,8 +52,8 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     private communitiService: CommunitiService,
     private shareData: ShareDataService,
     private postService: PostService,
-     private notificationCallApiService: NotificationCallApiService
- 
+    private notificationCallApiService: NotificationCallApiService
+
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -65,14 +65,14 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
       }
     });
   }
-  idUS:number=0;
+  idUS: number = 0;
   ngOnInit(): void {
     this.user = this.storageService.getUser();
     this.getPage();
     // setInterval(() => {
     //   this.getPage();
     // }, 1000);
-    this.idUS=this.storageService.getUser().id;
+    this.idUS = this.storageService.getUser().id;
 
     this.getPageById();
 
@@ -135,6 +135,8 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     setTimeout(() => {
       this.displayForm = false;
     }, 300);
+    this.sharedItem = false;
+    this.resetForm();
   }
 
 
@@ -187,13 +189,13 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     //this.router.navigate(['/mychat']);
   }
 
-  idPg=0;
+  idPg = 0;
   getPageById() {
     this.pageservice.profile(this.storageService.getUser().id).subscribe({
       next: res => {
         console.log(res);
         this.registerForm.pageId = res.id;
-        this.idPg=res.id;
+        this.idPg = res.id;
         this.getFeedPosts(this.storageService.getUser().id);
       }, error: err => {
         console.log(err);
@@ -224,12 +226,12 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     this.postService.createPost(formData).subscribe({
       next: (res) => {
         this.message = ' Tạo bài đăng thành công!';
-       this.getFeedPosts(this.storageService.getUser().id);
+        this.getFeedPosts(this.storageService.getUser().id);
         console.log('Tạo bài đăng:', res);
-         this.displayForm = false;
-         this.isShowing = false;
-         this.notificationService.success(`Đăng bài thành công`);
-         this.resetForm();
+        this.displayForm = false;
+        this.isShowing = false;
+        this.notificationService.success(`Đăng bài thành công`);
+        this.resetForm();
       },
       error: (err) => {
         console.error(err);
@@ -363,8 +365,11 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
       regime: 'PUBLIC'
     };
 
-    this.previewUrl = null;                    
-    this.fileInput.nativeElement.value = '';  
+    this.previewUrl = null;
+    this.fileInput.nativeElement.value = '';
+
+    this.sharedItem = false;
+    this.sharedId = 0;
   }
 
   previewUrl: string | ArrayBuffer | null = null;
@@ -407,19 +412,19 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     return time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
   }
 
-  displayFormX:boolean=false;
+  displayFormX: boolean = false;
 
   registerFormX: any = {
-    id:null,
+    id: null,
     name: null,
-    acount:null
+    acount: null
   }
 
-  showFormX(item:any) {
+  showFormX(item: any) {
     this.displayFormX = true;
-    this.registerFormX.id=item.id;
+    this.registerFormX.id = item.id;
     this.registerFormX.name = '';
-    this.registerFormX.acount =item.page.name;
+    this.registerFormX.acount = item.page.name;
 
   }
 
@@ -430,18 +435,38 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     }
   }
 
+  sharedItem: boolean = false;
+  sharedId = 0;
+  shared(item: any) {
+
+    this.sharedItem = true;
+    this.sharedId = item.id;
+    this.registerForm.type = 'SHARED';
+    this.showForm();
+  }
+
   report() {
     this.notificationCallApiService.createNotification(-1, 'Bài đăng của' + '[' + this.registerFormX.acount + ']' + '/bị báo cáo với nội dung:' + this.registerFormX.name, this.registerFormX.id, 'BAO_CAO_POST').subscribe({
       next: res => {
         this.notificationService.success('Đã báo cáo trang!')
         this.displayFormX = false;
-        this.registerFormX.id='';
-    this.registerFormX.name = '';
-    this.registerFormX.acount ='';
+        this.registerFormX.id = '';
+        this.registerFormX.name = '';
+        this.registerFormX.acount = '';
       }, error: err => {
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     })
+  }
+
+  commentingPostId: number | null = null;
+
+  toggleComment(postId: number) {
+    if (this.commentingPostId === postId) {
+      this.commentingPostId = null; // nếu đang mở thì ấn lần nữa sẽ ẩn
+    } else {
+      this.commentingPostId = postId; // mở phần comment của post này
+    }
   }
 
 }
