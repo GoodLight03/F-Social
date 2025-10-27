@@ -14,7 +14,10 @@ import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import com.datn.fsocial.entity.Topic;
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Page;
@@ -26,6 +29,8 @@ import com.datn.fsocial.entity.Comment;
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
+@Setter
+@Getter
 public class PostDTO {
 	private long id;
     private String title;
@@ -38,6 +43,7 @@ public class PostDTO {
     private Account account;
     private Topic Topic;
 	private Page Page;
+    private Page Pagein;
     private List<Interaction> interactions;
     private List<Reaction> reactions;
     private List<Comment> comments;

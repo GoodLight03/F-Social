@@ -99,15 +99,21 @@ public interface RelationshipRepository extends JpaRepository<Relationship, Long
     //        "OR r.page.acount.id = :accountId")
     // List<Long> findMutualFriendPageIds(@Param("accountId") Long accountId);
 
-      @Query("""
-    SELECT r1.page.id
-    FROM Relationship r1
-    JOIN Relationship r2
-        ON r1.acount.id = r2.page.acount.id
-       AND r1.page.acount.id = r2.acount.id
-    WHERE r1.acount.id = :accountId
-      AND r1.type = 'BAN_BE'
-      AND r2.type = 'BAN_BE'
-""")
-List<Relationship> findMutualFriendPageIds(@Param("accountId") Long accountId);
+   @Query("""
+        SELECT r1
+        FROM Relationship r1
+        JOIN Relationship r2
+            ON r1.acount.id = r2.page.acount.id
+           AND r1.page.acount.id = r2.acount.id
+        WHERE r1.acount.id = :accountId
+          AND r1.type = 'BAN_BE'
+          AND r2.type = 'BAN_BE'
+    """)
+    List<Relationship> findMutualFriends(@Param("accountId") Long accountId);
+
+     @Query("SELECT DISTINCT r.page.id " +
+           "FROM Relationship r " +
+           "WHERE r.acount.id = :accountId " +
+           "OR r.page.acount.id = :accountId")
+    List<Long> findMutualFriendPageIdsV(@Param("accountId") Long accountId);
 }

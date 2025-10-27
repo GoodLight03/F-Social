@@ -103,7 +103,7 @@ public class PostController {
             @RequestParam("type") String type,
             @RequestParam("regime") String regime) {
         UpdatePostRequest request = new UpdatePostRequest();
-        log.info("REUPDATE"+request.toString());
+        log.info("REUPDATE" + request.toString());
         request.setTitle(title);
         request.setContent(content);
         try {
@@ -144,18 +144,6 @@ public class PostController {
     public ResponseEntity<?> searchPosts(@RequestParam("keyword") String keyword) {
         List<PostDTO> results = postService.searchPost(keyword);
         return ResponseEntity.ok(results);
-    }
-
-    @PutMapping("/approve/{id}")
-    public ResponseEntity<?> approvePost(@PathVariable Long id) {
-        try {
-            Post post = postService.approvePost(id);
-            return ResponseEntity.ok(post);
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
     }
 
     @GetMapping("/pending")
@@ -207,17 +195,25 @@ public class PostController {
 
     @GetMapping("/pending/group/{pageId}")
     public ResponseEntity<?> getPendingPostsGroup(@PathVariable Long pageId) {
-         List<PostDTO> pendingPosts = postService.getPendingPostsGroup(pageId);
-         return ResponseEntity.ok(pendingPosts);
+        List<PostDTO> pendingPosts = postService.getPendingPostsGroup(pageId);
+        return ResponseEntity.ok(pendingPosts);
 
-     }
-    
+    }
+
     @GetMapping("/approved/{pageId}")
     public ResponseEntity<?> getApprovedPostsByPage(@PathVariable Long pageId) {
-        
+
         List<PostDTO> posts = postService.getApprovedPostsByPage(pageId);
         return ResponseEntity.ok(posts);
-        
+
+    }
+
+    @PutMapping("/approvev/{id}")
+    public ResponseEntity<?> approvePost(
+            @PathVariable Long id) {
+        Post post = postService.approvePost(id);
+        return ResponseEntity.ok(post);
+
     }
 
 }

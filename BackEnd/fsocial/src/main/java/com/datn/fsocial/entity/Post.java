@@ -35,6 +35,7 @@ public class Post {
 
     private String title;
 
+    @Column(columnDefinition = "LONGTEXT")
     private String content;
 
     private Date createTime =new Date(System.currentTimeMillis());

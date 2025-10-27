@@ -17,8 +17,6 @@ public interface PostService {
 
     void deletePost(Long id);
 
-    Post approvePost(Long id);
-
      List<PostDTO> getPendingPost();
 
     List<PostDTO> getPostsByPageAndAccount(Long pageId, Long acountId);
@@ -32,4 +30,6 @@ public interface PostService {
     List<PostDTO> getPendingPostsGroup(Long pageId);
 
     List<PostDTO> getApprovedPostsByPage(Long pageId);
+
+    Post approvePost(Long id);
 }

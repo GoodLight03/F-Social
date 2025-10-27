@@ -2,12 +2,14 @@ package com.datn.fsocial.service.impl;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -133,7 +135,7 @@ public class PostServiceImpl implements PostService {
     @Override
     public Post updatePost(Long id, UpdatePostRequest request) {
 
-        log.info("ID:"+id);
+        log.info("ID:" + id);
         Post existingPost = postRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy bài đăng có ID: " + id));
 
@@ -263,19 +265,6 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public Post approvePost(Long id) {
-        Post post = postRepository.findById(id)
-                .orElseThrow(() -> new BadRequestException("Không tìm thấy bài viết có id: " + id));
-
-        if (!"Chờ duyệt".equalsIgnoreCase(post.getStatus())) {
-            throw new BadRequestException("Bài viết này không ở trạng thái chờ duyệt");
-        }
-
-        post.setStatus("Duyệt");
-        return postRepository.save(post);
-    }
-
-    @Override
     public List<PostDTO> getPendingPost() {
         List<Post> posts = postRepository.findByStatus("Chờ duyệt");
 
@@ -366,52 +355,47 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public List<PostDTO> getPostsToFeed(Long accountId) {
-        // Lấy danh sách page bạn bè hai chiều (mutual friends)
-        List<Relationship> mutualFriendPageIds = relationRepository.findMutualFriendPageIds(accountId);
+    public List<PostDTO> getPostsToFeed(Long acountId) {
+        // Lấy danh sách page bạn bè hai chiều
+        List<Long> relatedPageIds = relationRepository.findMutualFriendPageIdsV(acountId);
 
-        List<Long> mutualFriendPageIdss = mutualFriendPageIds.stream()
-                .map(r -> r.getPage().getId())
-                .collect(Collectors.toList());
-
-        // Lấy page PROFILE của chính user
-        Page myProfilePage = pageRepository.findAll().stream()
-                .filter(p -> Objects.equals(p.getAcount().getId(), accountId)
-                        && "PROFILE".equalsIgnoreCase(p.getType()))
+        // Lấy page profile của chính user
+        Page myProfilePage = pageRepository.findAll()
+                .stream()
+                .filter(p -> Objects.equals(p.getAcount().getId(), acountId))
                 .findFirst()
                 .orElse(null);
 
         if (myProfilePage == null)
             return Collections.emptyList();
 
-        // Thêm page cá nhân của chính mình vào danh sách
-        mutualFriendPageIdss.add(myProfilePage.getId());
+        // Thêm page của chính mình vào danh sách
+        relatedPageIds.add(myProfilePage.getId());
 
-        // Lấy bài viết từ các page này — gồm bài công khai (PUBLIC) và bạn bè (FRIEND /
-        // BAN_BE)
-        List<Post> posts = postRepository.findFeedPosts(mutualFriendPageIdss, List.of("PUBLIC", "FRIEND", "BAN_BE"));
+        // Lấy bài viết từ các page liên quan
+        List<Post> posts = postRepository.findFeedPosts(relatedPageIds, List.of("PUBLIC", "FRIEND"));
 
-        // Lọc bài viết hợp lệ (đảm bảo quan hệ)
+        // Lọc bài viết theo quyền xem
         List<Post> filtered = posts.stream()
                 .filter(post -> {
                     Long postOwnerId = post.getPage().getAcount().getId();
-                    String regime = post.getRegime() != null ? post.getRegime().toUpperCase() : "PUBLIC";
+                    String regime = post.getRegime();
 
-                    // Bài của chính mình luôn thấy
-                    if (Objects.equals(postOwnerId, accountId))
+                    // Bài của chính mình sẽ luôn thấy
+                    if (Objects.equals(postOwnerId, acountId))
                         return true;
 
-                    // Bài của bạn bè 2 chiều => thấy nếu là FRIEND hoặc BAN_BE hoặc PUBLIC
-                    if (mutualFriendPageIds.contains(post.getPage().getId()))
-                        return regime.equals("FRIEND") || regime.equals("BAN_BE") || regime.equals("PUBLIC");
+                    // Bài của bạn bè sễ cài quyền FRIEND hoặc PUBLIC
+                    if (relatedPageIds.contains(post.getPage().getId()))
+                        return regime.equals("FRIEND") || regime.equals("PUBLIC");
 
-                    // Người lạ chỉ thấy PUBLIC
+                    // Người lạ sẽ chỉ thấy PUBLIC
                     return regime.equals("PUBLIC");
                 })
                 .collect(Collectors.toList());
 
         // Chuyển sang DTO
-        return  filtered.stream()
+        return filtered.stream()
                 .map(post -> {
                     PostDTO dto = convertToPostDTO(post);
                     dto.setAccount(post.getAcount());
@@ -420,6 +404,7 @@ public class PostServiceImpl implements PostService {
                     dto.setInteractions(post.getInteractions());
                     dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
+                    dto.setPagein(post.getPage());
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -465,7 +450,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public List<PostDTO> getPendingPostsForum() {
-        List<Post> posts = postRepository.findByStatusAndPageType("CHO_DUYET", "FORUM");
+        List<Post> posts = postRepository.findPendingPostsByPage_NameAndStatus("CHO_DUYET", "FORUM");
         return posts.stream()
                 .map(post -> {
                     PostDTO dto = convertToPostDTO(post);
@@ -522,6 +507,16 @@ public class PostServiceImpl implements PostService {
                     return dto;
                 })
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Post approvePost(Long id) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy bài viết có id: " + id));
+
+        post.setStatus("DUYET");
+
+        return postRepository.save(post);
     }
 
 }

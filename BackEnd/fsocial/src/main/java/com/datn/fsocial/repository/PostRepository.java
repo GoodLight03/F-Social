@@ -67,4 +67,26 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
   List<Post> findByStatusAndPage(String status, Page page);
 
+  List<Post> findByPageIdIn(List<Long> pageIds);
+
+  // Lấy tất cả bài public của các page không nằm trong danh sách pageId
+  @Query("""
+          SELECT p FROM Post p
+          WHERE UPPER(p.regime) = 'PUBLIC'
+            AND (:excludePageIds IS NULL OR p.page.id NOT IN :excludePageIds)
+          ORDER BY p.createTime DESC
+      """)
+  List<Post> findPublicPostsExcludingPages(@Param("excludePageIds") List<Long> excludePageIds);
+
+  @Query(value = """
+          SELECT p
+          FROM Post p
+          WHERE p.status = :status
+            AND p.page.type = :pageType
+          ORDER BY p.createTime DESC
+      """)
+  List<Post> findPendingPostsByPage_NameAndStatus(
+      @Param("status") String status,
+      @Param("pageType") String pageType);
+
 }
