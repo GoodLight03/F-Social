@@ -12,6 +12,8 @@ import { PostService } from '../../../services/post.service';
 import { Users } from '../../../models/users';
 import { ConfirmDialogService } from '../../../services/dialog.service';
 import { TopicService } from '../../../services/topic.service';
+import { SearchService } from '../../../services/search.service';
+import { InteractionService } from '../../../services/interaction.service';
 
 
 @Component({
@@ -57,6 +59,9 @@ export class BlogComponent implements AfterViewInit, OnDestroy, OnInit {
     private route: ActivatedRoute
      , private topicService: TopicService
     , private dialogService: ConfirmDialogService
+        , private searchService: SearchService
+        ,private interactionService: InteractionService
+    
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -105,6 +110,17 @@ export class BlogComponent implements AfterViewInit, OnDestroy, OnInit {
     });
 
     console.log(this.conversations);
+
+      this.searchService.keyword$.subscribe(keyword => {
+
+      console.log('Search keyword for this child:', keyword);
+    });
+
+    this.searchService.submit$.subscribe(keyword => {
+
+      console.log('Child component search submit:', keyword);
+      this.getListgetListStudentByKey(keyword);
+    });
   }
 
   ngAfterViewInit() {
@@ -196,25 +212,24 @@ export class BlogComponent implements AfterViewInit, OnDestroy, OnInit {
 
   idPg = 0;
   remge = '';
-  // getPageById() {
-  //   this.pageservice.getPageById(this.id).subscribe({
-  //     next: res => {
-  //       console.log(res);
-  //       console.log(res.acount.id);
-  //       console.log(this.storageService.getUser().id);
-  //       if (res.acount.id == this.storageService.getUser().id) {
-  //         this.myself = true;
-  //         console.log(this.myself);
-  //       }
-  //       this.remge = res.regime;
+  getListgetListStudentByKey(key: string) {
+    console.log('Keyhi:' + key);
+    if (!key || key.trim() === '') {
+      console.log('Nha:' + key);
+      this.getPostsByPageAndAccount(this.id);
+    } else {
+      this.postService.searchPost(key).subscribe({
+        next: res => {
+          this.posts = res;
+          console.log(res);
+        }, error: err => {
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
 
-  //     }, error: err => {
-  //       console.log(err);
-  //     }
-  //   })
+        }
+      })
+    }
 
-
-  // }
+  }
 
   relationship = '';
   getRelationship() {
@@ -362,6 +377,23 @@ export class BlogComponent implements AfterViewInit, OnDestroy, OnInit {
         console.log(res);
       }, error: err => {
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    })
+  }
+
+  createInter(idP:Number): void {
+    const idPN=0;
+    const formData = new FormData();
+  formData.append('status', 'ACTIVE');
+  formData.append('type', 'SAVED');
+  formData.append('idpostNew', idPN.toString());
+
+    this.interactionService.create(idP,this.storageService.getUser().id,formData).subscribe({
+      next: res => {
+        this.notificationService.success('Thêm thành công')
+      }, error: err => {
+         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
       }
     })
   }
