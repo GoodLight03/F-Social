@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Notification;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Relationship;
 import com.datn.fsocial.model.exception.BadRequestException;
@@ -22,6 +23,7 @@ import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.RelationshipRepository;
 import com.datn.fsocial.service.MemberService;
+import com.datn.fsocial.service.NotificationService;
 import com.datn.fsocial.service.RelationshipService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +43,9 @@ public class RelationshipServiceImpl implements RelationshipService {
 
     @Autowired
     private MemberService memberService;
+
+    @Autowired
+    private NotificationService notificationService;
 
     @Override
     public Relationship createrelation(Long idAc, Long idPag, String status) {
@@ -75,7 +80,7 @@ public class RelationshipServiceImpl implements RelationshipService {
         relation.setType(status);
         if (status.equals("THEO_DOI") || status.equals("BAN_BE")) {
             relation.setFollow(true);
-        } else {
+        }else {
             relation.setFollow(false);
         }
         relation.setCreateUpdate(new Date());
@@ -138,7 +143,8 @@ public class RelationshipServiceImpl implements RelationshipService {
         } else if (status.equals("THEO_DOI")) {
 
             existing.get().setFollow(true);
-        } else {
+        }
+        else {
             existing.get().setFollow(false);
         }
 

@@ -7,7 +7,7 @@ import com.datn.fsocial.model.request.UpdatePostRequest;
 import com.datn.fsocial.model.response.PostDTO;
 
 public interface PostService {
-    Post createPost(Post postC);
+    Post createPost(Post postC, Long id);
 
     Post updatePost(Long id, UpdatePostRequest postU);
 

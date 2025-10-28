@@ -1,6 +1,7 @@
 package com.datn.fsocial.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -65,7 +66,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
   List<Post> findByStatusAndPageType(String status, String pageType);
 
-  List<Post> findByStatusAndPage(String status, Page page);
+  List<Post> findByStatusAndPageOrderByCreateTimeDesc(String status, Page page);
 
   List<Post> findByPageIdIn(List<Long> pageIds);
 
@@ -132,4 +133,12 @@ public interface PostRepository extends JpaRepository<Post, Long> {
   List<Post> searchSavedPostsByAccountId(
       @Param("accountId") Long accountId,
       @Param("keyword") String keyword);
+
+       @Query("""
+    SELECT i.post
+    FROM Interaction i
+    WHERE i.idPostNew = :idPost
+      AND i.type = 'SHARED'
+  """)
+  Optional<Post> findSharedOriginalPost(@Param("idPost") Long idPost);
 }

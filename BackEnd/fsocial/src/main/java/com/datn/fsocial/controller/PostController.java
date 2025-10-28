@@ -47,7 +47,8 @@ public class PostController {
             @RequestParam("topicId") Long topicId,
             @RequestParam(value = "img", required = false) MultipartFile img,
             @RequestParam("type") String type,
-            @RequestParam("regime") String regime) {
+            @RequestParam("regime") String regime,
+             @RequestParam("postOldId") Long postid ) {
         log.info("[CREATE POST REQUEST]" + title + content + pageId + acountId + topicId + type + regime);
 
         Post post = new Post();
@@ -85,7 +86,7 @@ public class PostController {
         topic.setId(topicId);
         post.setTopic(topic);
 
-        Post createdPost = postService.createPost(post);
+        Post createdPost = postService.createPost(post,postid);
 
         return ResponseEntity.ok(createdPost);
 

@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Interaction;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Post;
 import com.datn.fsocial.entity.Relationship;
@@ -28,7 +29,9 @@ import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.PostRepository;
 import com.datn.fsocial.repository.RelationshipRepository;
 import com.datn.fsocial.repository.TopicRepository;
+import com.datn.fsocial.service.InteractionService;
 import com.datn.fsocial.service.PostService;
+import com.datn.fsocial.service.ReactionService;
 import com.datn.fsocial.service.RelationshipService;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -56,8 +59,14 @@ public class PostServiceImpl implements PostService {
     @Autowired
     private RelationshipService relationService;
 
+    @Autowired
+    private InteractionService interactionService;
+
+    @Autowired
+    private ReactionService reactionService;
+
     @Override
-    public Post createPost(Post post) {
+    public Post createPost(Post post, Long postid) {
         if (post.getPage() == null || post.getPage().getId() == 0) {
             throw new BadRequestException("Page ID is required when creating a post");
         }
@@ -129,7 +138,16 @@ public class PostServiceImpl implements PostService {
         }
 
         post.setCreateTime(new Date(System.currentTimeMillis()));
-        return postRepository.save(post);
+        Post save = postRepository.save(post);
+        if (post.getType().equals("SHARED")) {
+            Interaction interaction = new Interaction();
+            interaction.setPost(postRepository.findById(postid).get());
+            interaction.setAcount(post.getAcount());
+            interaction.setType("SHARED");
+            interaction.setIdPostNew(save.getId());
+            interactionService.createInteracrtion(interaction, post.getAcount().getId(), postid);
+        }
+        return save;
     }
 
     @Override
@@ -247,7 +265,6 @@ public class PostServiceImpl implements PostService {
                     dto.setAccount(post.getAcount());
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
-                    dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
                     return dto;
                 })
@@ -277,6 +294,15 @@ public class PostServiceImpl implements PostService {
                     return dto;
                 })
                 .collect(Collectors.toList());
+    }
+
+    // hàm thực hiện lấy bài đăng đã được chia sẻ với id truyền vào idPost
+    public Post postSharedView(Long id) {
+        if (postRepository.findSharedOriginalPost(id).isPresent()) {
+            return postRepository.findSharedOriginalPost(id).get();
+        } else {
+            return null;
+        }
     }
 
     @Override
@@ -345,9 +371,11 @@ public class PostServiceImpl implements PostService {
                     PostDTO dto = convertToPostDTO(post);
                     dto.setAccount(post.getAcount());
                     dto.setTopic(post.getTopic());
+                    dto.setReaction(reactionService.getReaction(accountId, post.getId()));
+                     dto.setPostShared(postSharedView(post.getId()));
+                      dto.setPageShared(postSharedView(post.getId()) !=null ?postSharedView(post.getId()).getPage():null);
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
                     return dto;
                 })
@@ -400,9 +428,10 @@ public class PostServiceImpl implements PostService {
                     PostDTO dto = convertToPostDTO(post);
                     dto.setAccount(post.getAcount());
                     dto.setTopic(post.getTopic());
+                     dto.setPostShared(postSharedView(post.getId()));
+                      dto.setPageShared(postSharedView(post.getId()) !=null ?postSharedView(post.getId()).getPage():null);
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
                     dto.setPagein(post.getPage());
                     return dto;
@@ -458,7 +487,6 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
                     return dto;
                 })
@@ -474,7 +502,7 @@ public class PostServiceImpl implements PostService {
             throw new BadRequestException("Trang này không phải group private.");
         }
 
-        List<Post> posts = postRepository.findByStatusAndPage("CHO_DUYET", page);
+        List<Post> posts = postRepository.findByStatusAndPageOrderByCreateTimeDesc("CHO_DUYET", page);
         return posts.stream()
                 .map(post -> {
                     PostDTO dto = convertToPostDTO(post);
@@ -482,7 +510,6 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
                     return dto;
                 })
@@ -494,7 +521,7 @@ public class PostServiceImpl implements PostService {
         Page page = pageRepository.findById(pageId)
                 .orElseThrow(() -> new BadRequestException("Không tìm thấy Page có ID: " + pageId));
 
-        List<Post> posts = postRepository.findByStatusAndPage("DUYET", page);
+        List<Post> posts = postRepository.findByStatusAndPageOrderByCreateTimeDesc("DUYET", page);
         return posts.stream()
                 .map(post -> {
                     PostDTO dto = convertToPostDTO(post);
@@ -502,7 +529,6 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
                     return dto;
                 })
@@ -529,7 +555,6 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
                     return dto;
                 })
@@ -538,10 +563,10 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public List<PostDTO> searchPostInteracSaved(Long accountId, String keyword) {
-       if (keyword.trim() == null) {
+        if (keyword.trim() == null) {
             getPostInteracSaved(accountId);
         }
-         List<Post> searchPost = postRepository.searchSavedPostsByAccountId(accountId, keyword);
+        List<Post> searchPost = postRepository.searchSavedPostsByAccountId(accountId, keyword);
         return searchPost.stream()
                 .map(post -> {
                     PostDTO dto = convertToPostDTO(post);
@@ -549,7 +574,6 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
                     return dto;
                 })
@@ -573,12 +597,10 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setReactions(post.getReactions());
                     dto.setComments(post.getComments());
                     return dto;
                 })
                 .collect(Collectors.toList());
     }
-    
 
 }

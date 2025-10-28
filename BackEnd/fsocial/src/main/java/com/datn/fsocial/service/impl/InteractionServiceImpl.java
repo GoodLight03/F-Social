@@ -48,7 +48,7 @@ public class InteractionServiceImpl implements InteractionService {
             interactions.setCreateTime(new Date());
         } else {
             String type=interactions.getType();
-
+            Long idNew=interactions.getIdPostNew();
             interactions = new Interaction();
             interactions.setAcount(account);
             interactions.setPost(post);
@@ -57,7 +57,7 @@ public class InteractionServiceImpl implements InteractionService {
             interactions.setCreateTime(new Date(System.currentTimeMillis()));
 
             if ("SHARED".equals(interactions.getType())) {
-                interactions.setIdPostNew(interactions.getIdPostNew());
+                interactions.setIdPostNew(idNew);
             } else {
                 interactions.setIdPostNew(0);
             }

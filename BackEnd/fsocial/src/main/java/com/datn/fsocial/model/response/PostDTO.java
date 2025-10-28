@@ -21,6 +21,7 @@ import lombok.Setter;
 import com.datn.fsocial.entity.Topic;
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.entity.Post;
 import com.datn.fsocial.entity.Interaction;
 import com.datn.fsocial.entity.Reaction;
 import com.datn.fsocial.entity.Comment;
@@ -44,7 +45,9 @@ public class PostDTO {
     private Topic Topic;
 	private Page Page;
     private Page Pagein;
+    private Page PageShared;
+    private Post postShared;
     private List<Interaction> interactions;
-    private List<Reaction> reactions;
     private List<Comment> comments;
+    private Reaction reaction;
 }
