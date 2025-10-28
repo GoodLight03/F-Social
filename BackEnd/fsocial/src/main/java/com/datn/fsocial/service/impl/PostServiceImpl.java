@@ -519,4 +519,66 @@ public class PostServiceImpl implements PostService {
         return postRepository.save(post);
     }
 
+    @Override
+    public List<PostDTO> getPostInteracSaved(Long idAC) {
+        List<Post> savedPosts = postRepository.findSavedPostsByAccountId(idAC);
+        return savedPosts.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    dto.setInteractions(post.getInteractions());
+                    dto.setReactions(post.getReactions());
+                    dto.setComments(post.getComments());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PostDTO> searchPostInteracSaved(Long accountId, String keyword) {
+       if (keyword.trim() == null) {
+            getPostInteracSaved(accountId);
+        }
+         List<Post> searchPost = postRepository.searchSavedPostsByAccountId(accountId, keyword);
+        return searchPost.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    dto.setInteractions(post.getInteractions());
+                    dto.setReactions(post.getReactions());
+                    dto.setComments(post.getComments());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PostDTO> searchPostForForum(String keyword) {
+        List<Post> posts;
+
+        if (keyword == null || keyword.trim().isEmpty()) {
+            posts = postRepository.findPendingPostsByPage_NameAndStatus("DUYET", "FORUM");
+        }
+
+        posts = postRepository.searchPendingForumPosts("DUYET", "FORUM", keyword);
+
+        return posts.stream()
+                .map(post -> {
+                    PostDTO dto = convertToPostDTO(post);
+                    dto.setAccount(post.getAcount());
+                    dto.setTopic(post.getTopic());
+                    dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+                    dto.setInteractions(post.getInteractions());
+                    dto.setReactions(post.getReactions());
+                    dto.setComments(post.getComments());
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+    
+
 }

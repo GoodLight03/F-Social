@@ -142,7 +142,7 @@ public class PostController {
 
     @GetMapping("/search")
     public ResponseEntity<?> searchPosts(@RequestParam("keyword") String keyword) {
-        List<PostDTO> results = postService.searchPost(keyword);
+        List<PostDTO> results = postService.searchPostForForum(keyword);
         return ResponseEntity.ok(results);
     }
 
@@ -215,5 +215,20 @@ public class PostController {
         return ResponseEntity.ok(post);
 
     }
+
+     //hàm hiển thị bài đắng đã yêu thích
+    @GetMapping("/saved/{accountId}")
+    public ResponseEntity<List<PostDTO>> getSavedPosts(@PathVariable Long accountId) {
+        List<PostDTO> posts = postService.getPostInteracSaved(accountId);
+        return ResponseEntity.ok(posts);
+    }
+    //hàm tìm kiếm bài đắng đã yêu thích
+    @GetMapping("/saved/search/{accountId}/{keyword}")
+    public ResponseEntity<List<PostDTO>> searchSavedPosts(
+        @PathVariable Long accountId,
+        @PathVariable String keyword) {
+
+    List<PostDTO> posts = postService.searchPostInteracSaved(accountId, keyword);
+    return ResponseEntity.ok(posts);}
 
 }

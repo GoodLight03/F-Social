@@ -79,7 +79,7 @@ public class ProjectSecurityConfig {
                                                 .requestMatchers("/api/acount/username**", "/api/acount/update/**",
                                                                 "/api/acount/updatejoin/**", "/api/acount/page/**",
                                                                 "/api/relationship/**", "/api/member/**",
-                                                                "/api/page/**",
+                                                                "/api/page/**","/api/interaction/**",
                                                                 "/api/chats/**")
                                                 .hasAnyRole("STUDENT", "LECTURER", "FACULTY", "SCHOOL")
                                                 .requestMatchers("/api/acount/**", "/api/faculty/**",

@@ -32,4 +32,10 @@ public interface PostService {
     List<PostDTO> getApprovedPostsByPage(Long pageId);
 
     Post approvePost(Long id);
+
+    List<PostDTO> getPostInteracSaved(Long idAC);
+
+    List<PostDTO> searchPostInteracSaved(Long accountI, String keyword);
+
+    List<PostDTO> searchPostForForum(String keyword);
 }

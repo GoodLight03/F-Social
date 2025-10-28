@@ -24,57 +24,28 @@ import lombok.extern.slf4j.Slf4j;
 @CrossOrigin(origins = "*", maxAge = 3600)
 @Slf4j
 public class InteractionController {
-     @Autowired
+      @Autowired
         private InteractionService interactionService;
+        
 
-        @PostMapping("/favor/{accountId}/{postId}")
-        public ResponseEntity<?> savePostFavor(
-                        @PathVariable Long accountId,
-                        @PathVariable Long postId) {
-                Interaction result = interactionService.savePostFavor(accountId, postId);
-                return ResponseEntity.ok(result);
+        @PostMapping("/create/{idAcc}/{idPost}")
+        public ResponseEntity<Interaction> createInteraction(
+                @PathVariable Long idAcc,
+                @PathVariable Long idPost,
+                @RequestParam("status") String status,
+                @RequestParam("type") String type,
+                @RequestParam(value = "idpostNew",required = false)  Long idPostNew) {
+
+                Interaction interaction = new Interaction();
+                interaction.setStatus(status);
+                interaction.setType(type);
+                interaction.setIdPostNew(idPostNew);
+                Interaction result = interactionService.createInteracrtion(interaction, idAcc, idPost);
+                return ResponseEntity.ok().build();
         }
-
-        @DeleteMapping("/delete/{id}")
-        public ResponseEntity<?> deletePostFavorInteraction(@PathVariable Long id) {
-                interactionService.deletePostInteraction(id);
-                return ResponseEntity.ok("Xóa thành công bài viết khỏi danh sách yêu thích");
-        }
-
-        @GetMapping("/searchFavor/{keyword}")
-        public ResponseEntity<?> searchPostFavor(
-                        @RequestParam("keyword") String keyword,
-                        @PathVariable Long accountId) {
-                List<Interaction> results = interactionService.search(keyword, accountId);
-                return ResponseEntity.ok(results);
-        }
-
-        @GetMapping("/favor/{accountId}")
-        public ResponseEntity<?> getAllFavorPosts(@PathVariable("accountId") Long accountId) {
-                List<Interaction> results = interactionService.getAllByid(accountId);
-                return ResponseEntity.ok(results);
-        }
-
-        @PostMapping("/share")
-        public ResponseEntity<Interaction> sharePost(
-                        @PathVariable Long postId,
-                        @PathVariable Long accountId) {
-
-                Interaction interaction = interactionService.sharePost(postId, accountId);
-                return ResponseEntity.ok(interaction);
-        }
-
-        @GetMapping("/share/search/{keyword}")
-        public ResponseEntity<List<Interaction>> searchShare(
-                        @PathVariable("keyword") String keyword,
-                        @PathVariable Long accountId) {
-
-                List<Interaction> result = interactionService.searchShare(keyword, accountId);
-                return ResponseEntity.ok(result);
-        }
-        @GetMapping("/share/all/{accountId}")
-        public ResponseEntity<List<Interaction>> getAllShared(@PathVariable Long accountId) {
-                List<Interaction> result = interactionService.getAllByShare(accountId);
-        return ResponseEntity.ok(result);
+    @DeleteMapping("/delete/{idIter}")
+    public ResponseEntity<String> deleteInteraction(@PathVariable Long idIter) {
+            interactionService.deleteInteraction(idIter);
+            return ResponseEntity.ok("Đã xóa tương tác có ID: " + idIter);
     }
 }

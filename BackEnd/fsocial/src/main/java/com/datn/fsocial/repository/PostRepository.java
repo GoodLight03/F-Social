@@ -89,4 +89,47 @@ public interface PostRepository extends JpaRepository<Post, Long> {
       @Param("status") String status,
       @Param("pageType") String pageType);
 
+  @Query("""
+          SELECT p
+          FROM Post p
+          WHERE p.status = :status
+            AND p.page.type = :pageType
+            AND (
+                 LOWER(p.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+              OR LOWER(p.content) LIKE LOWER(CONCAT('%', :keyword, '%'))
+              OR LOWER(p.type) LIKE LOWER(CONCAT('%', :keyword, '%'))
+              OR LOWER(p.status) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            )
+          ORDER BY p.createTime DESC
+      """)
+  List<Post> searchPendingForumPosts(
+      @Param("status") String status,
+      @Param("pageType") String pageType,
+      @Param("keyword") String keyword);
+
+  // hàm lấy tất cả các bài đăng đã yêu thích
+  @Query("""
+          SELECT i.post
+          FROM Interaction i
+          WHERE i.acount.id = :accountId
+            AND i.type = 'SAVED'
+            AND i.status = 'ACTIVE'
+      """)
+  List<Post> findSavedPostsByAccountId(@Param("accountId") Long accountId);
+
+  // Hàm tìm kiếm bài đăng theo yêu thích
+  @Query("""
+          SELECT i.post
+          FROM Interaction i
+          WHERE i.acount.id = :accountId
+            AND i.type = 'SAVED'
+            AND i.status = 'ACTIVE'
+            AND (
+                  LOWER(i.post.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+               OR LOWER(i.post.content) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            )
+      """)
+  List<Post> searchSavedPostsByAccountId(
+      @Param("accountId") Long accountId,
+      @Param("keyword") String keyword);
 }
