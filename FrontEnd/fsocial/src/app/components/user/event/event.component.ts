@@ -75,7 +75,7 @@ export class EventComponent implements OnInit {
   }
 
   joinEvent(eventId: number) {
-    this.relationshipService.createv(this.storageService.getUser().id,eventId,'THAM_GIA_EVENT').subscribe({
+    this.relationshipService.createv(this.storageService.getUser().id, eventId, 'THAM_GIA_EVENT').subscribe({
       next: res => {
         this.notificationService.success('Đã tham gia');
         console.log(res);
@@ -96,6 +96,24 @@ export class EventComponent implements OnInit {
         console.log(err);
       }
     })
+  }
+
+  calculateDaysLeft(item: any): string {
+    if (item.startDate) {
+      const today = new Date();
+      const startDate = new Date(item.startDate);
+
+      const diffTime = startDate.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays > 0) {
+        return `${diffDays} Day${diffDays > 1 ? 's' : ''}`;
+      } else {
+        return 'Đã diễn ra';
+      }
+    } else {
+      return '';
+    }
   }
 
 }

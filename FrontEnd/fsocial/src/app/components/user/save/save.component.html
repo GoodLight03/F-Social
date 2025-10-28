@@ -1,96 +1,50 @@
-
-  
-        <div class="filter-head mb-6 d-center justify-content-between">
-            <h5>Favourite</h5>
-            <button class="d-center">
-                <i class="material-symbols-outlined mat-icon"> tune </i>
-            </button>
-        </div>
-        <div class="single-box filter-single-box text-start p-5 p-md-3 d-grid d-xl-flex align-items-center gap-4">
-            <div class="avatar-area">
-                <a href="#"><img src="assets/images/save-post-avatar-1.png" class="max-un" alt="icon"></a>
-            </div>
-            <div class="title-area">
-                <h5><a href="saved-post-details.html">Shuttle is a transport-tech company making daily commutes
-                        convenient and affordable for the middle-income people ...</a></h5>
-                <div class="inside-profile pt-3 pb-4">
-                    <div class="avatar-area d-flex align-items-center gap-3">
-                        <a href="#"><img src="assets/images/avatar-5.png" class="max-un" alt="icon"></a>
-                        <p class="mdtxt">Saved from Atikur Rahman's post in UI/UX DESIGN COMMUNITY</p>
-                    </div>
-                </div>
-                <div class="btn-item d-flex gap-3">
-                    <a href="#" class="cmn-btn">
-                        Collection
-                    </a>
-                    <a href="#" class="cmn-btn third gap-1">
-                        <i class="material-symbols-outlined mat-icon fs-xl"> google_plus_reshare </i>
-                        Share
-                    </a>
-                    <div class="group-btn cus-dropdown d-flex dropend">
-                        <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                        </button>
-                        <ul class="dropdown-menu p-4 pt-2">
-                            <li>
-                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                    <i class="material-symbols-outlined mat-icon"> person_remove </i>
-                                    <span>Unfollow</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                    <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                    <span>Hide</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+<div class="filter-head mb-6 d-center justify-content-between">
+    <h5>Danh sách bài viết yêu thích</h5>
+    <button class="d-center">
+        <i class="material-symbols-outlined mat-icon"> tune </i>
+    </button>
+</div>
+<div class="single-box filter-single-box text-start p-5 p-md-3 d-grid d-xl-flex align-items-center gap-4"
+    *ngFor="let item of posts ">
+    <div class="avatar-area">
+        <a href="#"><img style="width: 180px; height: 187px;"
+                [src]="item.img ? 'data:image/jpg;base64,' + item.img : 'assets/images/save-post-avatar-1.png'"
+                class="max-un" alt="icon"></a>
+    </div>
+    <div class="title-area">
+        <h5><a [routerLink]="['/postdetail', item.id]">{{item.title}}</a></h5>
+        <div class="inside-profile pt-3 pb-4">
+            <div class="avatar-area d-flex align-items-center gap-3">
+                <a href="#"><img src="assets/images/avatar-5.png" class="max-un" alt="icon"></a>
+                <p class="mdtxt">{{item.content.length > 100 ? (item.content | slice:0:100) + '...' : item.content}}</p>
             </div>
         </div>
-        <div class="single-box filter-single-box text-start p-5 p-md-3 d-grid d-xl-flex align-items-center gap-4">
-            <div class="avatar-area">
-                <a href="#"><img src="assets/images/save-post-avatar-2.png" class="max-un" alt="icon"></a>
-            </div>
-            <div class="title-area">
-                <h5><a href="saved-post-details.html">Integer condimentum scelerisque rhoncus. Integer sit amet rutrum
-                        libero. Donec ultrices urna vitae diam gravida ...</a></h5>
-                <div class="inside-profile pt-3 pb-4">
-                    <div class="avatar-area d-flex align-items-center gap-3">
-                        <a href="#"><img src="assets/images/avatar-2.png" class="max-un" alt="icon"></a>
-                        <p class="mdtxt">Saved from Atikur Rahman's post in UI/UX DESIGN COMMUNITY</p>
-                    </div>
-                </div>
-                <div class="btn-item d-flex gap-3">
-                    <a href="#" class="cmn-btn">
-                        Collection
-                    </a>
-                    <a href="#" class="cmn-btn third gap-1">
-                        <i class="material-symbols-outlined mat-icon fs-xl"> google_plus_reshare </i>
-                        Share
-                    </a>
-                    <div class="group-btn cus-dropdown d-flex dropend">
-                        <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                        </button>
-                        <ul class="dropdown-menu p-4 pt-2">
-                            <li>
-                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                    <i class="material-symbols-outlined mat-icon"> person_remove </i>
-                                    <span>Unfollow</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="droplist d-flex align-items-center gap-2" href="#">
-                                    <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                    <span>Hide</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+        <div class="btn-item d-flex gap-3">
+            
+             <a (click)="decline(item)" style="cursor:pointer;" class="cmn-btn third gap-1">
+                <i class="material-symbols-outlined mat-icon fs-xl"> google_plus_reshare </i>
+                Xóa
+            </a>
+            <div class="group-btn cus-dropdown d-flex dropend">
+                <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
+                    aria-expanded="false">
+                    <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
+                </button>
+                <ul class="dropdown-menu p-4 pt-2">
+                    <li>
+                        <a class="droplist d-flex align-items-center gap-2" href="#">
+                            <i class="material-symbols-outlined mat-icon"> person_remove </i>
+                            <span>Unfollow</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="droplist d-flex align-items-center gap-2" href="#">
+                            <i class="material-symbols-outlined mat-icon"> hide_source </i>
+                            <span>Hide</span>
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
+    </div>
+</div>

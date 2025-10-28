@@ -11,6 +11,7 @@ import { User } from '../../../models/user';
 import { PostService } from '../../../services/post.service';
 import { Users } from '../../../models/users';
 import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
+import { ReactionService } from '../../../services/reaction.service';
 
 @Component({
   selector: 'app-feed',
@@ -52,7 +53,8 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     private communitiService: CommunitiService,
     private shareData: ShareDataService,
     private postService: PostService,
-    private notificationCallApiService: NotificationCallApiService
+    private notificationCallApiService: NotificationCallApiService,
+    private reactionService:ReactionService
 
   ) {
     this.router.events.subscribe(event => {
@@ -211,7 +213,13 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     formData.append('pageId', this.idPg.toString());
     formData.append('acountId', this.storageService.getUser().id.toString());
     formData.append('topicId', this.registerForm.topicId);
-    formData.append('type', this.registerForm.type || 'POST');
+    if (this.sharedItem) {
+      formData.append('type', this.registerForm.type || 'SHARED');
+      formData.append('postOldId', this.sharedId.toString());
+    } else {
+      formData.append('type', this.registerForm.type || 'POST');
+      formData.append('postOldId', this.sharedId.toString());
+    }
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
     if (this.registerForm.img) {
       formData.append('img', this.registerForm.img);
@@ -466,6 +474,23 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
       this.commentingPostId = null; // nếu đang mở thì ấn lần nữa sẽ ẩn
     } else {
       this.commentingPostId = postId; // mở phần comment của post này
+    }
+  }
+
+  toggleLike(item: any) {
+    if (item.reaction) {
+      // Đã like rồi -> gửi request xóa reaction
+      this.reactionService.delete(item.reaction.id).subscribe({
+        next: () => {
+          item.reaction = null; // cập nhật lại view
+        }
+      });
+    } else {
+      this.reactionService.create(item.id, this.storageService.getUser().id).subscribe({
+        next: (res) => {
+          item.reaction = res; // cập nhật lại view
+        }
+      });
     }
   }
 

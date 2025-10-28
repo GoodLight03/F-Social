@@ -51,18 +51,26 @@
                     </span>
                     <div class="d-center gap-2 mt-4">
                         <!-- Nếu chưa tham gia -->
-                        <button *ngIf="!item.relationship || item.relationship.type !== 'THAM_GIA_EVENT'"
+                        <button *ngIf="calculateDaysLeft(item) !== 'Đã diễn ra' && (!item.relationship || item.relationship.type !== 'THAM_GIA_EVENT')"
                             class="cmn-btn justify-content-center gap-1 w-100" (click)="joinEvent(item.id)">
                             <i class="material-symbols-outlined mat-icon"> event_available </i>
                             Tham gia
                         </button>
 
                         <!-- Nếu đã tham gia -->
-                        <button *ngIf="item.relationship && item.relationship.type === 'THAM_GIA_EVENT'"
+                        <button *ngIf="calculateDaysLeft(item) !== 'Đã diễn ra' && item.relationship && item.relationship.type === 'THAM_GIA_EVENT'"
                             class="cmn-btn justify-content-center gap-1 w-100 bg-danger text-white"
                             (click)="cancelJoinEvent(item)">
                             <i class="material-symbols-outlined mat-icon"> event_busy </i>
                             Hủy tham gia
+                        </button>
+
+                        <!-- Nếu đã diễn ra -->
+                        <button *ngIf="calculateDaysLeft(item) === 'Đã diễn ra'"
+                            class="cmn-btn justify-content-center gap-1 w-100 bg-secondary text-white"
+                            [routerLink]="['/eventdetail', item.id]">
+                            <i class="material-symbols-outlined mat-icon">event</i>
+                            Đã diễn ra
                         </button>
                     </div>
                 </div>

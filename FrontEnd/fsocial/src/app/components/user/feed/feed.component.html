@@ -163,7 +163,8 @@
                             </div>
                             <div class="info-area" *ngIf="item.page?.id !== item.pagein?.id">
                                 <h6 class="m-0"><a href="public-profile-post.html">{{item.page.name}}</a></h6>
-                                <span class="mdtxt status">{{item.pagein?.name}} &nbsp;&nbsp;&nbsp; {{getTimeAgo(item.createTime) }}</span>
+                                <span class="mdtxt status">{{item.pagein?.name}} &nbsp;&nbsp;&nbsp;
+                                    {{getTimeAgo(item.createTime) }}</span>
                                 <i class="material-symbols-outlined mat-icon ms-1" *ngIf="item.regime === 'PUBLIC'">
                                     public </i>
                                 <i class="material-symbols-outlined mat-icon ms-1" *ngIf="item.regime === 'PRIVATE'">
@@ -218,15 +219,23 @@
                     <div class="post-img" *ngIf="item.img">
                         <img [src]="'data:image/jpg;base64,' + item.img" class="w-100" alt="image">
                     </div>
-                    <!-- <div class="post-img  d-flex justify-content-between flex-wrap gap-2 gap-lg-3">
-                        <div class="single">
-                            <img src="assets/images/post-img-2.png" alt="image">
+                    <div class="shared-content border rounded-3 p-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar"
+                                class="rounded-circle" width="40" height="40">
+                            <div>
+                                <span class="mdtxt status">{{ item.pageShared?.name }}</span><br>
+                                <small class="text-muted">{{ getTimeAgo(item.postShared?.createTime) }}</small>
+                            </div>
                         </div>
-                        <div class="single d-grid gap-3">
-                            <img src="assets/images/post-img-3.png" alt="image">
-                            <img src="assets/images/post-img-4.png" alt="image">
+
+                        <p class="mb-2">{{ item.postShared?.content }}</p>
+
+                        <div *ngIf="item.postShared?.img" class="shared-img mt-2">
+                            <img [src]="'data:image/jpg;base64,' + item.postShared.img" class="w-100 rounded"
+                                alt="shared image">
                         </div>
-                    </div> -->
+                    </div>
                 </div>
                 <div class="total-react-share pb-4 d-center gap-2 flex-wrap justify-content-between">
                     <div class="friends-list d-flex gap-3 align-items-center text-center">
@@ -243,7 +252,12 @@
                     </div>
                 </div>
                 <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
-                    <button class="d-center gap-1 gap-sm-2 mdtxt">
+                    <!-- <button class="d-center gap-1 gap-sm-2 mdtxt">
+                        <i class="material-symbols-outlined mat-icon"> favorite </i>
+                        Like
+                    </button> -->
+                    <button class="d-center gap-1 gap-sm-2 mdtxt" [ngClass]="{'active-like': item.reaction != null}"
+                        (click)="toggleLike(item)">
                         <i class="material-symbols-outlined mat-icon"> favorite </i>
                         Like
                     </button>

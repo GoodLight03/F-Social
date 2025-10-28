@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { StorangeService } from '../../../services/storange.service';
 import { ChatService } from '../../../services/chat.service';
 import { NotificationService } from '../../../services/notification.service';
@@ -8,6 +8,7 @@ import { PageService } from '../../../services/page.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RelationshipService } from '../../../services/relationship.service';
 import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
+import { NotificationSSEService } from '../../../services/notificationsse.service';
 
 @Component({
   selector: 'app-memberrequest',
@@ -23,7 +24,9 @@ export class MemberrequestComponent implements OnInit {
     , private pageservice: PageService
     , private router: Router,
     private route: ActivatedRoute,
-    private relationshipService: RelationshipService,
+    private notificationServicesse: NotificationSSEService,
+  private cd : ChangeDetectorRef
+    , private relationshipService: RelationshipService,
     private notificationCallApiService: NotificationCallApiService
   ) {
 
@@ -89,12 +92,14 @@ export class MemberrequestComponent implements OnInit {
 
   type = '';
   regime = '';
+  name='';
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({
       next: res => {
         console.log(res);
         this.type = res.type;
         this.regime = res.regime;
+        this.name=res.name;
 
         if (this.type === 'GROUP') {
           if (this.regime === 'PRIVATE') {
@@ -141,11 +146,30 @@ export class MemberrequestComponent implements OnInit {
   approve(item: any) {
     this.relationshipService.updatev(item.relationship.id, 'THANH_VIEN_NHOM').subscribe({
       next: res => {
-        this.notificationService.success('Đã chấp nhận');
-        console.log(res);
-        this.getListgetListPage(this.change);
+        this.notificationService.success('Gửi kết bạn thành công!');
+        this.notificationCallApiService.createNotification(item.acount.id, 'Yêu cầu được duyệt' + '/Bạn đã là thành viên của nhóm: '+this.name, this.id, 'THANH_VIEN_NHOM').subscribe({
+          next: res => {
+            this.notificationService.success('Đã chấp nhận');
+            console.log(res);
+            this.getListgetListPage(this.change);
+          }
+        })
+        this.tellingFuture(this.name, item.acount.id);
+
       }, error: err => {
         console.log(err);
+      }
+    })
+  }
+
+  waitText = '';
+  tellingFuture(name: string, id: number) {
+
+    this.notificationServicesse.requestFortuneTeller('name', id).subscribe({
+      next: waitText => {
+        this.waitText = waitText.content;
+        //this.getPage();
+        this.cd.detectChanges();
       }
     })
   }

@@ -209,7 +209,7 @@
                     <div class="col-xl-5">
                         <div class="find-tickets p-5">
                             <!-- Nếu chưa tham gia -->
-                            <button *ngIf="!relationship || relationship !== 'THAM_GIA_EVENT'"
+                            <button *ngIf="daysLeftText!== 'Đã diễn ra' && (!relationship || relationship !== 'THAM_GIA_EVENT')"
                                 style="    margin-bottom: 30px;" class="cmn-btn justify-content-center gap-1 w-100"
                                 (click)="joinEvent()">
                                 <i class="material-symbols-outlined mat-icon"> event_available </i>
@@ -217,7 +217,7 @@
                             </button>
 
                             <!-- Nếu đã tham gia -->
-                            <button *ngIf="relationship && relationship === 'THAM_GIA_EVENT'"
+                            <button *ngIf="daysLeftText !== 'Đã diễn ra' && relationship && relationship === 'THAM_GIA_EVENT'"
                                 style="    margin-bottom: 30px;"
                                 class="cmn-btn justify-content-center gap-1 w-100 bg-danger text-white"
                                 (click)="cancelJoinEvent()">

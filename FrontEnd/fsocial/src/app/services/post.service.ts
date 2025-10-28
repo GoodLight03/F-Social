@@ -70,4 +70,13 @@ export class PostService {
     return this.http.get(POST_API + 'approved/' + id);
   }
 
+  savedPostBlog(id: number): Observable<any> {
+    return this.http.get(POST_API + 'saved/' + id);
+  }
+
+  searchPostBlog(id: number, key:string): Observable<any> {
+    return this.http.get(POST_API + 'saved/search/' + id+'/'+key);
+  }
+
+
 }
