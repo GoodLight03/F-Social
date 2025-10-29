@@ -21,6 +21,8 @@ public interface RelationshipService {
 
     Relationship getrelation(Long idAc,Long idPag);
 
+    Relationship getrelationV(Long idAc,Long idPag);
+
     Relationship follow(Long relation, Long idAc, Long idPag, Boolean follow);
 
     List<Map<String, Object>> getMemberStats(Long pageId, int days);

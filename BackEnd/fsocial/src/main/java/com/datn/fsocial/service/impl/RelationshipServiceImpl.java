@@ -282,4 +282,13 @@ public class RelationshipServiceImpl implements RelationshipService {
         return result;
     }
 
+   @Override
+   public Relationship getrelationV(Long idAc, Long idPag) {
+    Optional<Relationship> reOptional=relationshipRepository.findByAccountAndPage(idAc, idPag);
+    if(reOptional.isPresent()){
+        return reOptional.get();
+    }
+    return new Relationship();
+   }
+
 }

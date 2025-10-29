@@ -96,6 +96,15 @@ public class RelationshipController {
         return ResponseEntity.ok(relation);
     }
 
+     @GetMapping("/getv/{idAc}/{idPag}")
+    public ResponseEntity<Relationship> getRelationv(
+            @PathVariable Long idAc,
+            @PathVariable Long idPag) {
+
+        Relationship relation = relationshipService.getrelationV(idAc, idPag);
+        return ResponseEntity.ok(relation);
+    }
+
      @PostMapping("/follow/{idAc}/{idPag}/{idRe}/{follow}")
     public ResponseEntity<Relationship> getRelation(
             @PathVariable Long idAc,

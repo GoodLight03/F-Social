@@ -336,7 +336,12 @@ public class PostServiceImpl implements PostService {
                 );
                 relationDone = relationType.map(Relationship::getType).orElse("NONE");
             }
-            relationDone = relationService.getrelation(accountId, pageId).getType();
+            if ("PROFILE".equals(pageType)) {
+                relationDone = relationService.getrelation(accountId, pageId).getType();
+            } else {
+                relationDone = relationService.getrelationV(accountId, pageId).getType();
+
+            }
 
             log.info(relationDone + " - " + pageType);
             if (Objects.equals(page.getAcount().getId(), accountId)) {
@@ -374,8 +379,9 @@ public class PostServiceImpl implements PostService {
                     dto.setAccount(post.getAcount());
                     dto.setTopic(post.getTopic());
                     dto.setReaction(reactionService.getReaction(accountId, post.getId()));
-                     dto.setPostShared(postSharedView(post.getId()));
-                      dto.setPageShared(postSharedView(post.getId()) !=null ?postSharedView(post.getId()).getPage():null);
+                    dto.setPostShared(postSharedView(post.getId()));
+                    dto.setPageShared(
+                            postSharedView(post.getId()) != null ? postSharedView(post.getId()).getPage() : null);
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
                     dto.setComments(post.getComments());
@@ -430,9 +436,10 @@ public class PostServiceImpl implements PostService {
                     PostDTO dto = convertToPostDTO(post);
                     dto.setAccount(post.getAcount());
                     dto.setTopic(post.getTopic());
-                     dto.setReaction(reactionService.getReaction(acountId, post.getId()));
-                     dto.setPostShared(postSharedView(post.getId()));
-                      dto.setPageShared(postSharedView(post.getId()) !=null ?postSharedView(post.getId()).getPage():null);
+                    dto.setReaction(reactionService.getReaction(acountId, post.getId()));
+                    dto.setPostShared(postSharedView(post.getId()));
+                    dto.setPageShared(
+                            postSharedView(post.getId()) != null ? postSharedView(post.getId()).getPage() : null);
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
                     dto.setComments(post.getComments());
