@@ -66,6 +66,7 @@ export class PagedetailComponent implements OnInit {
     })
   }
 
+  sharedId = 0;
   createPost() {
 
     const formData = new FormData();
@@ -75,6 +76,8 @@ export class PagedetailComponent implements OnInit {
     formData.append('acountId', this.storageService.getUser().id.toString());
     formData.append('topicId', this.registerForm.topicId);
     formData.append('type', this.registerForm.type || 'POST');
+    formData.append('postOldId', this.sharedId.toString());
+
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
     if (this.registerForm.img) {
       formData.append('img', this.registerForm.img);
@@ -175,7 +178,7 @@ export class PagedetailComponent implements OnInit {
   relationship = ''
   idre = '';
   getRelationship() {
-    this.relationshipService.get(this.storageService.getUser().id, this.id).subscribe({
+    this.relationshipService.getv(this.storageService.getUser().id, this.id).subscribe({
       next: res => {
         console.log(res);
         this.relationship = (res as any).type;
@@ -224,12 +227,12 @@ export class PagedetailComponent implements OnInit {
   }
 
   followPage(item: any) {
-    this.relationshipService.createv(this.storageService.getUser().id,item.id,'THEO_DOI_PAGE').subscribe({
+    this.relationshipService.createv(this.storageService.getUser().id, item.id, 'THEO_DOI_PAGE').subscribe({
       next: res => {
         this.notificationService.success('Đã theo dõi');
         console.log(res);
-        this.relationship='THEO_DOI_PAGE';
-         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+        this.relationship = 'THEO_DOI_PAGE';
+        this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
       }, error: err => {
         console.log(err);
       }
@@ -237,12 +240,12 @@ export class PagedetailComponent implements OnInit {
   }
 
   unfollowPage(item: any) {
-     this.relationshipService.deletev(this.idre).subscribe({
+    this.relationshipService.deletev(this.idre).subscribe({
       next: res => {
         this.notificationService.success('Đã bỏ theo dõi');
         console.log(res);
-        this.relationship='';
-         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+        this.relationship = '';
+        this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
       }, error: err => {
         console.log(err);
       }

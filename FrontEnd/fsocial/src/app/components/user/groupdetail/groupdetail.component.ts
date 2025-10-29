@@ -85,6 +85,7 @@ export class GroupdetailComponent implements OnInit {
     })
   }
 
+  sharedId = 0;
   createPost() {
 
     const formData = new FormData();
@@ -94,6 +95,8 @@ export class GroupdetailComponent implements OnInit {
     formData.append('acountId', this.storageService.getUser().id.toString());
     formData.append('topicId', this.registerForm.topicId);
     formData.append('type', this.registerForm.type || 'POST');
+    formData.append('postOldId', this.sharedId.toString());
+
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
     if (this.registerForm.img) {
       formData.append('img', this.registerForm.img);

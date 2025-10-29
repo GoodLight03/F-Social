@@ -68,7 +68,7 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
   id!: number;
   idUS: number = 0;
   onUpdate: boolean = false;
-   myself: boolean = false;
+  myself: boolean = false;
   ngOnInit(): void {
 
     this.user = this.storageService.getUser();
@@ -83,14 +83,12 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
       }
     });
 
-    // setInterval(() => {
-    //   this.getPage();
-    // }, 1000);
+
     this.idUS = this.storageService.getUser().id;
 
     this.getPageById();
 
-     if (this.myself == false) {
+    if (this.myself == false) {
       this.getRelationship();
     }
 
@@ -200,9 +198,9 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
   }
 
   idPg = 0;
-  remge='';
+  remge = '';
   getPageById() {
-     this.pageservice.getPageById(this.id).subscribe({
+    this.pageservice.getPageById(this.id).subscribe({
       next: res => {
         console.log(res);
         console.log(res.acount.id);
@@ -211,7 +209,7 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
           this.myself = true;
           console.log(this.myself);
         }
-        this.remge=res.regime;
+        this.remge = res.regime;
 
       }, error: err => {
         console.log(err);
@@ -221,7 +219,7 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
 
   }
 
-  relationship='';
+  relationship = '';
   getRelationship() {
     this.relationshipService.get(this.storageService.getUser().id, this.id).subscribe({
       next: res => {
@@ -235,16 +233,17 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
   }
 
   newAvatarFile: File | null = null;
-
+  sharedId = 0;
   createPost() {
 
     const formData = new FormData();
     formData.append('title', this.registerForm.title || '');
     formData.append('content', this.registerForm.content || '');
-    formData.append('pageId', this.idPg.toString());
+    formData.append('pageId', this.id.toString());
     formData.append('acountId', this.storageService.getUser().id.toString());
     formData.append('topicId', this.registerForm.topicId);
     formData.append('type', this.registerForm.type || 'POST');
+    formData.append('postOldId', this.sharedId.toString());
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
     if (this.registerForm.img) {
       formData.append('img', this.registerForm.img);
@@ -281,7 +280,7 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     const formData = new FormData();
     formData.append('title', this.registerForm.title || '');
     formData.append('content', this.registerForm.content || '');
-    formData.append('pageId', this.idPg.toString());
+    formData.append('pageId', this.id.toString());
     formData.append('acountId', this.storageService.getUser().id.toString());
     formData.append('topicId', this.registerForm.topicId);
     formData.append('type', this.registerForm.type || 'POST');
@@ -330,7 +329,7 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     this.postService.deletePost(id).subscribe({
       next: (res) => {
         this.notificationService.success('Xóa thành công')
-         this.getPostsByPageAndAccount(this.id, this.user.id);
+        this.getPostsByPageAndAccount(this.id, this.user.id);
       },
       error: (err) => {
         console.error(err);

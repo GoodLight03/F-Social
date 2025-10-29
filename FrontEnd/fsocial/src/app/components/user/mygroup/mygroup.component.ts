@@ -14,8 +14,8 @@ import { NotificationCallApiService } from '../../../services/notificationcallap
   templateUrl: './mygroup.component.html',
   styleUrl: './mygroup.component.css'
 })
-export class MygroupComponent implements OnInit{
-constructor(private storageService: StorangeService,
+export class MygroupComponent implements OnInit {
+  constructor(private storageService: StorangeService,
     private chatService: ChatService
     , private notificationService: NotificationService
     , private searchService: SearchService
@@ -30,12 +30,17 @@ constructor(private storageService: StorangeService,
   }
   ngOnInit(): void {
     this.getListgetListPage();
+    this.route.queryParams.subscribe(params => {
+      if (params['reload']) {
+        this.getListgetListPage();
+      }
+    });
   }
 
-  listPage:any;
+  listPage: any;
 
   getListgetListPage() {
-    this.pageservice.getPageByTypeV(this.storageService.getUser().id,'GROUP').subscribe({
+    this.pageservice.getPageByTypeV(this.storageService.getUser().id, 'GROUP').subscribe({
       next: res => {
         this.listPage = res;
         console.log(res);

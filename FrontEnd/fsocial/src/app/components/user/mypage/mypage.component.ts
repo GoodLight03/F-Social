@@ -31,6 +31,11 @@ constructor(private storageService: StorangeService,
   ngOnInit(): void {
     this.getListgetListPage();
 
+    this.route.queryParams.subscribe(params => {
+    if (params['reload']) {
+       this.getListgetListPage();
+    }
+  });
  
   }
 

@@ -82,6 +82,8 @@ export class MyprofileComponent implements OnInit {
     }
   }
 
+  registerFormP:any;
+
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({
       next: res => {
@@ -95,7 +97,7 @@ export class MyprofileComponent implements OnInit {
         this.name = res.name;
         this.idpageacount = res.acount.id;
         this.idaccountlogin = this.storageService.getUser().id;
-        this.registerForm = res;
+        this.registerFormP = res;
         console.log("XinCheo:" + this.name);
       }, error: err => {
         console.log(err);
@@ -300,13 +302,19 @@ export class MyprofileComponent implements OnInit {
 
         switch (typeLower) {
           case 'event':
-            this.router.navigate(['/myprofile/' + this.id + '/myevent']); // /event/123
+            this.router.navigate(['/myprofile/' + this.id + '/myevent'], {
+              queryParams: { reload: true },
+            }); // /event/123
             break;
           case 'group':
-            this.router.navigate(['/myprofile/' + this.id + '/mygroup']);
+            this.router.navigate(['/myprofile/' + this.id + '/mygroup'], {
+              queryParams: { reload: true },
+            });
             break;
           case 'page':
-            this.router.navigate(['/myprofile/' + this.id + '/mypage']);
+            this.router.navigate(['/myprofile/' + this.id + '/mypage'], {
+              queryParams: { reload: true },
+            });
             break;
           default:
             this.router.navigate(['/profile/' + this.id]);

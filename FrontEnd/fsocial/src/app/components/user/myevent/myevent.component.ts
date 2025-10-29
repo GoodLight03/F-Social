@@ -30,6 +30,11 @@ export class MyeventComponent implements OnInit {
   }
   ngOnInit(): void {
     this.getListgetListPage();
+    this.route.queryParams.subscribe(params => {
+      if (params['reload']) {
+        this.getListgetListPage();
+      }
+    });
   }
 
   listPage: any;

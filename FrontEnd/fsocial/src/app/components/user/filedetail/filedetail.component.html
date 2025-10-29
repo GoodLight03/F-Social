@@ -74,7 +74,7 @@
                                 </h5>
                             </div>
                             <p class="description">{{fileDetail.description}} </p>
-                            <p class="description">Số lượng: {{fileDetail.quantity}} </p>
+                            <p class="description" *ngIf="fileDetail.type !== 'FREE'">Số lượng: {{fileDetail.quantity}} </p>
                             <div *ngIf="fileDetail.quantity>0" class="single-input cart-content my-4">
                                 <div class="qtySelector px-4 px-3 d-inline-flex align-items-center text-center">
                                     <!-- nút trừ -->

@@ -59,6 +59,10 @@ export class RelationshipService {
     return this.http.get(RELATIONSHIP_API + 'get/'+idAc+'/'+idPag,httpOptions);
   }
 
+  getv(idAc: string, idPag: number) {
+    return this.http.get(RELATIONSHIP_API + 'getv/'+idAc+'/'+idPag,httpOptions);
+  }
+
   follow(idRe: number, idAc: string, idPag: number,follow: boolean) {
     return this.http.post(RELATIONSHIP_API + 'follow/'+idAc+'/'+idPag+'/'+idRe+'/'+follow,httpOptions);
   }
