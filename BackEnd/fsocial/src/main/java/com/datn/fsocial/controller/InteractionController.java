@@ -43,9 +43,10 @@ public class InteractionController {
                 Interaction result = interactionService.createInteracrtion(interaction, idAcc, idPost);
                 return ResponseEntity.ok().build();
         }
-    @DeleteMapping("/delete/{idIter}")
-    public ResponseEntity<String> deleteInteraction(@PathVariable Long idIter) {
-            interactionService.deleteInteraction(idIter);
-            return ResponseEntity.ok("Đã xóa tương tác có ID: " + idIter);
+   @DeleteMapping("/delete/{idAccout}/{idPost}")
+    public ResponseEntity<?> deleteInteraction(@PathVariable Long idAccout, @PathVariable Long idPost) {
+            
+        interactionService.deleteInteraction(idAccout, idPost);
+            return ResponseEntity.ok().build();
     }
 }

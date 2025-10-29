@@ -7,5 +7,6 @@ import com.datn.fsocial.entity.Interaction;
 public interface InteractionService {
      Interaction createInteracrtion(Interaction interactions, Long idAccout, Long idPost);
 
-    void deleteInteraction(Long idIter);
+    void deleteInteraction(Long idAccout , Long idPost);
+
 }

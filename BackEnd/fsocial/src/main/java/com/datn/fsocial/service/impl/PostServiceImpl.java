@@ -273,12 +273,14 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void deletePost(Long id) {
-        Optional<Post> postOptional = postRepository.findById(id);
-        if (postOptional.isPresent()) {
-            postRepository.deleteById(id);
-        } else {
-            throw new BadRequestException("Không tìm thấy " + id + " để xóa.");
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy bài đăng có ID: " + id));
+
+        if ("SHARED".equalsIgnoreCase(post.getType())) {
+            interactionService.deleteInteraction(post.getAcount().getId(), post.getId());
         }
+
+        postRepository.delete(post);
     }
 
     @Override
@@ -428,6 +430,7 @@ public class PostServiceImpl implements PostService {
                     PostDTO dto = convertToPostDTO(post);
                     dto.setAccount(post.getAcount());
                     dto.setTopic(post.getTopic());
+                     dto.setReaction(reactionService.getReaction(acountId, post.getId()));
                      dto.setPostShared(postSharedView(post.getId()));
                       dto.setPageShared(postSharedView(post.getId()) !=null ?postSharedView(post.getId()).getPage():null);
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));

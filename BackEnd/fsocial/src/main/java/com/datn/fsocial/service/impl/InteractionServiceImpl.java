@@ -14,6 +14,9 @@ import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.InteractionRepository;
 import com.datn.fsocial.repository.PostRepository;
 import com.datn.fsocial.service.InteractionService;
+
+import jakarta.transaction.Transactional;
+
 import com.datn.fsocial.model.exception.BadRequestException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -41,14 +44,13 @@ public class InteractionServiceImpl implements InteractionService {
         Optional<Interaction> existing = interactionRepository
                 .findByAcountIdAndPostIdAndType(idAcc, idPost, interactions.getType());
 
-        
         if (existing.isPresent()) {
             interactions = existing.get();
             interactions.setStatus(interactions.getStatus() != null ? interactions.getStatus() : "ACTIVE");
             interactions.setCreateTime(new Date());
         } else {
-            String type=interactions.getType();
-            Long idNew=interactions.getIdPostNew();
+            String type = interactions.getType();
+            Long idNew = interactions.getIdPostNew();
             interactions = new Interaction();
             interactions.setAcount(account);
             interactions.setPost(post);
@@ -66,12 +68,22 @@ public class InteractionServiceImpl implements InteractionService {
         return interactionRepository.save(interactions);
     }
 
-
+    @Transactional
     @Override
-    public void deleteInteraction(Long idIter) {
-    if (!interactionRepository.existsById(idIter)) {
-        throw new RuntimeException("Không tìm thấy Interaction với ID: " + idIter);
-    }
-        interactionRepository.deleteById(idIter);
+    public void deleteInteraction(Long idAccout, Long IdPost) {
+        Account account = accountRepository.findById(idAccout)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản với ID: " + idAccout));
+
+        // Kiem tra xem co bai post duoc tha cam xuc khong
+        Post post = postRepository.findById(IdPost)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy bài đăng với ID: " + IdPost));
+
+        Optional<Interaction> existing = interactionRepository.findByAcountIdAndPostId(account.getId(), post.getId());
+        System.out.println(">>> Try delete interaction for account " + idAccout + " and post " + IdPost);
+        System.out.println(">>> Result exists? " + existing.isPresent());
+        if (existing.isPresent()) {
+            interactionRepository.delete(existing.get());
+
+        }
     }
 }
