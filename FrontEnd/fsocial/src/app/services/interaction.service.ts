@@ -19,8 +19,8 @@ export class InteractionService {
         return this.http.post(INTERAC_API + 'create/'+idA+'/'+idP, form);
       }
 
-    delete(id: Number): Observable<any> {
-        return this.http.delete(INTERAC_API + 'delete/' + id , httpOptions);
+    delete(idA: Number,idP: Number): Observable<any> {
+        return this.http.delete(INTERAC_API + 'delete/' + idA+'/'+ idP, httpOptions);
     }
 
 }

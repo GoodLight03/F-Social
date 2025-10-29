@@ -229,10 +229,10 @@ export class SaveComponent implements AfterViewInit, OnDestroy, OnInit {
   }
 
   decline(item: any) {
-    this.postService.deletePost(item.id).subscribe({
+    this.interactionService.delete(this.storageService.getUser().id,item.id).subscribe({
       next: (res) => {
-        this.notificationService.success('Đã từ chối')
-         //this.getPostsByPageAndAccount();
+        this.notificationService.success('Xóa khỏi danh sách')
+        this.getPostsByPageAndAccount(this.id);
       },
       error: (err) => {
         console.error(err);

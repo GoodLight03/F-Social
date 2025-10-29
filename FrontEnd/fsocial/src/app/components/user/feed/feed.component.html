@@ -258,16 +258,18 @@
                     </button> -->
                     <button class="d-center gap-1 gap-sm-2 mdtxt" [ngClass]="{'active-like': item.reaction != null}"
                         (click)="toggleLike(item)">
-                        <i class="material-symbols-outlined mat-icon"> favorite </i>
-                        Like
+                        <i class="material-symbols-outlined mat-icon">
+                            {{ item.reaction ? 'favorite' : 'favorite_border' }}
+                        </i>
+                        Yêu thích 
                     </button>
                     <button class="d-center gap-1 gap-sm-2 mdtxt" (click)="toggleComment(item.id)">
                         <i class="material-symbols-outlined mat-icon"> chat </i>
-                        Comment
+                        Bình luận 
                     </button>
                     <button class="d-center gap-1 gap-sm-2 mdtxt" (click)="shared(item)">
                         <i class="material-symbols-outlined mat-icon"> share </i>
-                        Share
+                        Chia sẻ
                     </button>
                 </div>
                 <form *ngIf="commentingPostId === item.id" action="#">
