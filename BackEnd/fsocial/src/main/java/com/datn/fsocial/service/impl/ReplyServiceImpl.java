@@ -54,19 +54,14 @@ public class ReplyServiceImpl implements ReplyService {
     }
 
     @Override
-    public Reply updateReply(Long id, UpdateReplyRequest update) {
+    public Reply updateReply(Long id, String update) {
         Reply existingReyly = replyRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Không tìm thấy trả lời bình luận.... "));
-        Account account = accountRepository.findById(update.getIdAccout())
-                .orElseThrow(() -> new BadRequestException("Không tìm thấy tài khoản"));
-        Comment comment = commentRepository.findById(update.getIdComment())
-                .orElseThrow(() -> new BadRequestException("Không tìm thấy bình luận!!!!!"));
-        if (update.getContent() != null && !update.getContent().trim().isEmpty()) {
-            existingReyly.setContent(update.getContent());
+       
+        if (update != null && !update.trim().isEmpty()) {
+            existingReyly.setContent(update);
         }
         existingReyly.setCreateTime(new Date(System.currentTimeMillis()));
-        existingReyly.setAcount(account);
-        existingReyly.setComment(comment);
         return replyRepository.save(existingReyly);
     }
 

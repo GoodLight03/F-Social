@@ -69,6 +69,8 @@ public class PostServiceImpl implements PostService {
     @Autowired
     private CommentService commentService;
 
+    
+
     @Override
     public Post createPost(Post post, Long postid) {
         if (post.getPage() == null || post.getPage().getId() == 0) {
@@ -283,6 +285,9 @@ public class PostServiceImpl implements PostService {
         if ("SHARED".equalsIgnoreCase(post.getType())) {
             interactionService.deleteInteraction(post.getAcount().getId(), post.getId());
         }
+
+        //commentService.deleteCommentByPost(post.getId());
+        //reactionService.deleteReactionByPost(post.getId());
 
         postRepository.delete(post);
     }

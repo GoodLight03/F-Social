@@ -80,7 +80,7 @@ public class ProjectSecurityConfig {
                                                                 "/api/acount/updatejoin/**", "/api/acount/page/**",
                                                                 "/api/relationship/**", "/api/member/**",
                                                                 "/api/page/**","/api/interaction/**",
-                                                                "/api/chats/**","/api/reaction/**","/api/comment/**")
+                                                                "/api/chats/**","/api/reaction/**","/api/comment/**","/api/reply/**")
                                                 .hasAnyRole("STUDENT", "LECTURER", "FACULTY", "SCHOOL")
                                                 .requestMatchers("/api/acount/**", "/api/faculty/**",
                                                                 "/api/lecturer/**", "/api/classroom/**",
@@ -120,7 +120,5 @@ public class ProjectSecurityConfig {
                 repository.setSecure(true); // Đảm bảo cookie chỉ được gửi qua HTTPS
                 return repository;
         }
-
-
 
 }

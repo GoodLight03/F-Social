@@ -79,4 +79,13 @@ public class ReactionServiceImpl implements ReactionService {
         reactionRepository.deleteById(id);
     }
 
+     @Override
+    public void deleteReactionByPost(Long idPost) {
+       boolean postExists = postRepository.existsById(idPost);
+
+        if (!postExists) {
+            reactionRepository.deleteByPostIdReaction(idPost);
+        }
+    }
+
 }

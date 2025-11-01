@@ -380,8 +380,8 @@ public class TransactionServiceImpl implements TransactionService {
 
         // Post: loại CHO_DUYET và page.type = FORUM
         long waitingPosts = postRepository.findAll().stream()
-                .filter(p -> "CHO_DUYET".equalsIgnoreCase(p.getType()))
-                .filter(p -> p.getPage() != null && "FORUM".equalsIgnoreCase(p.getPage().getType()))
+                .filter(p -> "CHO_DUYET".equals(p.getType()))
+                .filter(p -> p.getPage().getId()==1)
                 .count();
         map.put("post", waitingPosts);
 

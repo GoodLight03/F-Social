@@ -12,6 +12,6 @@ public interface ReplyRepository extends JpaRepository<Reply,Long>{
      @Query("DELETE FROM Reply c WHERE c.comment.id = :commentId")
     void deleteByPostIdReply(@Param("postId") Long commentId);
 
-    @Query("SELECT r FROM Reply r WHERE r.comment.id = :idComment")
+    @Query("SELECT r FROM Reply r WHERE r.comment.id = :idComment ORDER BY r.createTime DESC")
     List<Reply> findReplyByCommentIdAndPostIds(@Param("idComment") Long idComment);
 }

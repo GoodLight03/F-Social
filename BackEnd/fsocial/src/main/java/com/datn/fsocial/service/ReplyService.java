@@ -9,7 +9,7 @@ import com.datn.fsocial.model.response.ReplyDTO;
 public interface ReplyService {
      Reply createReply(Reply create);
     
-    Reply updateReply(Long id, UpdateReplyRequest update);
+    Reply updateReply(Long id, String update);
 
     void deleteReply(Long id);
     

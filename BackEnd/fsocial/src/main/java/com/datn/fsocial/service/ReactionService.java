@@ -8,4 +8,6 @@ public interface ReactionService {
     void deleteReaction(Long id);
 
     Reaction getReaction(Long idAcc, Long idPost);
+
+    void deleteReactionByPost(Long idPost);
 }

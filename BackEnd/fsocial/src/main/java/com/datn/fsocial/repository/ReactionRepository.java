@@ -13,4 +13,8 @@ public interface ReactionRepository extends JpaRepository<Reaction,Long>{
     @Query("SELECT r FROM Reaction r WHERE r.acount.id = :accountId AND r.post.id = :postId")
     Optional<Reaction> findByAcountIdAndPostId(@Param("accountId") Long accountId,
                                                @Param("postId") Long postId);
+
+                                               // xóa danh sách reaction theo bài đăng
+     @Query("DELETE FROM Reaction c WHERE c.post.id = :postId")
+     void deleteByPostIdReaction(@Param("postId") Long postId);
 }

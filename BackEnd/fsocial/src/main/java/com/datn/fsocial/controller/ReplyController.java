@@ -63,13 +63,13 @@ public class ReplyController {
     public ResponseEntity<?> deleteComment(
             @PathVariable Long id) {
         replyService.deleteReply(id);
-        return ResponseEntity.ok("Xóa trả bình luận thành công!");
+        return ResponseEntity.ok().build();
     }
 
-    @PutMapping("/update/{id}")
+    @PutMapping("/update/{id}/{request}")
     public ResponseEntity<?> updateReply(
         @PathVariable Long id,
-        @RequestBody UpdateReplyRequest request) {
+        @PathVariable String request) {
     Reply updated = replyService.updateReply(id, request);
     return ResponseEntity.ok(updated);
     }
