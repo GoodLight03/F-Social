@@ -54,8 +54,8 @@ export class PostService {
     return this.http.get(POST_API + `feed/${accountId}`);
   }
 
-  getPostId(idP: number): Observable<any> {
-    return this.http.get(POST_API + `get/${idP}`);
+  getPostId(idP: number,idA:number): Observable<any> {
+    return this.http.get(POST_API + `get/${idP}/${idA}`);
   }
 
    pendingforum(): Observable<any> {

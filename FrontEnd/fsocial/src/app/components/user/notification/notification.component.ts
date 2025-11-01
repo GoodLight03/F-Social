@@ -157,7 +157,7 @@ export class NotificationComponent implements OnInit {
   post:any;
   displayPost:boolean=false;
   openReportPostDialog(item: any) {
-     this.postService.getPostId(item.targetId).subscribe({
+     this.postService.getPostId(item.targetId,this.storageService.getUser().id).subscribe({
       next: (res) => {
         this.post = res;
         this.displayPost=true;

@@ -1,0 +1,22 @@
+.active-like {
+  color: #e91e63; /* hồng đậm khi đã like */
+  font-weight: bold;
+}
+
+button.d-center {
+  color: #555;
+  transition: all 0.2s ease;
+}
+
+button.d-center .mat-icon {
+  font-size: 22px;
+  vertical-align: middle;
+}
+
+button.d-center.active-like {
+  color: #e91e63; /* màu hồng hoặc đỏ */
+}
+
+button.d-center.active-like .mat-icon {
+  color: #e91e63;
+}
