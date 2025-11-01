@@ -23,7 +23,7 @@ public interface PostService {
 
     List<PostDTO> getPostsToFeed(Long acountId);
 
-    PostDTO getPostById(Long id);
+    PostDTO getPostById(Long id,Long acountId);
 
     List<PostDTO> getPendingPostsForum();
 

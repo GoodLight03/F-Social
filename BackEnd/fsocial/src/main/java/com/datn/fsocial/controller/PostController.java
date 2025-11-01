@@ -181,9 +181,9 @@ public class PostController {
 
     }
 
-    @GetMapping("/get/{id}")
-    public ResponseEntity<PostDTO> getPost(@PathVariable Long id) {
-        PostDTO post = postService.getPostById(id);
+    @GetMapping("/get/{id}/{acountId}")
+    public ResponseEntity<PostDTO> getPost(@PathVariable Long id,@PathVariable Long acountId) {
+        PostDTO post = postService.getPostById(id,acountId);
         return ResponseEntity.ok(post);
     }
 

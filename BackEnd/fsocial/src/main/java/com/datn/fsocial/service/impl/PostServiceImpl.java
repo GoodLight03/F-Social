@@ -29,6 +29,7 @@ import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.PostRepository;
 import com.datn.fsocial.repository.RelationshipRepository;
 import com.datn.fsocial.repository.TopicRepository;
+import com.datn.fsocial.service.CommentService;
 import com.datn.fsocial.service.InteractionService;
 import com.datn.fsocial.service.PostService;
 import com.datn.fsocial.service.ReactionService;
@@ -64,6 +65,9 @@ public class PostServiceImpl implements PostService {
 
     @Autowired
     private ReactionService reactionService;
+
+    @Autowired
+    private CommentService commentService;
 
     @Override
     public Post createPost(Post post, Long postid) {
@@ -265,7 +269,7 @@ public class PostServiceImpl implements PostService {
                     dto.setAccount(post.getAcount());
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
-                    dto.setComments(post.getComments());
+                    dto.setComments(commentService.getCommentByPost(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -384,7 +388,7 @@ public class PostServiceImpl implements PostService {
                             postSharedView(post.getId()) != null ? postSharedView(post.getId()).getPage() : null);
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setComments(post.getComments());
+                    //dto.setComments(commentService.getCommentByPost(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -442,7 +446,7 @@ public class PostServiceImpl implements PostService {
                             postSharedView(post.getId()) != null ? postSharedView(post.getId()).getPage() : null);
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setComments(post.getComments());
+                    //dto.setComments(commentService.getCommentByPost(post.getId()));
                     dto.setPagein(post.getPage());
                     return dto;
                 })
@@ -475,15 +479,23 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public PostDTO getPostById(Long id) {
+    public PostDTO getPostById(Long id,Long acountId) {
         // return postRepository.findById(id)
         // .orElseThrow(() -> new BadRequestException("Post not found with id: " + id));
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Post not found with id: " + id));
 
         PostDTO postDTO = convertToPostDTO(post);
+        postDTO.setTopic(post.getTopic());
+                    postDTO.setReaction(reactionService.getReaction(acountId, post.getId()));
+                    postDTO.setPostShared(postSharedView(post.getId()));
+                    postDTO.setPageShared(
+                            postSharedView(post.getId()) != null ? postSharedView(post.getId()).getPage() : null);
         postDTO.setAccount(post.getAcount());
         postDTO.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
+        postDTO.setInteractions(post.getInteractions());
+        postDTO.setPagein(post.getPage());
+        postDTO.setComments(commentService.getCommentByPost(post.getId()));
         return postDTO;
     }
 
@@ -497,7 +509,7 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setComments(post.getComments());
+                    //dto.setComments(commentService.getCommentByPost(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -520,7 +532,7 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setComments(post.getComments());
+                    //dto.setComments(commentService.getCommentByPost(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -539,7 +551,7 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setComments(post.getComments());
+                    //dto.setComments(commentService.getCommentByPost(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -565,7 +577,7 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setComments(post.getComments());
+                    //dto.setComments(commentService.getCommentByPost(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -584,7 +596,7 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setComments(post.getComments());
+                    //dto.setComments(commentService.getCommentByPost(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -607,7 +619,7 @@ public class PostServiceImpl implements PostService {
                     dto.setTopic(post.getTopic());
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
-                    dto.setComments(post.getComments());
+                    //dto.setComments(commentService.getCommentByPost(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());

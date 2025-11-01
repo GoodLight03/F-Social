@@ -48,6 +48,6 @@ public class PostDTO {
     private Page PageShared;
     private Post postShared;
     private List<Interaction> interactions;
-    private List<Comment> comments;
+    private List<CommentDTO> comments;
     private Reaction reaction;
 }

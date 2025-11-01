@@ -48,7 +48,6 @@ public class Classroom {
     @JoinColumn(name = "lecturer_id", referencedColumnName = "lecturer_id")
     private Lecturer lecturer;
 
-    //@JsonBackReference
     @JsonManagedReference
     @OneToMany(mappedBy = "classroom", cascade = CascadeType.ALL)
     private List<Student> students;
