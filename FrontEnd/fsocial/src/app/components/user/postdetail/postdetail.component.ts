@@ -18,6 +18,7 @@ import { PostService } from '../../../services/post.service';
 import { ConfirmDialogService } from '../../../services/dialog.service';
 import { CommentService } from '../../../services/comment.service';
 import { ReactionService } from '../../../services/reaction.service';
+import { ReplyService } from '../../../services/reply.service';
 
 
 @Component({
@@ -47,6 +48,7 @@ export class PostdetailComponent implements OnInit {
     , private dialogService: ConfirmDialogService
     , private reactionService: ReactionService,
     private commentService: CommentService,
+    private replyService: ReplyService
   ) {
   }
   idAC = 0;
@@ -116,15 +118,6 @@ export class PostdetailComponent implements OnInit {
     if (!this.newComment.trim()) return;
 
     const accountId = this.storageService.getUser().id; // lấy id user đăng nhập
-    // this.commentService.createComment(this.newComment, accountId, postId).subscribe({
-    //   next: res => {
-    //     this.newComment = '';
-    //     this.getFeedPosts(this.storageService.getUser().id);
-    //   },
-    //   error: err => console.error(err)
-    // });
-
-    // Nếu đang sửa
     if (this.editingCommentId) {
       this.commentService.updateComment(this.editingCommentId, this.newComment).subscribe({
         next: res => {
@@ -202,41 +195,87 @@ export class PostdetailComponent implements OnInit {
   }
 
   activeReplyCommentId: number | null = null;
-replyContent: string = '';
-repliesMap: { [commentId: number]: any[] } = {}; // chứa reply của từng comment
+  replyContent: string = '';
+  repliesMap: any; // chứa reply của từng comment
 
-toggleReply(commentId: number) {
-  if (this.activeReplyCommentId === commentId) {
-    // Nếu đang mở cùng comment => ẩn đi
-    this.activeReplyCommentId = null;
-  } else {
-    // Mở comment khác => set id và load reply của nó
-    this.activeReplyCommentId = commentId;
-    this.loadReplies(commentId);
+  toggleReply(commentId: number) {
+    if (this.activeReplyCommentId === commentId) {
+      // Nếu đang mở cùng comment => ẩn đi
+      this.activeReplyCommentId = null;
+    } else {
+      // Mở comment khác => set id và load reply của nó
+      this.activeReplyCommentId = commentId;
+      this.loadReplies(commentId);
+    }
   }
-}
 
-loadReplies(commentId: number) {
-  // this.replyService.getRepliesByComment(commentId).subscribe({
-  //   next: (res) => {
-  //     this.repliesMap[commentId] = res;
-  //   },
-  //   error: (err) => console.error(err)
-  // });
-}
+  loadReplies(commentId: number) {
+    this.replyService.getRepliesByComment(commentId).subscribe({
+      next: (res) => {
+        this.repliesMap = res;
+        console.error(this.repliesMap);
+      },
+      error: (err) => console.error(err)
+    });
+  }
 
-submitReply(commentId: number) {
-  // if (!this.replyContent.trim()) return;
+  submitReply(commentId: number) {
+    if (!this.replyContent.trim()) return;
 
-  // const userId = this.storageService.getUser().id;
+    const userId = this.storageService.getUser().id;
 
-  // this.replyService.createReply(this.replyContent, userId, commentId).subscribe({
-  //   next: () => {
-  //     this.replyContent = '';
-  //     this.notificationService.success('Đã trả lời bình luận!');
-  //     this.loadReplies(commentId); // reload lại reply sau khi gửi
-  //   },
-  //   error: err => console.error(err)
-  // });
-}
+    // Nếu đang sửa reply
+    if (this.editingReplyId) {
+      this.replyService.updateReply(this.editingReplyId, this.replyContent).subscribe({
+        next: () => {
+          this.notificationService.success('Cập nhật phản hồi thành công!');
+          this.replyContent = '';
+          this.editingReplyId = null;
+          this.loadReplies(commentId);
+        },
+        error: err => console.error(err)
+      });
+      return;
+    }
+
+    // Nếu tạo mới reply
+    this.replyService.createReply(this.replyContent, userId, commentId).subscribe({
+      next: () => {
+        this.replyContent = '';
+        this.notificationService.success('Đã trả lời bình luận!');
+        this.loadReplies(commentId);
+      },
+      error: err => console.error(err)
+    });
+  }
+
+  editingReplyId: number | null = null;
+  editReply(reply: any) {
+    this.editingReplyId = reply.id;
+    this.replyContent = reply.content;
+  }
+
+  deleteReply(replyId: number, commentId: number) {
+    this.replyService.deleteReply(replyId).subscribe({
+      next: () => {
+        this.notificationService.success('Xóa phản hồi thành công!');
+        this.loadReplies(commentId);
+      },
+      error: err => console.error(err)
+    });
+  }
+
+  deleteFacReply(replyId: number, commentId: number) {
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn có chắc muốn xóa <b>Phản hồi</b> này không?`,
+      data: replyId
+    }).subscribe(result => {
+      if (result) {
+        this.deleteReply(replyId, commentId);
+      } else {
+        console.log('Hủy xóa reply');
+      }
+    });
+  }
 }

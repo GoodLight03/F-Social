@@ -21,8 +21,8 @@ export class ReplyService {
   }
 
   // Cập nhật reply
-  updateReply(id: number, data: any): Observable<any> {
-    return this.http.put(REPLY_API + 'update/' + id, data, httpOptions);
+  updateReply(id: number, data: string): Observable<any> {
+    return this.http.put(REPLY_API + 'update/' + id+'/'+ data, httpOptions);
   }
 
   //  Lấy reply theo ID

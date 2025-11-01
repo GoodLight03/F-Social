@@ -131,30 +131,6 @@
                 </div>
                 <div class="form-content input-area py-1 d-flex gap-2 align-items-center w-100">
                     <input placeholder="Write a comment.." name="comment" [(ngModel)]="newComment">
-                    <!-- <div class="file-input d-flex gap-1 gap-md-2">
-                                <div class="file-upload">
-                                    <label class="file">
-                                        <input type="file">
-                                        <span class="file-custom border-0 d-grid text-center">
-                                            <span class="material-symbols-outlined mat-icon m-0 xxltxt"> gif_box
-                                            </span>
-                                        </span>
-                                    </label>
-                                </div>
-                                <div class="file-upload">
-                                    <label class="file">
-                                        <input type="file">
-                                        <span class="file-custom border-0 d-grid text-center">
-                                            <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                perm_media
-                                            </span>
-                                        </span>
-                                    </label>
-                                </div>
-                                <span class="mood-area">
-                                    <span class="material-symbols-outlined mat-icon m-0 xxltxt"> mood </span>
-                                </span>
-                            </div> -->
                 </div>
                 <div class="btn-area d-flex">
                     <button class="cmn-btn px-2 px-sm-5 px-lg-6">
@@ -166,13 +142,13 @@
         <div class="comments-area mt-5" *ngIf="post.comments.length>0">
             <div class="single-comment-area ms-1 ms-xxl-15" *ngFor="let itemc of post.comments ">
                 <div class="parent-comment d-flex gap-2 gap-sm-4">
-                    <div class="avatar-item d-center align-items-baseline">
+                    <div class="">
                         <img class="avatar-img max-un" src="assets/images/avatar-3.png" alt="avatar">
                     </div>
                     <div class="info-item">
                         <div class="top-area px-4 py-3 d-flex gap-3 align-items-start justify-content-between">
                             <div class="title-area">
-                                <h6 class="m-0 mb-3"><a href="public-profile-post.html">{{itemc.accountName}}</a>
+                                <h6 class="m-0 mb-3"><a href="public-profile-post.html">{{itemc.accountName}} &nbsp;&nbsp;  {{ getTimeAgo(itemc.createTime) }}</a>
                                 </h6>
                                 <p class="mdtxt">{{itemc.content}}</p>
                             </div>
@@ -201,74 +177,66 @@
                             </div>
                         </div>
                         <ul class="like-share d-flex gap-6 mt-2">
-                            <li class="d-center">
+                            <!-- <li class="d-center">
                                 <button class="mdtxt">Like</button>
-                            </li>
+                            </li> -->
                             <li class="d-center flex-column">
-                                <button class="mdtxt reply-btn" (click)="toggleReply(itemc.id)">Reply</button>
+                                <button class="mdtxt reply-btn" (click)="toggleReply(itemc.id)">Trả lời</button>
                             </li>
-                            <li class="d-center">
+                            <!-- <li class="d-center">
                                 <button class="mdtxt">Share</button>
-                            </li>
+                            </li> -->
                         </ul>
-               
+
                     </div>
                 </div>
-                <div class="single-comment-area comment-item-nested mt-4 mt-sm-7 ms-13 ms-sm-15" *ngIf="activeReplyCommentId === itemc.id">
-                    <form action="#" class="comment-formx">
+                <div class="single-comment-area comment-item-nested mt-4 mt-sm-7 ms-13 ms-sm-15"
+                    *ngIf="activeReplyCommentId === itemc.id">
+                    <form (ngSubmit)="submitReply(itemc.id)" class="comment-formx" style="margin-bottom: 10px;">
                         <div class="d-flex gap-3">
-                            <input placeholder="Write a comment.." class="py-3"  [(ngModel)]="replyContent">
-                            <button class="cmn-btn px-2 px-sm-5 px-lg-6" (click)="submitReply(itemc.id)">
+                            <input placeholder="Write a comment.." class="py-3" [(ngModel)]="replyContent"
+                                name="replyContent">
+                            <button class="cmn-btn px-2 px-sm-5 px-lg-6">
                                 <i class="material-symbols-outlined mat-icon m-0 fs-xxl">
                                     near_me </i>
                             </button>
                         </div>
                     </form>
-                    <div class="d-flex gap-2 gap-sm-4 align-items-baseline" >
-                        <div class="avatar-item">
-                            <img class="avatar-img max-un" src="assets/images/avatar-4.png" alt="avatar">
-                        </div>
-                        <div class="info-item">
-                            <div class="top-area px-4 py-3 d-flex gap-3 align-items-start justify-content-between">
-                                <div class="title-area">
-                                    <h6 class="m-0 mb-3"><a href="public-profile-post.html">Alex</a>
-                                    </h6>
-                                    <p class="mdtxt">The only way to solve the</p>
-                                </div>
-                                <div class="btn-group dropend cus-dropdown">
-                                    <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
-                                        aria-expanded="false">
-                                        <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                    </button>
-                                    <ul class="dropdown-menu p-4 pt-2">
-                                        <li>
-                                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                <i class="material-symbols-outlined mat-icon">
-                                                    hide_source </i>
-                                                <span>Hide Comments</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                <span>Report Comments</span>
-                                            </a>
-                                        </li>
-                                    </ul>
+                    <div *ngIf="repliesMap.length>0" style="margin-bottom: 10px;">
+                        <div class="d-flex gap-2 gap-sm-4 align-items-baseline" *ngFor="let itemx of repliesMap ">
+                            <div class="avatar-item">
+                                <img class="avatar-img max-un" src="assets/images/avatar-4.png" alt="avatar">
+                            </div>
+                            <div class="info-item">
+                                <div class="top-area px-4 py-3 d-flex gap-3 align-items-start justify-content-between">
+                                    <div class="title-area">
+                                        <h6 class="m-0 mb-3"><a href="public-profile-post.html">{{itemx.accountName}} &nbsp;&nbsp;  {{ getTimeAgo(itemx.createTime) }}</a>
+                                        </h6>
+                                        <p class="mdtxt">{{itemx.content}}</p>
+                                    </div>
+                                    <div class="btn-group dropend cus-dropdown" *ngIf="idAC===itemx.idAccount">
+                                        <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
+                                            aria-expanded="false">
+                                            <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
+                                        </button>
+                                        <ul class="dropdown-menu p-4 pt-2">
+                                            <li>
+                                                <a class="droplist d-flex align-items-center gap-2" (click)="deleteFacReply(itemx.id,itemc.id)" style="cursor: pointer;">
+                                                    <i class="material-symbols-outlined mat-icon">
+                                                        hide_source </i>
+                                                    <span>Xóa</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="droplist d-flex align-items-center gap-2" (click)="editReply(itemx)" style="cursor: pointer;">
+                                                    <i class="material-symbols-outlined mat-icon"> flag </i>
+                                                    <span>Sửa</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
-                            <ul class="like-share d-flex gap-6 mt-2">
-                                <li class="d-center">
-                                    <button class="mdtxt">Like</button>
-                                </li>
-                                <li class="d-center flex-column">
-                                    <button class="mdtxt reply-btn">Reply</button>
-                                </li>
-                                <li class="d-center">
-                                    <button class="mdtxt">Share</button>
-                                </li>
-                            </ul>
-
                         </div>
                     </div>
                 </div>
