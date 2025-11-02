@@ -58,4 +58,6 @@ public interface PageService {
      List<PageTypeDTO> findProfilePagesByPageIdAndTypeAndName(Long pageId,String type,String key);
 
       Page findMyProfile(Long idAC);
+
+      public List<PageDTO> getPagesByAccountAndTypeV(Long idAc, String type);
 }

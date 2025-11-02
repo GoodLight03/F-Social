@@ -1,5 +1,6 @@
 package com.datn.fsocial.repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -219,7 +220,7 @@ public interface PageRepository extends JpaRepository<Page, Long> {
             @Param("acountId") Long acountId,
             @Param("type") String type);
 
-    @Query("SELECT p FROM Page p WHERE p.acount.id = :accountId AND p.type = :type")
+    @Query("SELECT p FROM Page p WHERE p.acount.id = :accountId AND p.type = :type ORDER BY p.createDate DESC")
     List<Page> findByAccountIdAndType(@Param("accountId") Long accountId,
             @Param("type") String type);
 
@@ -229,7 +230,7 @@ public interface PageRepository extends JpaRepository<Page, Long> {
             "AND ( " +
             "     (p.regime = 'PUBLIC' AND p.type = :type) " +
             "  OR (:type = 'GROUP' AND p.regime = 'PRIVATE' AND p.type = 'GROUP')" +
-            "   )")
+            "   ) ORDER BY p.createDate DESC")
     List<Page> findPublicActivePagesByTypeAndNotAccount(@Param("accountId") Long accountId,
             @Param("type") String type);
 
@@ -271,4 +272,11 @@ public interface PageRepository extends JpaRepository<Page, Long> {
             "AND p.acount.id = :idAC")
     Page findMyProfile(
             @Param("idAC") Long idAC);
+
+    @Query("SELECT p FROM Page p WHERE p.type = 'EVENT' AND p.startTime BETWEEN :start AND :end")
+    List<Page> findUpcomingEvents(@Param("start") Date start, @Param("end") Date end);
+
+    @Query("SELECT p FROM Page p WHERE p.type = 'EVENT' AND p.startDate = CURRENT_DATE")
+    List<Page> findTodayEvents();
+
 }

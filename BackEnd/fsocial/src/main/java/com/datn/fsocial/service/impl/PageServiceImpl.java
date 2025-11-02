@@ -153,8 +153,10 @@ public class PageServiceImpl implements PageService {
 
     @Override
     public void delete(Long id) {
+        Page page = pageRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy Page với ID: " + id));
 
-        throw new UnsupportedOperationException("Unimplemented method 'delete'");
+        pageRepository.delete(page);
     }
 
     @Override
@@ -181,6 +183,14 @@ public class PageServiceImpl implements PageService {
     @Override
     public List<Page> getPagesByAccountAndType(Long idAc, String type) {
         return pageRepository.findPagesSentFriendRequestToMe(idAc, type);
+    }
+
+    @Override
+    public List<PageDTO> getPagesByAccountAndTypeV(Long idAc, String type) {
+        List<Page> pages = pageRepository.findPagesSentFriendRequestToMe(idAc, type);
+        return pages.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
     public MyProfile mapPageToMyProfile(Page page) {
@@ -372,7 +382,7 @@ public class PageServiceImpl implements PageService {
 
     @Override
     public List<PageTypeDTO> findProfilePagesByPageIdAndTypeAndName(Long pageId, String type, String key) {
-        List<Page> pages = pageRepository.findProfilePagesByPageIdAndTypeAndName(pageId, type,key);
+        List<Page> pages = pageRepository.findProfilePagesByPageIdAndTypeAndName(pageId, type, key);
 
         return pages.stream()
                 .map(page -> {

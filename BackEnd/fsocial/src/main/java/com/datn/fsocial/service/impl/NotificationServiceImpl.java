@@ -44,6 +44,7 @@ public class NotificationServiceImpl implements NotificationService {
             Account account = acountRepository.findByUsername("Admin").get();
             notification.setStatus("UNVIEWED");
             notification.setAcount(account);
+            SseEmitterManager.sendSseEventToClients(String.valueOf(account.getId()),"hi");
             return notificationRepository.save(notification);
         }
         Account account = acountRepository.findById(idAc).get();
@@ -51,7 +52,7 @@ public class NotificationServiceImpl implements NotificationService {
         notification.setAcount(account);
 
         Notification saved = notificationRepository.save(notification);
-
+        SseEmitterManager.sendSseEventToClients(String.valueOf(account.getId()),"hi");
         return saved;
     }
 

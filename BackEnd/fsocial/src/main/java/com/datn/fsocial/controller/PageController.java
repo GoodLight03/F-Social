@@ -152,12 +152,21 @@ public class PageController {
         return ResponseEntity.ok(pages);
     }
 
-    @GetMapping("/request")
+    @GetMapping("/requestv")
     public ResponseEntity<List<Page>> getPagesByAccountAndTypeRequest(
             @RequestParam Long idAc,
             @RequestParam String type) {
 
         List<Page> pages = pageService.getPagesByAccountAndType(idAc, type);
+        return ResponseEntity.ok(pages);
+    }
+
+    @GetMapping("/request")
+    public ResponseEntity<List<PageDTO>> getPagesByAccountAndTypeRequestV(
+            @RequestParam Long idAc,
+            @RequestParam String type) {
+
+        List<PageDTO> pages = pageService.getPagesByAccountAndTypeV(idAc, type);
         return ResponseEntity.ok(pages);
     }
 

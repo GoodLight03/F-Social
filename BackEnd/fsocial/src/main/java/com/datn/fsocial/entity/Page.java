@@ -76,11 +76,11 @@ public class Page {
 
     // @JsonBackReference
     @JsonManagedReference
-    @OneToMany(mappedBy = "page", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "page", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Relationship> relationships;
 
     // @JsonBackReference
     @JsonManagedReference
-    @OneToMany(mappedBy = "page", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "page", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Post> posts;
 }
