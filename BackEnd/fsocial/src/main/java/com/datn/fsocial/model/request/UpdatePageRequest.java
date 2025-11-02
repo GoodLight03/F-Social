@@ -2,6 +2,7 @@ package com.datn.fsocial.model.request;
 
 import java.util.Date;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.datn.fsocial.entity.Account;
@@ -47,10 +48,13 @@ public class UpdatePageRequest {
 
     private String address;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private Date startDate;
 
+    @DateTimeFormat(pattern = "HH:mm:ss")
     private Date startTime;
 
+    @DateTimeFormat(pattern = "HH:mm:ss")
     private Date endTime;
 
     private long idacount;
