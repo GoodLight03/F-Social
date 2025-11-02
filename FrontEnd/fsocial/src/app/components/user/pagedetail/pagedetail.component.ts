@@ -47,7 +47,7 @@ export class PagedetailComponent implements OnInit {
   }
 
   registerFormF: any
-
+  page: any;
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({
       next: res => {
@@ -59,6 +59,7 @@ export class PagedetailComponent implements OnInit {
           console.log(this.myself);
         }
         this.registerFormF = res;
+        this.page = res;
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
       }, error: err => {
         console.log(err);

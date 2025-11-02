@@ -199,6 +199,7 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
 
   idPg = 0;
   remge = '';
+  page:any;
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({
       next: res => {
@@ -210,7 +211,7 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
           console.log(this.myself);
         }
         this.remge = res.regime;
-
+        this.page=res;
       }, error: err => {
         console.log(err);
       }

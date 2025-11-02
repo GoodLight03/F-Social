@@ -177,7 +177,7 @@ export class MyprofileComponent implements OnInit {
     }
   }
 
-  // 👇 Hàm gộp ngày + giờ (xử lý AM/PM)
+  //  Hàm gộp ngày + giờ (xử lý AM/PM)
   combineDateAndTime(dateStr: string, timeStr: string): Date {
     const date = new Date(dateStr);
     let [time, modifier] = timeStr.split(' ');
@@ -372,12 +372,15 @@ export class MyprofileComponent implements OnInit {
     formData.append('address', this.registerForm.address || '');
     formData.append('idacount', this.registerForm.idacount);
 
-    if (this.registerForm.avatar) {
-      formData.append('avatar', this.registerForm.avatar);
-    }
-    if (this.registerForm.coverPhoto) {
-      formData.append('coverPhoto', this.registerForm.coverPhoto);
-    }
+    // if (this.registerForm.avatar) {
+    //   formData.append('avatar', this.registerForm.avatar);
+    // }
+    // if (this.registerForm.coverPhoto) {
+    //   formData.append('coverPhoto', this.registerForm.coverPhoto);
+    // }
+
+    if (this.fileAvatar) formData.append('avatar', this.fileAvatar);
+    if (this.fileCover) formData.append('coverPhoto', this.fileCover);
 
     this.pageservice.updatePages(formData).subscribe({
       next: res => {
@@ -416,8 +419,21 @@ export class MyprofileComponent implements OnInit {
     //this.getPageById();
     this.registerForm = { ...page };
     console.log(this.registerForm);
-    this.previewAvatar = this.registerForm.avatar;
-    this.previewCover = this.registerForm.coverPhoto;
+    // this.previewAvatar = this.registerForm.avatar;
+    // this.previewCover = this.registerForm.coverPhoto;
+
+    // Kiểm tra nếu avatar là Base64
+    if (this.registerForm.avatar?.startsWith('iVBORw0')) {
+      this.previewAvatar = 'data:image/png;base64,' + this.registerForm.avatar;
+    } else {
+      this.previewAvatar = this.registerForm.avatar; // có thể là URL
+    }
+
+    if (this.registerForm.coverPhoto?.startsWith('iVBORw0')) {
+      this.previewCover = 'data:image/png;base64,' + this.registerForm.coverPhoto;
+    } else {
+      this.previewCover = this.registerForm.coverPhoto; // có thể là URL
+    }
 
     // this.previewAvatar = page.avatar;
     // this.previewCover = page.coverPhoto;
@@ -425,6 +441,8 @@ export class MyprofileComponent implements OnInit {
 
   }
 
+  fileAvatar: File | null = null;
+  fileCover: File | null = null;
 
   onFileChange(event: any, field: string): void {
     const file = event.target.files[0];
@@ -436,6 +454,9 @@ export class MyprofileComponent implements OnInit {
       event.target.value = ''; // reset input
       return;
     }
+
+    if (field === 'avatar') this.fileAvatar = file;
+    if (field === 'coverPhoto') this.fileCover = file;
 
     this.registerForm[field] = file;
 

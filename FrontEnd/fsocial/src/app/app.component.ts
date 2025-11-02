@@ -22,7 +22,14 @@ export class AppComponent implements OnInit {
       if (event instanceof NavigationEnd) {
         const url = event.urlAfterRedirects;
 
-        // ✅ Chặn reload vô hạn (chỉ reload 1 lần cho mỗi route)
+        if (url.includes('/login')) {
+          sessionStorage.removeItem('hasReloaded'); // reset flag để sau này reload được lại
+          previousUrl = url;
+          return;
+        }
+
+
+        // Chặn reload vô hạn (chỉ reload 1 lần cho mỗi route)
         const hasReloaded = sessionStorage.getItem('hasReloaded');
         if (previousUrl !== url && !hasReloaded) {
           console.log('🔁 Reloading page for:', url);

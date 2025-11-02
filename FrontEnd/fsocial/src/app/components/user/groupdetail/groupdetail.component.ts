@@ -53,6 +53,9 @@ export class GroupdetailComponent implements OnInit {
   registerFormF: any
   blocked: boolean = false;
   myself: boolean = false;
+
+  page: any;
+
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({
       next: res => {
@@ -76,7 +79,7 @@ export class GroupdetailComponent implements OnInit {
           this.myself = true;
           console.log(this.myself);
         }
-
+        this.page = res;
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
 
       }, error: err => {

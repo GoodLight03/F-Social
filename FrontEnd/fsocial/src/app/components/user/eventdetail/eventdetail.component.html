@@ -93,37 +93,37 @@
     </div>
 </div>
 <!-- <div class="col-xl-9 col-lg-8"> -->
-    <div class="banner-area mb-5">
-        <div class="single-box">
-            <div class="avatar-box position-relative">
-                <img class="avatar-img w-100" style="width:100%; height:400px;"
-                    [src]="registerFormF.avatar ? 'data:image/jpg;base64,' + registerFormF.avatar : 'assets/images/group-avatar-1.png'"
-                    alt="image">
-                <div class="abs-area position-absolute top-0 p-3 p-lg-5 p-xl-10">
-                    <span class="date-area mdtxt">{{registerFormF.startDate | date:'dd/MM/yyyy'}}</span>
-                </div>
-                <div class="abs-area position-absolute bottom-0 p-3 p-lg-5 p-xl-10 pb-3 pb-lg-5 pb-xl-8">
-                    <h4>{{registerFormF.name}}</h4>
-                </div>
+<div class="banner-area mb-5">
+    <div class="single-box">
+        <div class="avatar-box position-relative">
+            <img class="avatar-img w-100" style="width:100%; height:400px;"
+                [src]="registerFormF.avatar ? 'data:image/jpg;base64,' + registerFormF.avatar : 'assets/images/group-avatar-1.png'"
+                alt="image">
+            <div class="abs-area position-absolute top-0 p-3 p-lg-5 p-xl-10">
+                <span class="date-area mdtxt">{{registerFormF.startDate | date:'dd/MM/yyyy'}}</span>
+            </div>
+            <div class="abs-area position-absolute bottom-0 p-3 p-lg-5 p-xl-10 pb-3 pb-lg-5 pb-xl-8">
+                <h4>{{registerFormF.name}}</h4>
             </div>
         </div>
     </div>
-    <div class="details-area p-5 mb-5">
-        <div class="top-area pb-6 mb-6 d-center flex-wrap gap-3 justify-content-between">
-            <ul class="nav flex-wrap gap-2 tab-area" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link d-center active" id="about-tab" data-bs-toggle="tab"
-                        data-bs-target="#about-tab-pane" type="button" role="tab" aria-controls="about-tab-pane"
-                        aria-selected="true">Thông tin</button>
-                </li>
-                <li class="nav-item" role="presentation"
-                    *ngIf="(relationship && relationship === 'THAM_GIA_EVENT')||registerFormF.acount.id==idUS">
-                    <button class="nav-link d-center" id="discussion-tab" data-bs-toggle="tab"
-                        data-bs-target="#discussion-tab-pane" type="button" role="tab"
-                        aria-controls="discussion-tab-pane" aria-selected="false">Thảo luận</button>
-                </li>
-            </ul>
-            <!-- <div class="btn-item d-center flex-wrap gap-3">
+</div>
+<div class="details-area p-5 mb-5">
+    <div class="top-area pb-6 mb-6 d-center flex-wrap gap-3 justify-content-between">
+        <ul class="nav flex-wrap gap-2 tab-area" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link d-center active" id="about-tab" data-bs-toggle="tab"
+                    data-bs-target="#about-tab-pane" type="button" role="tab" aria-controls="about-tab-pane"
+                    aria-selected="true">Thông tin</button>
+            </li>
+            <li class="nav-item" role="presentation"
+                *ngIf="(relationship && relationship === 'THAM_GIA_EVENT')||registerFormF.acount.id==idUS">
+                <button class="nav-link d-center" id="discussion-tab" data-bs-toggle="tab"
+                    data-bs-target="#discussion-tab-pane" type="button" role="tab" aria-controls="discussion-tab-pane"
+                    aria-selected="false">Thảo luận</button>
+            </li>
+        </ul>
+        <!-- <div class="btn-item d-center flex-wrap gap-3">
                 <a href="#" class="cmn-btn d-center third gap-1">
                     <i class="material-symbols-outlined mat-icon fs-xl"> grade </i>
                     Interested
@@ -157,59 +157,61 @@
                     </ul>
                 </div>
             </div> -->
-        </div>
-        <div class="tab-content">
-            <div class="tab-pane fade show active" id="about-tab-pane" role="tabpanel" aria-labelledby="about-tab"
-                tabindex="0">
-                <div class="row gap-5 gap-xl-0">
-                    <div class="col-xl-7">
-                        <div class="friends-list d-flex gap-3 align-items-center text-center">
-                            <ul class="d-flex align-items-center justify-content-center">
-                                <li><img src="assets/images/avatar-2.png" alt="image"></li>
-                                <li><img src="assets/images/avatar-3.png" alt="image"></li>
-                                <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                            </ul>
-                            <span class="mdtxt d-center">476 People Going</span>
-                        </div>
-                        <ul class="d-grid gap-2 my-5">
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="material-symbols-outlined mat-icon"> schedule </i>
-                                <span class="mdtxt">{{ daysLeftText }}</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="material-symbols-outlined mat-icon"> flag </i>
-                                <span class="mdtxt">Sự kiện tổ chức tại {{registerFormF.address}}</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="material-symbols-outlined mat-icon"> language </i>
-                                <span class="mdtxt">Public</span>
-                            </li>
+    </div>
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="about-tab-pane" role="tabpanel" aria-labelledby="about-tab"
+            tabindex="0">
+            <div class="row gap-5 gap-xl-0">
+                <div class="col-xl-7">
+                    <div class="friends-list d-flex gap-3 align-items-center text-center">
+                        <ul class="d-flex align-items-center justify-content-center">
+                            <li><img src="assets/images/avatar-2.png" alt="image"></li>
+                            <li><img src="assets/images/avatar-3.png" alt="image"></li>
+                            <li><img src="assets/images/avatar-4.png" alt="image"></li>
                         </ul>
-                        <h5 class="time-schedule">Ngày {{ registerFormF.startDate | date:'dd/MM/yyyy'}} lúc
-                            {{ registerFormF.startTime | date:'h:mm a' }} -
-                            {{ registerFormF.endTime | date:'h:mm a' }}</h5>
-                        <div class="description-box mt-4">
-                            <p class="mdtxt">{{registerFormF.description}}</p>
-                            <div class="segment-area mt-7">
-                                <p class="mdtxt">Sự kiện sẽ có các hoạt động hấp dẫn:</p>
-                                <ul class="mdtxt">
-                                    <li>Cuộc thi lập trình</li>
-                                    <li>Thi thiết kế đồ họa</li>
-                                    <li>Trò chơi & Mini game</li>
-                                    <li>Kiểm tra kiến thức công nghệ thông tin</li>
-                                    <li>Thuyết trình & trình bày ý tưởng</li>
-                                </ul>
-                                <p class="mdtxt">
-                                    Người thắng cuộc sẽ nhận giấy chứng nhận, phần thưởng và nhiều quà tặng hấp dẫn
-                                    khác.
-                                </p>
-                            </div>
+                        <span class="mdtxt d-center">476 People Going</span>
+                    </div>
+                    <ul class="d-grid gap-2 my-5">
+                        <li class="d-flex align-items-center gap-2">
+                            <i class="material-symbols-outlined mat-icon"> schedule </i>
+                            <span class="mdtxt">{{ daysLeftText }}</span>
+                        </li>
+                        <li class="d-flex align-items-center gap-2">
+                            <i class="material-symbols-outlined mat-icon"> flag </i>
+                            <span class="mdtxt">Sự kiện tổ chức tại {{registerFormF.address}}</span>
+                        </li>
+                        <li class="d-flex align-items-center gap-2">
+                            <i class="material-symbols-outlined mat-icon"> language </i>
+                            <span class="mdtxt">Public</span>
+                        </li>
+                    </ul>
+                    <h5 class="time-schedule">Ngày {{ registerFormF.startDate | date:'dd/MM/yyyy'}} lúc
+                        {{ registerFormF.startTime | date:'h:mm a' }} -
+                        {{ registerFormF.endTime | date:'h:mm a' }}</h5>
+                    <div class="description-box mt-4">
+                        <p class="mdtxt">{{registerFormF.description}}</p>
+                        <div class="segment-area mt-7">
+                            <p class="mdtxt">Sự kiện sẽ có các hoạt động hấp dẫn:</p>
+                            <ul class="mdtxt">
+                                <li>Cuộc thi lập trình</li>
+                                <li>Thi thiết kế đồ họa</li>
+                                <li>Trò chơi & Mini game</li>
+                                <li>Kiểm tra kiến thức công nghệ thông tin</li>
+                                <li>Thuyết trình & trình bày ý tưởng</li>
+                            </ul>
+                            <p class="mdtxt">
+                                Người thắng cuộc sẽ nhận giấy chứng nhận, phần thưởng và nhiều quà tặng hấp dẫn
+                                khác.
+                            </p>
                         </div>
                     </div>
-                    <div class="col-xl-5">
-                        <div class="find-tickets p-5">
+                </div>
+                <div class="col-xl-5">
+                    <div class="find-tickets p-5">
+                        <div *ngIf="registerFormF.acount.id!=idUS">
                             <!-- Nếu chưa tham gia -->
-                            <button *ngIf="daysLeftText!== 'Đã diễn ra' && (!relationship || relationship !== 'THAM_GIA_EVENT')"
+                            <button
+                                *ngIf="(daysLeftText!== 'Đã diễn ra' && (!relationship || relationship !== 'THAM_GIA_EVENT'))"
                                 style="    margin-bottom: 30px;" class="cmn-btn justify-content-center gap-1 w-100"
                                 (click)="joinEvent()">
                                 <i class="material-symbols-outlined mat-icon"> event_available </i>
@@ -217,104 +219,106 @@
                             </button>
 
                             <!-- Nếu đã tham gia -->
-                            <button *ngIf="daysLeftText !== 'Đã diễn ra' && relationship && relationship === 'THAM_GIA_EVENT'"
+                            <button
+                                *ngIf="(daysLeftText !== 'Đã diễn ra' && relationship && relationship === 'THAM_GIA_EVENT')"
                                 style="    margin-bottom: 30px;"
                                 class="cmn-btn justify-content-center gap-1 w-100 bg-danger text-white"
                                 (click)="cancelJoinEvent()">
                                 <i class="material-symbols-outlined mat-icon"> event_busy </i>
                                 Hủy tham gia
                             </button>
-                            <iframe width="100%" height="300" style="border:0" loading="lazy" allowfullscreen
-                                [src]="mapUrl">
-                            </iframe>
-                            <p class="mdtxt">{{registerFormF.address}}</p>
                         </div>
+                        <iframe width="100%" height="300" style="border:0" loading="lazy" allowfullscreen
+                            [src]="mapUrl">
+                        </iframe>
+                        <p class="mdtxt">{{registerFormF.address}}</p>
                     </div>
                 </div>
             </div>
-            <div class="tab-pane fade" id="discussion-tab-pane" role="tabpanel" aria-labelledby="discussion-tab"
-                tabindex="0">
-                <div class="post-item d-flex flex-column gap-5 gap-md-7" id="news-feed">
-                    <div class="share-post d-flex gap-3 gap-sm-5 p-3 p-sm-5">
-                        <div class="profile-box">
-                            <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
-                        </div>
-                        <form action="#" class="w-100 position-relative">
-                            <ul class="d-flex justify-content-between flex-wrap mt-3 gap-3" (click)="showForm()">
-                                <li class="d-flex align-items-center gap-2">
-                                    <div> Bạn đang nghĩ gì?  </div>
-                                </li>
-                                <li class="d-flex align-items-center gap-2">
-                                    <img src="assets/images/icon/vgallery.png" class="max-un" alt="icon">
-
-                                </li>
-                            </ul>
-                        </form>
+        </div>
+        <div class="tab-pane fade" id="discussion-tab-pane" role="tabpanel" aria-labelledby="discussion-tab"
+            tabindex="0">
+            <div class="post-item d-flex flex-column gap-5 gap-md-7" id="news-feed">
+                <div class="share-post d-flex gap-3 gap-sm-5 p-3 p-sm-5">
+                    <div class="profile-box">
+                        <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
                     </div>
-                    <div class="post-single-box" *ngFor="let item of posts ">
-                        <div class="top-area pb-5">
-                            <div class="profile-area d-center justify-content-between">
-                                <div class="avatar-item d-flex gap-3 align-items-center">
-                                    <div class="avatar position-relative">
-                                        <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar">
-                                    </div>
-                                    <div class="info-area">
-                                        <h6 class="m-0"><a href="public-profile-post.html">{{item.page.name}}</a></h6>
-                                        <span class="mdtxt status">{{ getTimeAgo(item.createTime) }}</span>
-                                        <i class="material-symbols-outlined mat-icon ms-1"
-                                            *ngIf="item.regime === 'PUBLIC'"> public </i>
-                                        <i class="material-symbols-outlined mat-icon ms-1"
-                                            *ngIf="item.regime === 'PRIVATE'"> lock </i>
-                                        <i class="material-symbols-outlined mat-icon ms-1"
-                                            *ngIf="item.regime === 'FRIEND'"> group </i>
-                                    </div>
+                    <form action="#" class="w-100 position-relative">
+                        <ul class="d-flex justify-content-between flex-wrap mt-3 gap-3" (click)="showForm()">
+                            <li class="d-flex align-items-center gap-2">
+                                <div> Bạn đang nghĩ gì? </div>
+                            </li>
+                            <li class="d-flex align-items-center gap-2">
+                                <img src="assets/images/icon/vgallery.png" class="max-un" alt="icon">
+
+                            </li>
+                        </ul>
+                    </form>
+                </div>
+                <div class="post-single-box" *ngFor="let item of posts ">
+                    <div class="top-area pb-5">
+                        <div class="profile-area d-center justify-content-between">
+                            <div class="avatar-item d-flex gap-3 align-items-center">
+                                <div class="avatar position-relative">
+                                    <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar">
                                 </div>
-                                <div class="btn-group cus-dropdown">
-                                    <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
-                                        aria-expanded="false">
-                                        <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                                    </button>
-                                    <ul class="dropdown-menu p-4 pt-2">
-                                        <li *ngIf="idUS==item.account.id">
-                                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
-                                                <span>Sửa</span>
-                                            </a>
-                                        </li>
-                                        <!-- <li>
+                                <div class="info-area">
+                                    <h6 class="m-0"><a href="public-profile-post.html">{{item.page.name}}</a></h6>
+                                    <span class="mdtxt status">{{ getTimeAgo(item.createTime) }}</span>
+                                    <i class="material-symbols-outlined mat-icon ms-1" *ngIf="item.regime === 'PUBLIC'">
+                                        public </i>
+                                    <i class="material-symbols-outlined mat-icon ms-1"
+                                        *ngIf="item.regime === 'PRIVATE'"> lock </i>
+                                    <i class="material-symbols-outlined mat-icon ms-1" *ngIf="item.regime === 'FRIEND'">
+                                        group </i>
+                                </div>
+                            </div>
+                            <div class="btn-group cus-dropdown">
+                                <button type="button" class="dropdown-btn" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
+                                </button>
+                                <ul class="dropdown-menu p-4 pt-2">
+                                    <li *ngIf="idUS==item.account.id">
+                                        <a class="droplist d-flex align-items-center gap-2" href="#">
+                                            <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
+                                            <span>Sửa</span>
+                                        </a>
+                                    </li>
+                                    <!-- <li>
                                             <a class="droplist d-flex align-items-center gap-2" href="#">
                                                 <i class="material-symbols-outlined mat-icon"> person_remove </i>
                                                 <span>Unfollow</span>
                                             </a>
                                         </li> -->
-                                        <li *ngIf="idUS==item.account.id">
-                                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                                <span>Xóa</span>
-                                            </a>
-                                        </li>
-                                        <!-- <li>
+                                    <li *ngIf="idUS==item.account.id">
+                                        <a class="droplist d-flex align-items-center gap-2" href="#">
+                                            <i class="material-symbols-outlined mat-icon"> hide_source </i>
+                                            <span>Xóa</span>
+                                        </a>
+                                    </li>
+                                    <!-- <li>
                                             <a class="droplist d-flex align-items-center gap-2" href="#">
                                                 <i class="material-symbols-outlined mat-icon"> lock </i>
                                                 <span>Block</span>
                                             </a>
                                         </li> -->
-                                        <li *ngIf="idUS!=item.account.id">
-                                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                                <i class="material-symbols-outlined mat-icon"> flag </i>
-                                                <span>Báo cáo</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
+                                    <li *ngIf="idUS!=item.account.id">
+                                        <a class="droplist d-flex align-items-center gap-2" href="#">
+                                            <i class="material-symbols-outlined mat-icon"> flag </i>
+                                            <span>Báo cáo</span>
+                                        </a>
+                                    </li>
+                                </ul>
                             </div>
-                            <div class="py-4">
-                                <p class="description">{{item.content}}</p>
-                            </div>
-                            <div class="post-img" *ngIf="item.img">
-                                <img [src]="'data:image/jpg;base64,' + item.img" class="w-100" alt="image">
-                            </div>
-                            <!-- <div class="post-img  d-flex justify-content-between flex-wrap gap-2 gap-lg-3">
+                        </div>
+                        <div class="py-4">
+                            <p class="description">{{item.content}}</p>
+                        </div>
+                        <div class="post-img" *ngIf="item.img">
+                            <img [src]="'data:image/jpg;base64,' + item.img" class="w-100" alt="image">
+                        </div>
+                        <!-- <div class="post-img  d-flex justify-content-between flex-wrap gap-2 gap-lg-3">
                         <div class="single">
                             <img src="assets/images/post-img-2.png" alt="image">
                         </div>
@@ -323,76 +327,76 @@
                             <img src="assets/images/post-img-4.png" alt="image">
                         </div>
                     </div> -->
-                        </div>
-                        <div class="total-react-share pb-4 d-center gap-2 flex-wrap justify-content-between">
-                            <div class="friends-list d-flex gap-3 align-items-center text-center">
-                                <ul class="d-flex align-items-center justify-content-center">
-                                    <li><img src="assets/images/avatar-2.png" alt="image"></li>
-                                    <li><img src="assets/images/avatar-3.png" alt="image"></li>
-                                    <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                                    <li><span class="mdtxt d-center">8+</span></li>
-                                </ul>
-                            </div>
-                            <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
-                                <button class="mdtxt">4 Comments</button>
-                                <button class="mdtxt">1 Shares</button>
-                            </div>
-                        </div>
-                        <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
-                            <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                <i class="material-symbols-outlined mat-icon"> favorite </i>
-                                Like
-                            </button>
-                            <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                <i class="material-symbols-outlined mat-icon"> chat </i>
-                                Comment
-                            </button>
-                            <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                <i class="material-symbols-outlined mat-icon"> share </i>
-                                Share
-                            </button>
-                        </div>
-                        <form action="#">
-                            <div class="d-flex mt-5 gap-3">
-                                <div class="profile-box d-none d-xxl-block">
-                                    <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un"
-                                            alt="icon"></a>
-                                </div>
-                                <div class="form-content input-area py-1 d-flex gap-2 align-items-center w-100">
-                                    <input placeholder="Write a comment..">
-                                    <div class="file-input d-flex gap-1 gap-md-2">
-                                        <div class="file-upload">
-                                            <label class="file">
-                                                <input type="file">
-                                                <span class="file-custom border-0 d-grid text-center">
-                                                    <span class="material-symbols-outlined mat-icon m-0 xxltxt"> gif_box
-                                                    </span>
-                                                </span>
-                                            </label>
-                                        </div>
-                                        <div class="file-upload">
-                                            <label class="file">
-                                                <input type="file">
-                                                <span class="file-custom border-0 d-grid text-center">
-                                                    <span class="material-symbols-outlined mat-icon m-0 xxltxt">
-                                                        perm_media </span>
-                                                </span>
-                                            </label>
-                                        </div>
-                                        <span class="mood-area">
-                                            <span class="material-symbols-outlined mat-icon m-0 xxltxt"> mood </span>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="btn-area d-flex">
-                                    <button class="cmn-btn px-2 px-sm-5 px-lg-6">
-                                        <i class="material-symbols-outlined mat-icon m-0 fs-xxl"> near_me </i>
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
                     </div>
+                    <div class="total-react-share pb-4 d-center gap-2 flex-wrap justify-content-between">
+                        <div class="friends-list d-flex gap-3 align-items-center text-center">
+                            <ul class="d-flex align-items-center justify-content-center">
+                                <li><img src="assets/images/avatar-2.png" alt="image"></li>
+                                <li><img src="assets/images/avatar-3.png" alt="image"></li>
+                                <li><img src="assets/images/avatar-4.png" alt="image"></li>
+                                <li><span class="mdtxt d-center">8+</span></li>
+                            </ul>
+                        </div>
+                        <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
+                            <button class="mdtxt">4 Comments</button>
+                            <button class="mdtxt">1 Shares</button>
+                        </div>
+                    </div>
+                    <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
+                        <button class="d-center gap-1 gap-sm-2 mdtxt">
+                            <i class="material-symbols-outlined mat-icon"> favorite </i>
+                            Yêu thích
+                        </button>
+                        <button class="d-center gap-1 gap-sm-2 mdtxt" [routerLink]="['/postdetail', item.id]"
+                            routerLinkActive="active">
+                            <i class="material-symbols-outlined mat-icon"> chat </i>
+                            Bình luận
+                        </button>
+                        <button class="d-center gap-1 gap-sm-2 mdtxt">
+                            <i class="material-symbols-outlined mat-icon"> share </i>
+                            Chia sẻ
+                        </button>
+                    </div>
+                    <form action="#">
+                        <div class="d-flex mt-5 gap-3">
+                            <div class="profile-box d-none d-xxl-block">
+                                <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
+                            </div>
+                            <div class="form-content input-area py-1 d-flex gap-2 align-items-center w-100">
+                                <input placeholder="Write a comment..">
+                                <div class="file-input d-flex gap-1 gap-md-2">
+                                    <div class="file-upload">
+                                        <label class="file">
+                                            <input type="file">
+                                            <span class="file-custom border-0 d-grid text-center">
+                                                <span class="material-symbols-outlined mat-icon m-0 xxltxt"> gif_box
+                                                </span>
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <div class="file-upload">
+                                        <label class="file">
+                                            <input type="file">
+                                            <span class="file-custom border-0 d-grid text-center">
+                                                <span class="material-symbols-outlined mat-icon m-0 xxltxt">
+                                                    perm_media </span>
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <span class="mood-area">
+                                        <span class="material-symbols-outlined mat-icon m-0 xxltxt"> mood </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="btn-area d-flex">
+                                <button class="cmn-btn px-2 px-sm-5 px-lg-6">
+                                    <i class="material-symbols-outlined mat-icon m-0 fs-xxl"> near_me </i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
+    </div>
     <!-- </div> -->
