@@ -47,10 +47,10 @@
                         <span class="smtxt d-center">30k Like</span>
                     </div>
                     <div class="btn-area mt-4">
-                        <button class="cmn-btn justify-content-center gap-1 w-100" href="javascript:void(0)" routerLink="/pagemanger/over/{{item.id}}">
-                            <i class="material-symbols-outlined mat-icon"> thumb_up </i>
+                        <button class="cmn-btn" href="javascript:void(0)" routerLink="/pagemanger/over/{{item.id}}">
                             Quản lý
                         </button>
+                        <button class="cmn-btn alt third" (click)="deleteFac(item)">Xóa</button>
                     </div>
                 </div>
             </div>

@@ -98,22 +98,56 @@ export class EventComponent implements OnInit {
     })
   }
 
+  // calculateDaysLeft(item: any): string {
+  //   if (item.startDate) {
+  //     const today = new Date();
+  //     const startDate = new Date(item.startDate);
+
+  //     const diffTime = startDate.getTime() - today.getTime();
+  //     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  //     if (diffDays > 0) {
+  //       return `${diffDays} Day${diffDays > 1 ? 's' : ''}`;
+  //     } else {
+  //       return 'Đã diễn ra';
+  //     }
+  //   } else {
+  //     return '';
+  //   }
+  // }
+
   calculateDaysLeft(item: any): string {
-    if (item.startDate) {
-      const today = new Date();
-      const startDate = new Date(item.startDate);
+  if (item.startDate && item.startTime && item.endTime) {
+    const now = new Date();
 
-      const diffTime = startDate.getTime() - today.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    // Tạo bản copy ngày sự kiện (để gộp với giờ)
+    const startDateTime = new Date(item.startDate);
+    const endDateTime = new Date(item.startDate);
 
-      if (diffDays > 0) {
-        return `${diffDays} Day${diffDays > 1 ? 's' : ''}`;
-      } else {
-        return 'Đã diễn ra';
-      }
+    // Nếu startTime là kiểu ISO (vd: 1970-01-01T09:50:00Z)
+    const startT = new Date(item.startTime);
+    const endT = new Date(item.endTime);
+
+    // Gộp giờ từ startTime/endTime vào cùng ngày của startDate
+    startDateTime.setHours(startT.getHours(), startT.getMinutes(), startT.getSeconds(), 0);
+    endDateTime.setHours(endT.getHours(), endT.getMinutes(), endT.getSeconds(), 0);
+
+    // Tính khoảng cách ngày
+    const diffTime = startDateTime.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    // 🚦 Xác định trạng thái sự kiện
+    if (now < startDateTime) {
+      if (diffDays < 1) return 'Sắp diễn ra';
+      return `Còn ${diffDays} ngày`;
+    } else if (now >= startDateTime && now <= endDateTime) {
+      return 'Đang diễn ra';
     } else {
-      return '';
+      return 'Đã diễn ra';
     }
   }
+
+  return '';
+}
 
 }

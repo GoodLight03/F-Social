@@ -192,7 +192,7 @@
                 </div>
                 <div class="single-comment-area comment-item-nested mt-4 mt-sm-7 ms-13 ms-sm-15"
                     *ngIf="activeReplyCommentId === itemc.id">
-                    <form (ngSubmit)="submitReply(itemc.id)" class="comment-formx" style="margin-bottom: 10px;">
+                    <form (ngSubmit)="submitReply(itemc.id,itemc.idAccount)" class="comment-formx" style="margin-bottom: 10px;">
                         <div class="d-flex gap-3">
                             <input placeholder="Write a comment.." class="py-3" [(ngModel)]="replyContent"
                                 name="replyContent">

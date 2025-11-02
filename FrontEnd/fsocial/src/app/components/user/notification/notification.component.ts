@@ -45,8 +45,8 @@ export class NotificationComponent implements OnInit {
     private notificationCallApiService: NotificationCallApiService,
     private relationshipService: RelationshipService,
     private postService: PostService
-        , private dialogService: ConfirmDialogService
-    
+    , private dialogService: ConfirmDialogService
+
   ) {
   }
   ngOnInit(): void {
@@ -147,6 +147,31 @@ export class NotificationComponent implements OnInit {
         this.router.navigate(['/school/pagedetail', item.targetId]);
         break;
 
+      case 'TUONG_TAC':
+        // Nếu có thêm loại PAGE
+        this.router.navigate(['/postdetail', item.targetId]);
+        break;
+
+      case 'CHO_KET_BAN':
+        // Nếu có thêm loại PAGE
+        this.router.navigate(['/requestpeople']);
+        break;
+
+      case 'THANH_VIEN_NHOM':
+        // Nếu có thêm loại PAGE
+        this.router.navigate(['/pagedetail', item.targetId]);
+        break;
+
+      case 'SU_KIEN':
+        // Nếu có thêm loại PAGE
+        this.router.navigate(['/eventdetail', item.targetId]);
+        break;
+
+        case 'BAN_BE':
+        // Nếu có thêm loại PAGE
+        this.router.navigate(['/people']);
+        break;
+
       default:
         // Mặc định chuyển đến trang profile công khai
         this.router.navigate(['/school/notification']);
@@ -154,13 +179,13 @@ export class NotificationComponent implements OnInit {
     }
   }
 
-  post:any;
-  displayPost:boolean=false;
+  post: any;
+  displayPost: boolean = false;
   openReportPostDialog(item: any) {
-     this.postService.getPostId(item.targetId,this.storageService.getUser().id).subscribe({
+    this.postService.getPostId(item.targetId, this.storageService.getUser().id).subscribe({
       next: (res) => {
         this.post = res;
-        this.displayPost=true;
+        this.displayPost = true;
         console.log(res);
       },
       error: (err) => {
@@ -210,13 +235,13 @@ export class NotificationComponent implements OnInit {
     }
   }
 
-   deletePost(id: number) {
+  deletePost(id: number) {
 
     this.postService.deletePost(id).subscribe({
       next: (res) => {
         this.notificationService.success('Xóa thành công')
-         this.post = '';
-        this.displayPost=false;
+        this.post = '';
+        this.displayPost = false;
       },
       error: (err) => {
         console.error(err);

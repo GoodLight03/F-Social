@@ -38,7 +38,7 @@
                                                         item.description.substring(0, 15) + '...' : item.description}}</span>
                     <div class="d-center gap-2 mt-4">
                         <button href="javascript:void(0)" routerLink="/pagemanger/over/{{item.id}}" class="cmn-btn">Quản lý</button>
-                        <!-- <button class="cmn-btn alt third">Share</button> -->
+                        <button class="cmn-btn alt third" (click)="deleteFac(item)">Xóa</button>
                     </div>
                 </div>
             </div>

@@ -95,19 +95,31 @@ export class MenuComponent
 
     this.notificationServicesse.subscribeToFortuneTeller(userId).subscribe({
       next: (fortune) => {
-        console.log('📩 Nhận SSE mới:', fortune);
-        this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
-          next: res => {
-            //console.log(res);
-            this.countNoti = res.length;
-            const reversed = [...res].reverse();
-            this.listNoti = reversed.length > 5 ? reversed.slice(0, 5) : reversed;
-          }, error: err => {
-            console.log(err);
-          }
-        })
+        console.log(' Nhận SSE mới:', fortune);
+
+        // this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
+        //   next: res => {
+        //     //console.log(res);
+        //     this.countNoti = res.length;
+        //     const reversed = [...res].reverse();
+        //     this.listNoti = reversed.length > 5 ? reversed.slice(0, 5) : reversed;
+        //   }, error: err => {
+        //     console.log(err);
+        //   }
+        // })
+        this.zone.run(() => { // ✅ Bọc toàn bộ update trong zone
+          this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
+            next: res => {
+              this.countNoti = res.length;
+              const reversed = [...res].reverse();
+              this.listNoti = reversed.length > 5 ? reversed.slice(0, 5) : reversed;
+              this.cd.detectChanges(); // ép Angular cập nhật
+            },
+            error: err => console.log(err)
+          });
+        });
       },
-      error: (err) => console.error('❌ SSE error:', err)
+      error: (err) => console.error(' SSE error:', err)
     });
 
 

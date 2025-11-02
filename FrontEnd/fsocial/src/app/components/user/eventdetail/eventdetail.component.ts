@@ -38,13 +38,13 @@ export class EventdetailComponent implements OnInit {
   id: number = 0;
   mapUrl: SafeResourceUrl = '';
 
-  idUS:number=0;
+  idUS: number = 0;
 
   ngOnInit(): void {
     this.id = this.route.snapshot.params['id'];
     this.getPageById();
 
-    this.idUS=this.storageService.getUser().id;
+    this.idUS = this.storageService.getUser().id;
 
   }
 
@@ -84,7 +84,7 @@ export class EventdetailComponent implements OnInit {
     formData.append('acountId', this.storageService.getUser().id.toString());
     formData.append('topicId', this.registerForm.topicId);
     formData.append('type', this.registerForm.type || 'POST');
-        formData.append('postOldId', this.sharedId.toString());
+    formData.append('postOldId', this.sharedId.toString());
 
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
     if (this.registerForm.img) {
@@ -132,24 +132,24 @@ export class EventdetailComponent implements OnInit {
   }
 
   previewUrl: string | ArrayBuffer | null = null;
-  
-    onFileSelected(event: any) {
-      const file = event.target.files[0];
-      if (file) {
-        this.registerForm.img = file; // lưu vào form để gửi về backend
-  
-        // Tạo preview bằng FileReader
-        const reader = new FileReader();
-        reader.onload = e => this.previewUrl = reader.result;
-        reader.readAsDataURL(file);
-      }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.registerForm.img = file; // lưu vào form để gửi về backend
+
+      // Tạo preview bằng FileReader
+      const reader = new FileReader();
+      reader.onload = e => this.previewUrl = reader.result;
+      reader.readAsDataURL(file);
     }
-  
-    @ViewChild('fileInput') fileInput!: ElementRef;
-    changeImage() {
-      // khi click ảnh, kích hoạt input ẩn để chọn lại
-      this.fileInput.nativeElement.click();
-    }
+  }
+
+  @ViewChild('fileInput') fileInput!: ElementRef;
+  changeImage() {
+    // khi click ảnh, kích hoạt input ẩn để chọn lại
+    this.fileInput.nativeElement.click();
+  }
 
   getPostsByPageAndAccount(pageId: number, accountId: number) {
     this.postService.getPostsByPageAndAccount(pageId, accountId).subscribe({
@@ -186,23 +186,61 @@ export class EventdetailComponent implements OnInit {
 
   daysLeftText: string = '';
 
+  // calculateDaysLeft() {
+  //   if (this.registerFormF.startDate) {
+  //     const today = new Date();
+  //     const startDate = new Date(this.registerFormF.startDate);
+
+  //     const diffTime = startDate.getTime() - today.getTime();
+  //     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  //     if (diffDays > 0) {
+  //       this.daysLeftText = `${diffDays} Day${diffDays > 1 ? 's' : ''}`;
+  //     } else {
+  //       this.daysLeftText = 'Đã diễn ra';
+  //     }
+  //   } else {
+  //     this.daysLeftText = '';
+  //   }
+
+  // }
+
   calculateDaysLeft() {
-    if (this.registerFormF.startDate) {
-      const today = new Date();
-      const startDate = new Date(this.registerFormF.startDate);
+    const item = this.registerFormF;
 
-      const diffTime = startDate.getTime() - today.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    if (item.startDate && item.startTime && item.endTime) {
+      const now = new Date();
 
-      if (diffDays > 0) {
-        this.daysLeftText = `${diffDays} Day${diffDays > 1 ? 's' : ''}`;
+      const startDateTime = new Date(item.startDate);
+      const endDateTime = new Date(item.startDate);
+
+      const startT = new Date(item.startTime);
+      const endT = new Date(item.endTime);
+
+      startDateTime.setHours(startT.getHours(), startT.getMinutes(), startT.getSeconds(), 0);
+      endDateTime.setHours(endT.getHours(), endT.getMinutes(), endT.getSeconds(), 0);
+
+      console.log('HH:mm'+startDateTime+endDateTime);
+
+      const diffMs = startDateTime.getTime() - now.getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24); // không làm tròn nữa
+
+      if (now < startDateTime) {
+        // Nếu còn dưới 1 ngày => sắp diễn ra
+        if (diffDays < 1) {
+          this.daysLeftText = 'Sắp diễn ra';
+        } else {
+          const roundedDays = Math.floor(diffDays); // làm tròn xuống
+          this.daysLeftText = `Còn ${roundedDays} ngày`;
+        }
+      } else if (now >= startDateTime && now <= endDateTime) {
+        this.daysLeftText = 'Đang diễn ra';
       } else {
         this.daysLeftText = 'Đã diễn ra';
       }
     } else {
       this.daysLeftText = '';
     }
-
   }
 
   getMapUrl(address: string) {
@@ -216,7 +254,7 @@ export class EventdetailComponent implements OnInit {
   relationship = ''
   idre = '';
   getRelationship() {
-    this.relationshipService.get(this.storageService.getUser().id, this.id).subscribe({
+    this.relationshipService.getv(this.storageService.getUser().id, this.id).subscribe({
       next: res => {
         console.log(res);
         this.relationship = (res as any).type;
@@ -291,5 +329,5 @@ export class EventdetailComponent implements OnInit {
     // Nếu quá lâu thì trả về định dạng ngày/tháng
     return time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
   }
-  
+
 }

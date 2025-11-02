@@ -1,5 +1,5 @@
 import { NotificationCallApiService } from './../../../services/notificationcallapi.service';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
@@ -19,6 +19,7 @@ import { ConfirmDialogService } from '../../../services/dialog.service';
 import { CommentService } from '../../../services/comment.service';
 import { ReactionService } from '../../../services/reaction.service';
 import { ReplyService } from '../../../services/reply.service';
+import { NotificationSSEService } from '../../../services/notificationsse.service';
 
 
 @Component({
@@ -48,7 +49,9 @@ export class PostdetailComponent implements OnInit {
     , private dialogService: ConfirmDialogService
     , private reactionService: ReactionService,
     private commentService: CommentService,
-    private replyService: ReplyService
+    private replyService: ReplyService,
+    private notificationServicesse: NotificationSSEService,
+    private cd: ChangeDetectorRef
   ) {
   }
   idAC = 0;
@@ -59,6 +62,8 @@ export class PostdetailComponent implements OnInit {
     this.idAC = this.storageService.getUser().id;
     console.log('ID:' + this.idAC);
     this.role = this.storageService.getUser().roles[0];
+
+    this.getInForPage();
   }
   getPage(id: number) {
     this.postService.getPostId(id, this.storageService.getUser().id).subscribe({
@@ -123,8 +128,11 @@ export class PostdetailComponent implements OnInit {
         next: res => {
           this.newComment = '';
           this.editingCommentId = null;
-          this.getPage(this.id);
+
           this.notificationService.success('Cập nhật bình luận thành công!');
+          this.getPage(this.id);
+
+
         },
         error: err => console.error(err)
       });
@@ -136,12 +144,36 @@ export class PostdetailComponent implements OnInit {
     this.commentService.createComment(this.newComment, accountId, postId).subscribe({
       next: res => {
         this.newComment = '';
-        this.getPage(this.id);
+        //this.getPage(this.id);
         this.notificationService.success('Bình luận thành công!');
+
+         if (this.storageService.getUser().id == this.post.account.id) {
+          this.getPage(this.id);
+        } else {
+          this.notificationCallApiService.createNotification(this.post.account.id, this.displayname + '/đã bình luận bài viết của bạn', this.id, 'TUONG_TAC').subscribe({
+            next: res => {
+              this.getPage(this.id);
+            }
+          })
+          this.tellingFuture(this.idAC);
+        }
       },
       error: err => console.error(err)
     });
   }
+
+  waitText = '';
+  tellingFuture(id: number) {
+
+    this.notificationServicesse.requestFortuneTeller('name', id).subscribe({
+      next: waitText => {
+        this.waitText = waitText.content;
+        //this.getPage(this.id);
+        this.cd.detectChanges();
+      }
+    })
+  }
+
 
   editingCommentId: number | null = null;
 
@@ -189,6 +221,18 @@ export class PostdetailComponent implements OnInit {
       this.reactionService.create(item.id, this.storageService.getUser().id).subscribe({
         next: (res) => {
           item.reaction = res; // cập nhật lại view
+          if (this.storageService.getUser().id == this.post.account.id) {
+            this.getPage(this.id);
+          } else {
+            this.notificationCallApiService.createNotification(this.post.account.id, this.displayname + '/đã yêu thích bài viết của bạn', this.id, 'TUONG_TAC').subscribe({
+              next: res => {
+                this.getPage(this.id);
+              }
+            })
+            this.tellingFuture(this.idAC);
+          }
+
+
         }
       });
     }
@@ -219,7 +263,8 @@ export class PostdetailComponent implements OnInit {
     });
   }
 
-  submitReply(commentId: number) {
+  submitReply(commentId: number, 
+idAccount:number) {
     if (!this.replyContent.trim()) return;
 
     const userId = this.storageService.getUser().id;
@@ -243,7 +288,18 @@ export class PostdetailComponent implements OnInit {
       next: () => {
         this.replyContent = '';
         this.notificationService.success('Đã trả lời bình luận!');
-        this.loadReplies(commentId);
+        if (this.storageService.getUser().id == this.post.account.id || this.storageService.getUser().id==idAccount) {
+          this.loadReplies(commentId);
+        } else {
+          this.notificationCallApiService.createNotification(idAccount, this.displayname + '/đã trả lời bình luận bài viết của bạn', this.id, 'TUONG_TAC').subscribe({
+            next: res => {
+              this.loadReplies(commentId);
+            }
+          })
+          this.tellingFuture(this.idAC);
+        }
+
+        //this.loadReplies(commentId);
       },
       error: err => console.error(err)
     });
@@ -277,5 +333,34 @@ export class PostdetailComponent implements OnInit {
         console.log('Hủy xóa reply');
       }
     });
+  }
+
+  displayname = "";
+
+  idMyPage = 0;
+  getInForPage() {
+
+    const data = window.sessionStorage.getItem("inforpage");
+
+    if (data) {
+      try {
+        const parsed = JSON.parse(data);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          console.log(parsed);
+
+          this.displayname = parsed[0].name;
+          this.idMyPage = parsed[0].id;
+          console.log(this.displayname + this.idMyPage);
+
+        } else {
+          console.warn('Dữ liệu inforpage rỗng hoặc không hợp lệ:', parsed);
+        }
+      } catch (error) {
+        console.error('Lỗi parse inforpage:', error);
+      }
+    } else {
+      console.warn(' Không có dữ liệu inforpage trong sessionStorage');
+    }
+
   }
 }

@@ -50,4 +50,35 @@ export class MygroupComponent implements OnInit {
     })
   }
 
+  deleteFac(category: any) {
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn có chắc muốn xóa <b>${category.name}</b>?`,
+      data: category.id
+    }).subscribe(result => {
+      if (result) {
+        console.log(' id:', category.id);
+        this.deletePost(category.id);
+      } else {
+        console.log('Cancel khóa');
+      }
+    });
+  }
+
+  deletePost(id: number) {
+
+    this.pageservice.deleteP(id).subscribe({
+      next: (res) => {
+        this.notificationService.success('Xóa thành công')
+        this.getListgetListPage();
+      },
+      error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
+    });
+
+  }
+
 }

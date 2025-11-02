@@ -82,7 +82,7 @@ export class MyprofileComponent implements OnInit {
     }
   }
 
-  registerFormP:any;
+  registerFormP: any;
 
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({
@@ -151,16 +151,43 @@ export class MyprofileComponent implements OnInit {
     this.validateTime();
   }
 
+  // validateTime() {
+  //   this.timeError = '';
+  //   if (!this.registerForm.startDate || !this.registerForm.startTime || !this.registerForm.endTime) return;
+
+  //   const start = new Date(`${this.registerForm.startDate}T${this.registerForm.startTime}`);
+  //   const end = new Date(`${this.registerForm.startDate}T${this.registerForm.endTime}`);
+
+  //   if (start > end) {
+  //     this.timeError = 'Thời gian bắt đầu không được sau thời gian kết thúc';
+  //   }
+  // }
+
   validateTime() {
     this.timeError = '';
-    if (!this.registerForm.startDate || !this.registerForm.startTime || !this.registerForm.endTime) return;
+    const { startDate, startTime, endTime } = this.registerForm;
 
-    const start = new Date(`${this.registerForm.startDate}T${this.registerForm.startTime}`);
-    const end = new Date(`${this.registerForm.startDate}T${this.registerForm.endTime}`);
+    if (!startDate || !startTime || !endTime) return;
+
+    const start = this.combineDateAndTime(startDate, startTime);
+    const end = this.combineDateAndTime(startDate, endTime);
 
     if (start > end) {
       this.timeError = 'Thời gian bắt đầu không được sau thời gian kết thúc';
     }
+  }
+
+  // 👇 Hàm gộp ngày + giờ (xử lý AM/PM)
+  combineDateAndTime(dateStr: string, timeStr: string): Date {
+    const date = new Date(dateStr);
+    let [time, modifier] = timeStr.split(' ');
+    let [hours, minutes] = time.split(':').map(Number);
+
+    if (modifier === 'PM' && hours < 12) hours += 12;
+    if (modifier === 'AM' && hours === 12) hours = 0;
+
+    date.setHours(hours, minutes, 0, 0);
+    return date;
   }
 
   report() {

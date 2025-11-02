@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, NgZone, OnInit, Output } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '../../../services/auth.service';
 import { StorangeService } from '../../../services/storange.service';
@@ -7,6 +7,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { SearchService } from '../../../services/search.service';
 import { AcountService } from '../../../services/acount.service';
 import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
+import { NotificationSSEService } from '../../../services/notificationsse.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -31,8 +32,11 @@ export class DashboardComponent implements OnInit {
     private acountService: AcountService,
     private router: Router,
     private notificationService: NotificationService,
-    private notificationCallApiService: NotificationCallApiService, 
-    private searchService: SearchService
+    private notificationCallApiService: NotificationCallApiService,
+    private searchService: SearchService,
+    private zone: NgZone,
+    private notificationServicesse: NotificationSSEService,
+    private cd: ChangeDetectorRef
   ) {
 
   }
@@ -64,9 +68,37 @@ export class DashboardComponent implements OnInit {
     console.log(this.role);
 
     this.getPage();
-    setInterval(() => {
-      this.getPage();
-    }, 1000);
+
+    const userId = this.storageService.getUser().id;
+
+    this.notificationServicesse.subscribeToFortuneTeller(userId).subscribe({
+      next: (fortune) => {
+        console.log(' Nhận SSE mới:', fortune);
+
+        // this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
+        //   next: res => {
+        //     //console.log(res);
+        //     this.countNoti = res.length;
+        //     const reversed = [...res].reverse();
+        //     this.listNoti = reversed.length > 5 ? reversed.slice(0, 5) : reversed;
+        //   }, error: err => {
+        //     console.log(err);
+        //   }
+        // })
+        this.zone.run(() => { // ✅ Bọc toàn bộ update trong zone
+          this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({
+            next: res => {
+              this.countNoti = res.length;
+              const reversed = [...res].reverse();
+              this.listNoti = reversed.length > 5 ? reversed.slice(0, 5) : reversed;
+              this.cd.detectChanges(); // ép Angular cập nhật
+            },
+            error: err => console.log(err)
+          });
+        });
+      },
+      error: (err) => console.error(' SSE error:', err)
+    });
 
   }
 
@@ -114,9 +146,9 @@ export class DashboardComponent implements OnInit {
   }
 
   truncate(text: string, limit: number): string {
-  if (!text) return '';
-  return text.length > limit ? text.substring(0, limit) + '...' : text;
-}
+    if (!text) return '';
+    return text.length > limit ? text.substring(0, limit) + '...' : text;
+  }
 
   getPage() {
     this.notificationCallApiService.getListNotificationUnseen(this.storageService.getUser().id).subscribe({

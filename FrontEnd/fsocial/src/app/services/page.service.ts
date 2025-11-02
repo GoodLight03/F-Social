@@ -148,4 +148,8 @@ export class PageService {
     return this.http.get(PAGE_API + 'profile/' + id, httpOptions);
   }
 
+  deleteP(id: number): Observable<any> {
+      return this.http.delete(PAGE_API+'delete/' + id,httpOptions);
+    }
+
 }

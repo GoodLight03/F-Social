@@ -198,7 +198,7 @@ export class GroupdetailComponent implements OnInit {
   relationship = ''
   idre = '';
   getRelationship() {
-    this.relationshipService.get(this.storageService.getUser().id, this.id).subscribe({
+    this.relationshipService.getv(this.storageService.getUser().id, this.id).subscribe({
       next: res => {
         console.log(res);
         this.relationship = (res as any).type;
