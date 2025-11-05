@@ -13,4 +13,8 @@ public interface MemberService {
     public List<Member> search(Long idmem, String name);
 
     void removeBothMembers(Long acc1,Long acc2, String status);
+
+    public boolean addMemberToGroup(Long idGroup, Long idAccount) ;
+
+    public boolean removeforrelationship(Long idGroup, Long idAccount);
 }

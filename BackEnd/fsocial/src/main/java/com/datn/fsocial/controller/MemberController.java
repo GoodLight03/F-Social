@@ -34,6 +34,13 @@ public class MemberController {
         return ResponseEntity.ok(new MessageResponse("Chat registered successfully!"));
     }
 
+    @PostMapping(value = "/addg")
+    public ResponseEntity<?> createAccountg(@RequestParam("gr") Long gr,
+            @RequestParam("ac") Long ac) {
+        memberService.addMemberToGroup(gr,ac);
+        return ResponseEntity.ok(new MessageResponse("Chat registered successfully!"));
+    }
+
     @GetMapping(value = "/getmychat/{u1}")
     public ResponseEntity<?> getMyChat(@PathVariable("u1") Long u1) {
         //memberService.getMembersWithShareConversations(u1);

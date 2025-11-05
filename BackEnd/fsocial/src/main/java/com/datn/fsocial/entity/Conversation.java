@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Data
 @AllArgsConstructor
@@ -28,12 +29,18 @@ public class Conversation {
     @Column(name = "conversation_id")
     private long id;
 
+    private String name;
+
+    private String type;
+
     private Date createTime =new Date(System.currentTimeMillis());
 
+    @ToString.Exclude
     @JsonBackReference
     @OneToMany(mappedBy = "conversation", cascade = CascadeType.ALL)
     private List<Member> members;
 
+    @ToString.Exclude
     @JsonBackReference
     @OneToMany(mappedBy = "conversation", cascade = CascadeType.ALL)
     private List<Message> messages;

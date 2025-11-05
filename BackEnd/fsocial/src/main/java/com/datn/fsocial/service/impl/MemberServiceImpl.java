@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Conversation;
 import com.datn.fsocial.entity.Member;
 import com.datn.fsocial.repository.AcountRepository;
@@ -33,6 +34,9 @@ public class MemberServiceImpl implements MemberService {
     @Autowired
     private AcountRepository acountRepository;
 
+    @Autowired
+    private ConversationRepository conversationRepository;
+
     @Override
     public boolean addmember(Long idAc, Long mem2) {
         Optional<Conversation> conversation = conversationService.getConver(idAc, mem2);
@@ -46,7 +50,10 @@ public class MemberServiceImpl implements MemberService {
             return false;
         }
 
-        Conversation coversationnw = conversationService.addConver(new Conversation());
+        Conversation coversationtp = new Conversation();
+        coversationtp.setType("PRIVATE");
+
+        Conversation coversationnw = conversationService.addConver(coversationtp);
 
         Member m1 = new Member();
         m1.setAcount(acountRepository.findById(idAc).get());
@@ -97,6 +104,73 @@ public class MemberServiceImpl implements MemberService {
                 memberRepository.removeBothMembers(convId, acc1, acc2, status);
             }
         }
+    }
+
+    @Override
+    public boolean addMemberToGroup(Long idGroup, Long idAccount) {
+        // Tên conversation lưu theo quy tắc: idGroup_namePage
+        String conversationPrefix = idGroup + "_";
+
+        // Tìm conversation có name bắt đầu với idGroup_
+        Optional<Conversation> conversationOpt = conversationRepository.findByNameStartingWith(conversationPrefix);
+
+        if (conversationOpt.isEmpty()) {
+            log.warn("Không tìm thấy conversation cho group id = {}", idGroup);
+            return false;
+        }
+
+        Conversation conversation = conversationOpt.get();
+
+        // Kiểm tra nếu đã có member trong group rồi thì cập nhật lại trạng thái
+        for (Member member : conversation.getMembers()) {
+            if (member.getAcount().getId() == idAccount) {
+                if ("REMOVE".equals(member.getStatus())) {
+                    member.setStatus("CREATE");
+                    memberRepository.save(member);
+                }
+                return false; // đã tồn tại -> không cần thêm mới
+            }
+        }
+
+        // Nếu chưa có thì thêm mới
+        Account account = acountRepository.findById(idAccount)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản với ID: " + idAccount));
+
+        Member newMember = new Member();
+        newMember.setAcount(account);
+        newMember.setConversation(conversation);
+        newMember.setStatus("REMOVE");
+        memberRepository.save(newMember);
+
+        return true;
+    }
+
+    @Override
+    public boolean removeforrelationship(Long idGroup, Long idAccount) {
+        // Tên conversation lưu theo quy tắc: idGroup_namePage
+        String conversationPrefix = idGroup + "_";
+
+        // Tìm conversation có name bắt đầu với idGroup_
+        Optional<Conversation> conversationOpt = conversationRepository.findByNameStartingWith(conversationPrefix);
+
+        if (conversationOpt.isEmpty()) {
+            log.warn("Không tìm thấy conversation cho group id = {}", idGroup);
+            return false;
+        }
+
+        Conversation conversation = conversationOpt.get();
+
+        // Kiểm tra nếu đã có member trong group rồi thì cập nhật lại trạng thái
+        for (Member member : conversation.getMembers()) {
+            if (member.getAcount().getId() == idAccount) {
+
+                member.setStatus("REMOVE");
+                memberRepository.save(member);
+                return true; // đã tồn tại -> không cần thêm mới
+            }
+        }
+
+        return false;
     }
 
 }

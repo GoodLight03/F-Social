@@ -19,5 +19,6 @@ public class ContactDTO {
 	private Long idCon;
 	private Long idCus;
 	private Long idPg;
+	private String type;
 }
 

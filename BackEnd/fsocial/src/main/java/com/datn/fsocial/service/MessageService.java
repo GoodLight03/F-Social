@@ -17,5 +17,9 @@ public interface MessageService {
 
     ContactDTO anonymousContact(Long idCover,Long idAc);
 
+    List<ContactDTO> findUserContactsV(Long idAc);
+
+    ContactDTO anonymousContactV(Long idCover,Long idAc);
+
 
 }

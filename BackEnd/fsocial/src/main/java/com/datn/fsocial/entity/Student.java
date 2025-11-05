@@ -34,6 +34,7 @@ public class Student {
 
     private String phoneNumber;
 
+    @JsonBackReference
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "acount_id", referencedColumnName = "acount_id",nullable = true)
     private Account acount;

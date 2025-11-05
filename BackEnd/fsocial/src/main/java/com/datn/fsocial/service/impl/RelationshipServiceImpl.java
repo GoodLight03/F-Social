@@ -80,7 +80,7 @@ public class RelationshipServiceImpl implements RelationshipService {
         relation.setType(status);
         if (status.equals("THEO_DOI") || status.equals("BAN_BE")) {
             relation.setFollow(true);
-        }else {
+        } else {
             relation.setFollow(false);
         }
         relation.setCreateUpdate(new Date());
@@ -143,8 +143,7 @@ public class RelationshipServiceImpl implements RelationshipService {
         } else if (status.equals("THEO_DOI")) {
 
             existing.get().setFollow(true);
-        }
-        else {
+        } else {
             existing.get().setFollow(false);
         }
 
@@ -240,6 +239,9 @@ public class RelationshipServiceImpl implements RelationshipService {
 
                 relation.setType("THANH_VIEN_NHOM");
                 relation.setFollow(true);
+
+                memberService.addMemberToGroup(idPag, idAc);
+
             } else if ("PRIVATE".equalsIgnoreCase(page.getRegime())) {
                 // Nhóm riêng tư => cần duyệt
                 relation.setType("CHO_DUYET_NHOM");
@@ -258,6 +260,9 @@ public class RelationshipServiceImpl implements RelationshipService {
         Relationship relation = relationshipRepository.getById(id);
         if (status.equals("THANH_VIEN_NHOM")) {
             relation.setFollow(true);
+
+            memberService.addMemberToGroup(relation.getPage().getId(), relation.getAcount().getId());
+
         }
         relation.setType(status);
         return relationshipRepository.save(relation);
@@ -265,10 +270,12 @@ public class RelationshipServiceImpl implements RelationshipService {
 
     @Override
     public void deleterelationV(Long id) {
+        Relationship relationship=relationshipRepository.getById(id);
+        memberService.removeforrelationship(relationship.getPage().getId(),relationship.getAcount().getId());
         relationshipRepository.deleteById(id);
     }
 
-   @Override
+    @Override
     public List<Map<String, Object>> getMemberStats(Long pageId, int days) {
         List<Object[]> data = relationshipRepository.countMembersByDate(pageId, days);
         List<Map<String, Object>> result = new ArrayList<>();
@@ -282,13 +289,13 @@ public class RelationshipServiceImpl implements RelationshipService {
         return result;
     }
 
-   @Override
-   public Relationship getrelationV(Long idAc, Long idPag) {
-    Optional<Relationship> reOptional=relationshipRepository.findByAccountAndPage(idAc, idPag);
-    if(reOptional.isPresent()){
-        return reOptional.get();
+    @Override
+    public Relationship getrelationV(Long idAc, Long idPag) {
+        Optional<Relationship> reOptional = relationshipRepository.findByAccountAndPage(idAc, idPag);
+        if (reOptional.isPresent()) {
+            return reOptional.get();
+        }
+        return new Relationship();
     }
-    return new Relationship();
-   }
 
 }

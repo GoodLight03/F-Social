@@ -13,6 +13,7 @@ import org.springframework.data.domain.jaxb.SpringDataJaxb.PageDto;
 import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
+import com.datn.fsocial.entity.Conversation;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Relationship;
 import com.datn.fsocial.model.request.UpdatePageRequest;
@@ -22,6 +23,7 @@ import com.datn.fsocial.model.response.PageTypeDTO;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.RelationshipRepository;
+import com.datn.fsocial.service.ConversationService;
 import com.datn.fsocial.service.PageService;
 import com.microsoft.schemas.office.visio.x2012.main.PageType;
 
@@ -40,13 +42,24 @@ public class PageServiceImpl implements PageService {
     @Autowired
     private RelationshipRepository relationshipRepository;
 
+    
+    @Autowired
+    private ConversationService conversationService;
+
     @Override
     public Page createPage(Long idac, Page createPageRequest) {
         Account account = acountRepository.getById(idac);
         createPageRequest.setAcount(account);
         createPageRequest.setStatus("ACTIVE");
 
-        return pageRepository.save(createPageRequest);
+        Page pg= pageRepository.save(createPageRequest);
+        if(createPageRequest.getType().equals("GROUP")){
+            Conversation conversation=new Conversation();
+            conversation.setName(pg.getId()+"_"+createPageRequest.getName());
+            conversation.setType("GROUP");
+            conversationService.addConver(conversation);
+        }
+        return pg;
     }
 
     @Override
