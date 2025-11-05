@@ -22,6 +22,14 @@ export class ChatService {
     //return this.http.post(USER_API + 'add', { username, address ,role}, httpOptions);
   }
 
+  addMembeG(ac: string, gr: string): Observable<any> {
+    const formData = new FormData();
+    formData.append('ac', ac);
+    formData.append('gr', gr);
+    return this.http.post(MEMBER_API + 'addg', formData);
+    //return this.http.post(USER_API + 'add', { username, address ,role}, httpOptions);
+  }
+
   getMyChat(u1: string): Observable<any> {
     return this.http.get(MEMBER_API + 'getmychat/'+u1, httpOptions);
   }

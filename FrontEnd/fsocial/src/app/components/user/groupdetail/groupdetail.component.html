@@ -173,6 +173,12 @@
                     <i class="material-symbols-outlined mat-icon"> group_off </i>
                     Rời nhóm
                 </button>
+
+                <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="relationship === 'THANH_VIEN_NHOM'" (click)="addMem()">
+                    <i class="material-symbols-outlined mat-icon fs-4"> send </i>
+                    CHAT
+                </a>
+
                 <div class="btn-group cus-dropdown dropend">
                     <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
                         aria-expanded="false">
@@ -198,6 +204,12 @@
                         </li>
                     </ul>
                 </div>
+            </div>
+            <div class="btn-item d-center gap-3" *ngIf="myself">
+                 <a class="cmn-btn d-center gap-1" style="cursor: pointer;" (click)="addMem()">
+                    <i class="material-symbols-outlined mat-icon fs-4"> send </i>
+                    CHAT
+                </a>
             </div>
         </div>
         <div class="friends-list d-flex flex-wrap gap-2 align-items-center text-center">

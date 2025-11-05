@@ -166,6 +166,55 @@ export class CommunitiService {
 
     receivedMessage() {
         this.getMessageSubject().subscribe((message: any) => {
+            if (!message) return;
+
+            if (
+                this.hiddenConversationIds.has(message.iduser) ||
+                this.hiddenConversationIds.has(message.idConver)
+            ) {
+                console.log('Bỏ qua tin nhắn từ cuộc trò chuyện bị ẩn');
+                return;
+            }
+
+            // Nếu đang trong cuộc hội thoại này
+            if (this.chatConversation && message.idConver === this.chatConversation.contact.idCon) {
+                //  Không thêm nếu là tin do chính mình gửi
+                if (message.iduser !== this.id) {
+                    this.chatConversation.messages.push(message);
+                    this.chatConversation.lastMessage = message.message;
+                }
+                this.conversationsSubject.next([...this.conversations]);
+                return;
+            }
+
+            // Nếu chưa có conversation => load ẩn danh
+            let index = this.conversations.findIndex(conv => conv.contact.idCon === message.idConver);
+            if (index !== -1) {
+                const conversation = this.conversations.splice(index, 1)[0];
+                conversation.messages.push(message);
+                conversation.lastMessage = message.message;
+                conversation.viewed = false;
+                this.conversations.unshift(conversation);
+                this.conversationsSubject.next([...this.conversations]);
+            } else {
+                this.anonymousContact(message.idConver, this.id).subscribe((data: Contact) => {
+                    if (data && data.idCon) {
+                        const conversation: Conversation = {
+                            contact: data,
+                            messages: [message],
+                            lastMessage: message.message,
+                            viewed: false
+                        };
+                        this.conversations.push(conversation);
+                        this.conversationsSubject.next([...this.conversations]);
+                    }
+                });
+            }
+        });
+    }
+
+    receivedMessageV() {
+        this.getMessageSubject().subscribe((message: any) => {
             console.log(message);
             if (this.chatConversation && message.iduser == this.chatConversation.contact.idCus) {
                 this.chatConversation.messages.push(message);
@@ -315,4 +364,19 @@ export class CommunitiService {
         return this.chatConversation;
     }
 
+    private hiddenConversationIds: Set<number> = new Set<number>();
+    hideConversation(idmem: number): void {
+        // Xoá khỏi danh sách đang hiển thị
+        this.conversations = this.conversations.filter(
+            conv => conv.contact.id !== idmem
+        );
+
+        // Cập nhật lại BehaviorSubject để component tự update
+        this.conversationsSubject.next([...this.conversations]);
+
+        // Lưu vào danh sách ẩn
+        this.hiddenConversationIds.add(idmem);
+
+        console.log('Đã ẩn cuộc trò chuyện ID:', idmem);
+    }
 }

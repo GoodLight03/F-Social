@@ -68,8 +68,8 @@
                                                             [ngStyle]="{'font-weight': item.messages[item.messages.length - 1].user != user.username ? '600' : '400',
                                                             'color': item.messages[item.messages.length - 1].iduser != user.id ? '#0085FF':'#9ca3af'}">
                                                             <ng-container *ngIf="item.lastMessage; else noLast">
-                                                                {{ item.lastMessage.length > 20
-                                                                ? item.lastMessage.substring(0, 20) + '...'
+                                                                {{ item.lastMessage.length > 10
+                                                                ? item.lastMessage.substring(0, 10) + '...'
                                                                 : item.lastMessage }}
                                                             </ng-container>
                                                             <ng-template #noLast>
@@ -77,7 +77,7 @@
                                                                 item.messages[item.messages.length - 1].message.length >
                                                                 20
                                                                 ? item.messages[item.messages.length -
-                                                                1].message.substring(0, 20) + '...'
+                                                                1].message.substring(0, 10) + '...'
                                                                 : item.messages[item.messages.length - 1].message
                                                                 }}
                                                             </ng-template>
@@ -118,7 +118,9 @@
                                     <h5 class="m-0"><a href="public-profile-post.html" class="m-0"
                                             *ngIf="desktop && !chatConversation">Chat By {{displayname}}</a>
                                     </h5>
-                                    <h5 class="m-0"><a href="javascript:void(0)" routerLink="/myprofile/{{chatConversation.contact.idPg}}" routerLinkActive="active" class="m-0"
+                                    <h5 class="m-0"><a href="javascript:void(0)"
+                                            routerLink="/myprofile/{{chatConversation.contact.idPg}}"
+                                            routerLinkActive="active" class="m-0"
                                             *ngIf="(mobile && chatVisibility) || desktop && chatConversation">{{chatConversation.contact.name}}</a>
                                     </h5>
                                     <!-- <span class="mdtxt">online</span> -->
@@ -130,25 +132,27 @@
                             </div>
                         </div>
                         <ul class="py-4 px-5 cus-scrollbar bottom-0 main-chat-box"
-                            *ngIf="chatConversation && chatConversation.messages" #scrollMe
-                            [scrollTop]="scrollMe.scrollHeight">
+                            *ngIf="chatConversation && chatConversation.messages" #scrollContainer>
                             <li *ngFor="let item of chatConversation.messages ?? []"
                                 [ngClass]="item.iduser === user.id ? 'me' : 'you'">
 
                                 <!-- Tin nhắn của người khác -->
-                                <ng-container *ngIf="item.user !== user.username">
+                                <ng-container *ngIf="item.user !== displayname">
                                     <div class="entete">
-                                        <img [src]="'assets/images/avatar-2.png'"
-                                            alt="image">
+                                        <img [src]="'assets/images/avatar-2.png'" alt="image">
                                     </div>
                                     <div class="message">
+                                        <span *ngIf="chatConversation.contact.type!=='PRIVATE'"
+                                            style="display:block; font-size:11px; color:#777; font-weight:600; margin-bottom:2px;">
+                                            {{ item.user }}
+                                        </span>
                                         <p>{{ item.message }}</p>
                                         <span class="mdtxt">{{ item.time | date:'HH:mm' }}</span>
                                     </div>
                                 </ng-container>
 
                                 <!-- Tin nhắn của chính mình -->
-                                <ng-container *ngIf="item.user === user.username">
+                                <ng-container *ngIf="item.user === displayname">
                                     <div class="message">
                                         <p>{{ item.message }}</p>
                                         <span class="mdtxt">{{ item.time | date:'HH:mm' }}</span>

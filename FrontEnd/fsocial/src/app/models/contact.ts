@@ -7,5 +7,6 @@ export interface Contact{
     status: string;
     idCon:number;
     idCus:number;
-    idPg:number
+    idPg:number;
+    type: 'PRIVATE' | 'GROUP';
 }

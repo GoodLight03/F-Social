@@ -1,6 +1,6 @@
 import { RelationshipService } from './../../../services/relationship.service';
 import { StorangeService } from './../../../services/storange.service';
-import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AcountService } from '../../../services/acount.service';
 import { NotificationService } from '../../../services/notification.service';
 import { PageService } from '../../../services/page.service';
@@ -19,7 +19,7 @@ import { ShareDataService } from '../../../services/share-data.service';
   templateUrl: './mychat.component.html',
   styleUrl: './mychat.component.css'
 })
-export class MychatComponent implements OnInit, OnDestroy,AfterViewChecked  {
+export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
 
   listMember: Conversation[] = [];
   contacts: any = [];
@@ -39,7 +39,7 @@ export class MychatComponent implements OnInit, OnDestroy,AfterViewChecked  {
 
   userStatus: { [userId: number]: 'online' | 'offline' } = {};
 
-  @ViewChild('scrollMe') private scrollContainer!: ElementRef;
+  //@ViewChild('scrollMe') private scrollContainer!: ElementRef;
 
   constructor(private storageService: StorangeService,
     private chatService: ChatService
@@ -56,15 +56,28 @@ export class MychatComponent implements OnInit, OnDestroy,AfterViewChecked  {
   ) {
 
   }
-  ngAfterViewChecked(): void {
-    this.scrollToBottom();
+
+  private isUserScrolling = false;
+
+
+  @ViewChild('scrollContainer') scrollContainer!: ElementRef;
+
+
+  ngAfterViewInit() {
+    const el = this.scrollContainer.nativeElement;
+    el.addEventListener('scroll', () => {
+      const threshold = 50; // khoảng cách gần cuối
+      const position = el.scrollTop + el.clientHeight;
+      const height = el.scrollHeight;
+      this.isUserScrolling = height - position > threshold;
+    });
   }
 
   private scrollToBottom(): void {
     setTimeout(() => {
       const el = this.scrollContainer.nativeElement;
       el.scrollTop = el.scrollHeight;
-    });
+    }, 100);
   }
 
   ngOnDestroy(): void {
@@ -118,6 +131,11 @@ export class MychatComponent implements OnInit, OnDestroy,AfterViewChecked  {
       this.listMember = [...convs];
     });
 
+    this.communitiService.getMessageSubject().subscribe((msg) => {
+      if (!msg) return;
+       this.scrollToBottom();
+    });
+
   }
 
 
@@ -129,15 +147,18 @@ export class MychatComponent implements OnInit, OnDestroy,AfterViewChecked  {
     console.log('ID Cover' + this.idConselect);
 
     this.communitiService.selectChatConversation(conversation);
+     this.scrollToBottom();
   }
 
   sendMessage(friendTelephone: Contact) {
     this.text = this.text.replace(/\n/g, '');
     console.log(friendTelephone.idCon + 'name');
     if (this.text != '') {
-      this.communitiService.sendMessage(friendTelephone.idCus, this.text, friendTelephone.id, this.storangeService.getUser().id, friendTelephone.idCon, friendTelephone.name);
+      this.communitiService.sendMessage(friendTelephone.idCus, this.text, friendTelephone.id, this.storangeService.getUser().id, friendTelephone.idCon, this.displayname);
       this.text = '';
+
     }
+    this.scrollToBottom();
 
   }
 
@@ -188,9 +209,10 @@ export class MychatComponent implements OnInit, OnDestroy,AfterViewChecked  {
       next: res => {
         this.notificationService.success('Xóa tin nhắn thành công');
 
-        this.conversations = this.conversations.filter(
-          conv => conv.contact.id !== idmem
-        );
+        // this.conversations = this.conversations.filter(
+        //   conv => conv.contact.id !== idmem
+        // );
+        this.communitiService.hideConversation(idmem);
 
         if (this.chatConversation && this.chatConversation.contact.id === idmem) {
           this.chatConversation = this.conversations[0] || ({} as Conversation);

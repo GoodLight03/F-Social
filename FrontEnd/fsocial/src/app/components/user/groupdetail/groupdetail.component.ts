@@ -367,4 +367,16 @@ export class GroupdetailComponent implements OnInit {
     })
   }
 
+  addMem() {
+    this.chatService.addMembeG(this.storageService.getUser().id, this.id.toString()).subscribe({
+      next: res => {
+        //localStorage.setItem('pageNameSelected',this.name );
+        console.log(res);
+        this.router.navigate(['/mychat']);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
 }
