@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Conversation;
+import com.datn.fsocial.entity.Member;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Relationship;
 import com.datn.fsocial.model.request.UpdatePageRequest;
@@ -21,6 +22,7 @@ import com.datn.fsocial.model.response.MyProfile;
 import com.datn.fsocial.model.response.PageDTO;
 import com.datn.fsocial.model.response.PageTypeDTO;
 import com.datn.fsocial.repository.AcountRepository;
+import com.datn.fsocial.repository.MemberRepository;
 import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.RelationshipRepository;
 import com.datn.fsocial.service.ConversationService;
@@ -42,7 +44,9 @@ public class PageServiceImpl implements PageService {
     @Autowired
     private RelationshipRepository relationshipRepository;
 
-    
+    @Autowired
+    private MemberRepository memberRepository;
+
     @Autowired
     private ConversationService conversationService;
 
@@ -57,7 +61,12 @@ public class PageServiceImpl implements PageService {
             Conversation conversation=new Conversation();
             conversation.setName(pg.getId()+"_"+createPageRequest.getName());
             conversation.setType("GROUP");
-            conversationService.addConver(conversation);
+            Conversation conversations = conversationService.addConver(conversation);
+            Member mem=new Member();
+            mem.setAcount(account);
+            mem.setConversation(conversations);
+            mem.setStatus("CREATE");
+            memberRepository.save(mem);
         }
         return pg;
     }

@@ -73,11 +73,11 @@ public class MessageServiceImpl implements MessageService {
 
             if ("GROUP".equals(conversation.getType())) {
 
-                boolean isMemberActive = conversation.getMembers().stream()
-                        .anyMatch(m -> m.getAcount().getId() == idAc && "CREATE".equals(m.getStatus()));
+                // boolean isMemberActive = conversation.getMembers().stream()
+                //         .anyMatch(m -> m.getAcount().getId() == idAc && "CREATE".equals(m.getStatus()));
 
-                if (!isMemberActive)
-                    continue;
+                // if (!isMemberActive)
+                //     continue;
 
                 String name = conversation.getName();
                 if (name != null && name.contains("_")) {
