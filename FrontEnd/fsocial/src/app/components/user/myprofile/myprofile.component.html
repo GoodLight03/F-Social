@@ -173,11 +173,11 @@
                 <!-- Chế độ -->
                 <div class="p-field mb-3">
                     <label>Chế độ:</label>
-                    <select [(ngModel)]="registerForm.regime" name="regime" required #reme="ngModel" class="w-full">
+                    <select [(ngModel)]="registerForm.regime" name="regime" required #regime="ngModel" class="w-full">
                         <option value="PUBLIC">Công khai</option>
                         <option value="PRIVATE">Riêng tư</option>
                     </select>
-                    <div *ngIf="reme.invalid && reme.touched" class="error-box">
+                    <div *ngIf="regime.invalid && regime.touched" class="error-box">
                         Bạn phải chọn Loại trang
                     </div>
                 </div>

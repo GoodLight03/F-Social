@@ -360,7 +360,7 @@ export class MyprofileComponent implements OnInit {
     console.log(data);
 
     const formData = new FormData();
-    formData.append('id', this.registerForm.id); // ⚠️ PHẢI CÓ DÒNG NÀY
+    formData.append('id', this.registerForm.id); //PHẢI CÓ DÒNG NÀY
     formData.append('name', this.registerForm.name || '');
     formData.append('description', this.registerForm.description || '');
     formData.append('type', this.registerForm.type || '');

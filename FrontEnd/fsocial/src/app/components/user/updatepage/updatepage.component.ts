@@ -170,6 +170,15 @@ export class UpdatepageComponent implements OnInit {
     reader.readAsDataURL(file);
   }
 
+  onRegimeChange(value: string) {
+  console.log(' Regime đổi sang:', value);
+}
+
+testRegime = 'PUBLIC';
+onRegimeChangev(val: string) {
+  console.log('Regime đổi sang:', val);
+}
+
   update(): void {
     this.validateStartDate(); // check ngày
     this.validateTime();      // check giờ
@@ -184,6 +193,8 @@ export class UpdatepageComponent implements OnInit {
     this.registerForm.idacount = this.storageService.getUser().id;
     const data = { ...this.registerForm };
     console.log(data);
+
+    console.log(' Regime hiện tại trong registerForm:', this.registerForm.regime);
 
     const formData = new FormData();
     formData.append('id', this.registerForm.id); // ⚠️ PHẢI CÓ DÒNG NÀY
