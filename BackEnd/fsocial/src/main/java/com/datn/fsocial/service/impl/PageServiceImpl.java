@@ -270,6 +270,14 @@ public class PageServiceImpl implements PageService {
         return pageRepository.getPagesByAccountAndTypeVerPeople(idAc, type);
     }
 
+     @Override
+    public List<PageDTO> getPagesByAccountAndTypeVerPeopleV(Long idAc, String type) {
+        List<Page> pages = pageRepository.getPagesByAccountAndTypeVerPeople(idAc, type);
+        return pages.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
     @Override
     public List<Page> getPagesByAccountAndTypeAndRelationBlock(Long acountId, String type) {
         return pageRepository.getPagesByAccountAndTypeAndRelation(acountId, type);
@@ -301,7 +309,7 @@ public class PageServiceImpl implements PageService {
         dto.setStartDate(page.getStartDate());
         dto.setStartTime(page.getStartTime());
         dto.setEndTime(page.getEndTime());
-
+        dto.setRole(page.getAcount().getRole());
         if (page.getAcount() != null) {
             dto.setIdacount(page.getAcount().getId());
         }
@@ -327,6 +335,7 @@ public class PageServiceImpl implements PageService {
         dto.setStartTime(page.getStartTime());
         dto.setEndTime(page.getEndTime());
         dto.setAcount(page.getAcount());
+        dto.setRole(page.getAcount().getRole());
         return dto;
     }
 

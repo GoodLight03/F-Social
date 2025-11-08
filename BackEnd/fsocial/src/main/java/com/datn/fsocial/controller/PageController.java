@@ -94,6 +94,7 @@ public class PageController {
 
     @PutMapping("/update")
     public ResponseEntity<?> update( @RequestBody UpdatePageRequest page) {
+        log.info("ACBBBB:"+page.getRegime());
         pageService.updatePage( page);
         return ResponseEntity.ok(new MessageResponse("Page update successfully!"));
     }
@@ -143,12 +144,21 @@ public class PageController {
         return ResponseEntity.ok(all);
     }
 
-    @GetMapping("/pages")
+    @GetMapping("/pagesv")
     public ResponseEntity<List<Page>> getPagesByAccountAndType(
             @RequestParam Long idAc,
             @RequestParam String type) {
 
         List<Page> pages = pageService.getPagesByAccountAndTypeVerPeople(idAc, type);
+        return ResponseEntity.ok(pages);
+    }
+
+    @GetMapping("/pages")
+    public ResponseEntity<List<PageDTO>> getPagesByAccountAndTypeV(
+            @RequestParam Long idAc,
+            @RequestParam String type) {
+
+        List<PageDTO> pages = pageService.getPagesByAccountAndTypeVerPeopleV(idAc, type);
         return ResponseEntity.ok(pages);
     }
 

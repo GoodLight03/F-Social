@@ -19,12 +19,14 @@ import com.datn.fsocial.entity.Notification;
 import com.datn.fsocial.model.request.ChatMessage;
 import com.datn.fsocial.model.request.CreateMessageRequest;
 import com.datn.fsocial.model.request.UserStatusDTO;
+import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.ConversationRepository;
 import com.datn.fsocial.service.AcountService;
 import com.datn.fsocial.service.MessageService;
 import com.datn.fsocial.service.NotificationService;
 import com.datn.fsocial.service.PageService;
 
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -43,8 +45,12 @@ public class WebSocketController {
     private PageService pageService;
 
     @Autowired
+    private AcountRepository accountRepository;
+
+    @Autowired
     private ConversationRepository conversationRepository;
 
+    @Transactional
     @MessageMapping("/chat/{roomId}")
     public ChatMessage chat(@DestinationVariable String roomId, ChatMessage message) {
         log.info("Nhận tin nhắn: roomId={}, message={}", roomId, message);
@@ -84,7 +90,8 @@ public class WebSocketController {
                 finalMsg,
                 message.getIduser(),
                 message.getIdConver(),
-                message.getUser());
+                message.getUser(),
+                accountRepository.findById(message.getIduser()).get().getPages().get(0).getAvatar());
 
         // ============================================================
         // Xử lý GROUP
@@ -99,7 +106,7 @@ public class WebSocketController {
                         log.info("📤 Gửi tin nhóm {} -> memberId={}", roomId, receiverId);
                     });
 
-            // 🔹 Gửi về topic chung để người gửi hiển thị ngay
+            //  Gửi về topic chung để người gửi hiển thị ngay
             messagingTemplate.convertAndSend("/topic/" + roomId, response);
             return response;
         }

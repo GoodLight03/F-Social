@@ -19,6 +19,7 @@ import com.datn.fsocial.model.response.ContactDTO;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.ConversationRepository;
 import com.datn.fsocial.repository.MessageRepository;
+import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.service.MessageService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +36,9 @@ public class MessageServiceImpl implements MessageService {
 
     @Autowired
     private AcountRepository acountRepository;
+
+    @Autowired
+    private PageRepository pageRepository;
 
     @Override
     public Conversation addMessage(CreateMessageRequest createMessageRequest) {
@@ -80,8 +84,11 @@ public class MessageServiceImpl implements MessageService {
                 //     continue;
 
                 String name = conversation.getName();
+                String id="";
+                String namev="";
                 if (name != null && name.contains("_")) {
-                    name = name.split("_", 2)[1]; // Lấy phần sau dấu "_"
+                    namev = name.split("_", 2)[1]; // Lấy phần sau dấu "_"
+                    id = name.split("_", 2)[0];
                 }
 
                 Optional<Member> selfMemberOpt = conversation.getMembers().stream()
@@ -96,8 +103,8 @@ public class MessageServiceImpl implements MessageService {
 
                 ContactDTO groupDTO = ContactDTO.builder()
                         .id(selfMember.getId())
-                        .name(name)
-                        .photo(null)
+                        .name(namev)
+                        .photo(pageRepository.findById(Long.valueOf(id)).get().getAvatar())
                         .idCon(conversation.getId())
                         .idPg(null)
                         .idCus(null)

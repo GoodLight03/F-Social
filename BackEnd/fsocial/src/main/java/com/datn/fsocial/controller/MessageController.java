@@ -73,6 +73,7 @@ public class MessageController {
                 .time(message3.getTimeChat().toString())
                 .idConver(message3.getConversation().getId())
                 .iduser(message3.getAcount().getId())
+                .photo(message3.getAcount().getPages().get(0).getAvatar())
                 .build();
 
                 lst.add(chatMessage);

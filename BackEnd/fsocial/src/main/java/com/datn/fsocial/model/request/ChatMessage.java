@@ -14,4 +14,5 @@ public class ChatMessage {
     Long iduser;
     Long idConver;
     String user;
+    String photo;
 }

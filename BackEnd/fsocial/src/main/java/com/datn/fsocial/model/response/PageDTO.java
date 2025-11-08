@@ -56,4 +56,6 @@ public class PageDTO {
     private Date endTime;
 
     private long idacount;
+
+    private String role;
 }

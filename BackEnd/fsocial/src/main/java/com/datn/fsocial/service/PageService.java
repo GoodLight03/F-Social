@@ -44,6 +44,8 @@ public interface PageService {
 
     public List<Page> getPagesByAccountAndTypeVerPeople(Long idAc, String type);
 
+    List<PageDTO> getPagesByAccountAndTypeVerPeopleV(Long idAc, String type);
+
     List<Page> getPagesByAccountAndTypeAndRelationBlock(Long acountId,String type);
 
    
