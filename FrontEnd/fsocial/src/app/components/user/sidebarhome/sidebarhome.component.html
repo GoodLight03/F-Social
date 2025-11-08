@@ -14,11 +14,11 @@
     </div>
     <div class="profile-pic d-flex gap-2 align-items-center">
         <div class="avatar position-relative">
-            <img class="avatar-img max-un" src="assets/images/avatar-1.png" alt="avatar">
+            <img class="avatar-img max-un" [src]="user[0].avatar ? 'data:image/jpg;base64,' + user[0].avatar : 'assets/images/avatar-1.png'" style="width: 48px;height: 48px;" alt="avatar">
         </div>
         <div class="text-area">
             <h6 class="m-0 mb-1"><a href="javascript:void(0)" routerLink="/myprofile/{{idMyPage}}" routerLinkActive="active">{{user[0].name}}</a></h6>
-            <p class="mdtxt">f-social</p>
+            <p class="mdtxt">F-social</p>
         </div>
     </div>
     <ul class="profile-link mt-7 mb-7 pb-7">

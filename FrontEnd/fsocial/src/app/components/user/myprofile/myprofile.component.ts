@@ -60,7 +60,15 @@ export class MyprofileComponent implements OnInit {
 
   }
 
+  userInfo: any;
+
   ngOnInit(): void {
+    const data = window.sessionStorage.getItem("inforpage");
+    if (data) {
+      this.userInfo = JSON.parse(data); // convert string → object
+      console.log('UserInfo parsed:', this.userInfo);
+    }
+
     this.id = this.route.snapshot.params['id'];
     this.getPageById();
     if (this.myself == false) {
@@ -387,11 +395,25 @@ export class MyprofileComponent implements OnInit {
         this.notificationService.success('Cập nhật thành công');
         this.displayForm = false;
         this.getPageById();
+
+        this.getPage();
       },
       error: err => {
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!')
       }
     });
+  }
+
+  getPage() {
+    this.pageservice.getPageByType(this.storageService.getUser().id, "PROFILE").subscribe({
+      next: res => {
+        console.log('Login:' + JSON.stringify(res));
+        window.sessionStorage.setItem("inforpage", JSON.stringify(res));
+
+      }, error: err => {
+        console.log(err);
+      }
+    })
   }
 
   onSubmit(form: any): void {

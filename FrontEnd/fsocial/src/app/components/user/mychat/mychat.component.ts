@@ -62,6 +62,7 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
 
   @ViewChild('scrollContainer') scrollContainer!: ElementRef;
 
+  userInfo: any;
 
   ngAfterViewInit() {
     const el = this.scrollContainer.nativeElement;
@@ -89,6 +90,13 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnInit(): void {
+
+    const datax = window.sessionStorage.getItem("inforpage");
+    if (datax) {
+      this.userInfo = JSON.parse(datax); // convert string → object
+      console.log('UserInfo parsed:', this.userInfo);
+    }
+
     this.user = this.storangeService.getUser();
     this.getInForPage();
 
@@ -133,7 +141,7 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.communitiService.getMessageSubject().subscribe((msg) => {
       if (!msg) return;
-       this.scrollToBottom();
+      this.scrollToBottom();
     });
 
   }
@@ -147,14 +155,14 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
     console.log('ID Cover' + this.idConselect);
 
     this.communitiService.selectChatConversation(conversation);
-     this.scrollToBottom();
+    this.scrollToBottom();
   }
 
   sendMessage(friendTelephone: Contact) {
     this.text = this.text.replace(/\n/g, '');
     console.log(friendTelephone.idCon + 'name');
     if (this.text != '') {
-      this.communitiService.sendMessage(friendTelephone.idCus, this.text, friendTelephone.id, this.storangeService.getUser().id, friendTelephone.idCon, this.displayname);
+      this.communitiService.sendMessage(friendTelephone.idCus, this.text, friendTelephone.id, this.storangeService.getUser().id, friendTelephone.idCon, this.displayname, this.avt);
       this.text = '';
 
     }
@@ -242,10 +250,12 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
+  avt = '';
   getInForPage() {
     if (this.user && Array.isArray(this.user) && this.user.length > 0) {
       this.displayname = this.user[0].name;
-
+      this.avt = this.user[0].avatar;
+      
     } else {
       const data = window.sessionStorage.getItem("inforpage");
 
@@ -256,7 +266,7 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
             console.log(parsed);
 
             this.displayname = parsed[0].name;
-
+            this.avt =parsed[0].avatar;
 
           } else {
             console.warn('Dữ liệu inforpage rỗng hoặc không hợp lệ:', parsed);

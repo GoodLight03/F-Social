@@ -30,7 +30,7 @@ export class HomeComponent implements OnInit {
     //this.getPage();
     const data = window.sessionStorage.getItem("inforpage");
     if (data) {
-      this.userInfo = JSON.parse(data); // ✅ convert string → object
+      this.userInfo = JSON.parse(data); // convert string → object
       console.log('UserInfo parsed:', this.userInfo);
     }
 

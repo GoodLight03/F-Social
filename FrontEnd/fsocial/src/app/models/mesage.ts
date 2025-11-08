@@ -5,4 +5,5 @@ export interface Message{
     user:string;
     iduser:number;
     idConver:number;
+    photo:string;
 }

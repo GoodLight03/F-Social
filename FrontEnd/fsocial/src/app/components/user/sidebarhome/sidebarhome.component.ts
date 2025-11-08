@@ -40,11 +40,11 @@ export class SidebarhomeComponent implements OnInit {
   }
 
   getInForPage() {
-    if (this.user && Array.isArray(this.user) && this.user.length > 0) {
-      this.displayname = this.user[0].name;
-      this.idMyPage = this.user[0].id;
+    // if (this.user && Array.isArray(this.user) && this.user.length > 0) {
+    //   this.displayname = this.user[0].name;
+    //   this.idMyPage = this.user[0].id;
 
-    } else {
+    // } else {
       const data = window.sessionStorage.getItem("inforpage");
 
       if (data) {
@@ -66,6 +66,6 @@ export class SidebarhomeComponent implements OnInit {
       } else {
         console.warn(' Không có dữ liệu inforpage trong sessionStorage');
       }
-    }
+    //}
   }
 }

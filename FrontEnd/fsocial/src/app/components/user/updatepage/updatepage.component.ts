@@ -64,6 +64,9 @@ export class UpdatepageComponent implements OnInit {
     this.id = this.route.snapshot.params['id'];
     this.getPageById();
     console.log(this.myself);
+
+    this.selectF = this.registerForm.regime || 'PUBLIC';
+
   }
 
   getPageById() {
@@ -80,6 +83,8 @@ export class UpdatepageComponent implements OnInit {
         this.idpageacount = res.acount.id;
         this.idaccountlogin = this.storageService.getUser().id;
         this.registerForm = res;
+
+        this.selectF=res.regime;
 
         // --- Format ngày & giờ để hiện đúng trong input ---
         if (this.registerForm.startDate) {
@@ -170,16 +175,22 @@ export class UpdatepageComponent implements OnInit {
     reader.readAsDataURL(file);
   }
 
-  onRegimeChange(value: string) {
-  console.log(' Regime đổi sang:', value);
-}
+  selectF='';
+   addFac() {
 
-testRegime = 'PUBLIC';
-onRegimeChangev(val: string) {
-  console.log('Regime đổi sang:', val);
-}
+    console.log(this.selectF);
+    //this.select=idRoom;
+
+    if (this.selectF) {
+      this.registerForm.regime = this.selectF;
+      //this.getListgetListLecturer(this.selectF);
+      console.log("Hello" + this.registerForm.idfac)
+    }
+  }
 
   update(): void {
+    console.log(' Regime hiện tại trong registerForm:', this.registerForm.regime);
+
     this.validateStartDate(); // check ngày
     this.validateTime();      // check giờ
 
@@ -194,14 +205,15 @@ onRegimeChangev(val: string) {
     const data = { ...this.registerForm };
     console.log(data);
 
-    console.log(' Regime hiện tại trong registerForm:', this.registerForm.regime);
+    
 
     const formData = new FormData();
-    formData.append('id', this.registerForm.id); // ⚠️ PHẢI CÓ DÒNG NÀY
+    formData.append('id', this.registerForm.id); //  PHẢI CÓ DÒNG NÀY
     formData.append('name', this.registerForm.name || '');
     formData.append('description', this.registerForm.description || '');
     formData.append('type', this.registerForm.type || '');
-    formData.append('regime', this.registerForm.regime || '');
+    //formData.append('regime', this.selectF || '');
+    formData.append('regime', this.registerForm.regime || this.selectF || 'PUBLIC');
     formData.append('status', this.registerForm.status || '');
     formData.append('phone', this.registerForm.phone || '');
     formData.append('website', this.registerForm.website || '');

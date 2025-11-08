@@ -57,7 +57,7 @@
                     </th>
                     <td>
                         <div class="input-area w-100 py-2">
-                            <select [(ngModel)]="registerForm.regime" name="regime">
+                            <select [(ngModel)]="selectF" (change)="addFac()" name="regime">
                                 <option value="PUBLIC">Công khai</option>
                                 <option value="PRIVATE">Riêng tư</option>
                             </select>
@@ -74,6 +74,7 @@
 <!-- </div> -->
 
 <form action="pages-create-2.html" class="text-center d-grid gap-4">
+
     <div class="single-box p-5 mb-0">
         <div class="row">
             <div class="col-sm-6">

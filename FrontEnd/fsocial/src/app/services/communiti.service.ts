@@ -118,7 +118,7 @@ export class CommunitiService {
         })
     }
 
-    sendMessage(roomId: number, text: string, id: number, idacount: number, chatId: number, name: string) {
+    sendMessage(roomId: number, text: string, id: number, idacount: number, chatId: number, name: string, photo: string) {
         const message: Message = {
             id: id,
             time: new Date().toISOString(),
@@ -126,10 +126,14 @@ export class CommunitiService {
             user: name,
             iduser: idacount,
             idConver: chatId,
+            photo:photo,
         }
         this.chatConversation.messages.push(message);
         this.chatConversation.lastMessage = message.message;
-        this.stompClient.send(`/app/chat/${roomId}`, {}, JSON.stringify(message))
+
+          const sendData = { ...message, photo: "" };
+
+        this.stompClient.send(`/app/chat/${roomId}`, {}, JSON.stringify(sendData))
         if (roomId !== this.idLastMessgeUser) {
             const index = this.conversations.findIndex(conv => conv.contact.idCus === roomId);
             const conversation = this.conversations.splice(index, 1)[0];

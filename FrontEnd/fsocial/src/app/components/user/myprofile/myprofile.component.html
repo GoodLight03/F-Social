@@ -7,7 +7,7 @@
 <div class="preloader align-items-center justify-content-center">
     <span class="loader"></span>
 </div>
-<app-menu></app-menu>
+<app-menu [user]="userInfo"></app-menu>
 <p-dialog header="Báo cáo" [(visible)]="displayFormF" [style]="{width: '30vw'}" [modal]="true"
     [transitionOptions]="'.3s'" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
          background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); 
@@ -56,7 +56,9 @@
                                 </div>
 
                                 <div class="text-area text-start">
-                                    <h4 class="m-0 mb-2">{{name}}</h4>
+                                    <h4 class="m-0 mb-2">
+                                         <span *ngIf="registerFormP.acount.role === 'ROLE_LECTURER'" title="Giảng viên">🎓</span>
+                                         {{name}}</h4>
                                     <div class="friends-list d-flex flex-wrap gap-2 align-items-center text-center">
                                         <ul class="d-flex align-items-center justify-content-center">
                                             <li><img src="assets/images/avatar-3.png" alt="image"></li>
