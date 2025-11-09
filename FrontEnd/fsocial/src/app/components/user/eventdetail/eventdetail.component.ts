@@ -380,4 +380,41 @@ export class EventdetailComponent implements OnInit {
 
   }
 
+  displayFormX: boolean = false;
+
+  registerFormX: any = {
+    id: null,
+    name: null,
+    acount: null
+  }
+
+  showFormX(item: any) {
+    this.displayFormX = true;
+    this.registerFormX.id = item.id;
+    this.registerFormX.name = '';
+    this.registerFormX.acount = item.page.name;
+
+  }
+
+  report() {
+    this.notificationCallApiService.createNotification(-1, 'Bài đăng của' + '[' + this.registerFormX.acount + ']' + '/bị báo cáo với nội dung:' + this.registerFormX.name, this.registerFormX.id, 'BAO_CAO_POST').subscribe({
+      next: res => {
+        this.notificationService.success('Đã báo cáo trang!')
+        this.displayFormX = false;
+        this.registerFormX.id = '';
+        this.registerFormX.name = '';
+        this.registerFormX.acount = '';
+      }, error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    })
+  }
+
+  onSubmitX(form: any) {
+    if (form.invalid) {
+      this.notificationService.error('Điền đầy đủ và đúng định dạng thông tin')
+      return;
+    }
+  }
+
 }

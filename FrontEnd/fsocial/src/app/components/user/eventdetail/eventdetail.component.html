@@ -108,6 +108,36 @@
         </div>
     </div>
 </div>
+
+<p-dialog header="Báo cáo" [(visible)]="displayFormX" [style]="{width: '30vw'}" [modal]="true"
+    [transitionOptions]="'.3s'" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+         background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); 
+         z-index: 999; display: flex; align-items: center; justify-content: center;" *ngIf="displayFormX">
+    <form action="" #f="ngForm" (ngSubmit)="onSubmitX(f)"
+        style="max-width: 600px; margin: auto; background-color: #5276b9; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif;">
+        <div class="p-field">
+            <label for="username">Nội dung báo cáo: </label>
+            <textarea type="text" pInputText class="w-full mt-2" [(ngModel)]="registerFormX.name" name="name"
+                pattern="^[^<>*%$#@!&+=?'\&quot;;\[\]\(\)\^]+$" #name="ngModel" required></textarea>
+            <div *ngIf="name.invalid && name.touched" class="error-box">
+                Nội dung báo cáo không hợp lệ: không được rỗng và không chứa ký tự đặc biệt
+            </div>
+        </div>
+        <div class="p-field mt-3">
+            <button [disabled]="f.invalid" type="submit" pButton (click)="report()"
+                style="background-color: #42a5f5; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s;"
+                onmouseover="this.style.backgroundColor='#1e88e5'" onmouseout="this.style.backgroundColor='#42a5f5'">Tạo
+                mới</button>
+            <!-- <button type="submit" pButton  *ngIf="onUpdate">Cập nhật</button> -->
+            <button [disabled]="f.invalid" pButton type="button" class="p-button-danger ml-3"
+                (click)="displayFormX=false"
+                style="background-color: #ef5350; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; margin-left: 12px;"
+                onmouseover="this.style.backgroundColor='#e53935'"
+                onmouseout="this.style.backgroundColor='#ef5350'">Hủy</button>
+        </div>
+    </form>
+</p-dialog>
+
 <div class="details-area p-5 mb-5">
     <div class="top-area pb-6 mb-6 d-center flex-wrap gap-3 justify-content-between">
         <ul class="nav flex-wrap gap-2 tab-area" role="tablist">
@@ -123,40 +153,6 @@
                     aria-selected="false">Thảo luận</button>
             </li>
         </ul>
-        <!-- <div class="btn-item d-center flex-wrap gap-3">
-                <a href="#" class="cmn-btn d-center third gap-1">
-                    <i class="material-symbols-outlined mat-icon fs-xl"> grade </i>
-                    Interested
-                </a>
-                <a href="#" class="cmn-btn third gap-1">
-                    <i class="material-symbols-outlined mat-icon fs-xl"> add_box </i>
-                    Invite
-                </a>
-                <a href="#" class="cmn-btn third gap-1">
-                    <i class="material-symbols-outlined mat-icon fs-xl"> google_plus_reshare </i>
-                    Share
-                </a>
-                <div class="btn-group cus-dropdown dropend">
-                    <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
-                        aria-expanded="false">
-                        <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
-                    </button>
-                    <ul class="dropdown-menu p-4 pt-2">
-                        <li>
-                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                <i class="material-symbols-outlined mat-icon"> person_remove </i>
-                                <span>Unfollow</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="droplist d-flex align-items-center gap-2" href="#">
-                                <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                <span>Hide</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div> -->
     </div>
     <div class="tab-content">
         <div class="tab-pane fade show active" id="about-tab-pane" role="tabpanel" aria-labelledby="about-tab"
@@ -292,11 +288,11 @@
                                             </a>
                                         </li> -->
                                     <li *ngIf="idUS==item.account.id ||registerFormF.acount.id==idUS">
-                                         <a class="droplist d-flex align-items-center gap-2" (click)="deleteFac(item)"
-                                        style="cursor: pointer;">
-                                        <i class="material-symbols-outlined mat-icon"> hide_source </i>
-                                        <span>Xóa</span>
-                                    </a>
+                                        <a class="droplist d-flex align-items-center gap-2" (click)="deleteFac(item)"
+                                            style="cursor: pointer;">
+                                            <i class="material-symbols-outlined mat-icon"> hide_source </i>
+                                            <span>Xóa</span>
+                                        </a>
                                     </li>
                                     <!-- <li>
                                             <a class="droplist d-flex align-items-center gap-2" href="#">
@@ -305,7 +301,8 @@
                                             </a>
                                         </li> -->
                                     <li *ngIf="idUS!=item.account.id">
-                                        <a class="droplist d-flex align-items-center gap-2" href="#">
+                                        <a class="droplist d-flex align-items-center gap-2" (click)="showFormX(item)"
+                                            style="cursor: pointer;">
                                             <i class="material-symbols-outlined mat-icon"> flag </i>
                                             <span>Báo cáo</span>
                                         </a>
@@ -345,12 +342,12 @@
                     </div>
                     <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
                         <button class="d-center gap-1 gap-sm-2 mdtxt" [ngClass]="{'active-like': item.reaction != null}"
-                        (click)="toggleLike(item)">
-                        <i class="material-symbols-outlined mat-icon">
-                            {{ item.reaction ? 'favorite' : 'favorite_border' }}
-                        </i>
-                        Yêu thích
-                    </button>
+                            (click)="toggleLike(item)">
+                            <i class="material-symbols-outlined mat-icon">
+                                {{ item.reaction ? 'favorite' : 'favorite_border' }}
+                            </i>
+                            Yêu thích
+                        </button>
                         <button class="d-center gap-1 gap-sm-2 mdtxt" [routerLink]="['/postdetail', item.id]"
                             routerLinkActive="active">
                             <i class="material-symbols-outlined mat-icon"> chat </i>

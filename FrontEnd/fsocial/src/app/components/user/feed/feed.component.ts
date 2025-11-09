@@ -58,8 +58,8 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     private notificationCallApiService: NotificationCallApiService,
     private reactionService: ReactionService,
     private commentService: CommentService,
-      
-   private dialogService: ConfirmDialogService
+
+    private dialogService: ConfirmDialogService
 
   ) {
     this.router.events.subscribe(event => {
@@ -253,46 +253,69 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     });
   }
 
+   newAvatarFile: File | null = null;
+  onImageSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.newAvatarFile = file;
+      this.registerForm.img = file;
+    }
+  }
+
   //  Cập nhật bài đăng
   updatePost() {
     const formData = new FormData();
     formData.append('title', this.registerForm.title || '');
     formData.append('content', this.registerForm.content || '');
-    formData.append('pageId', this.registerForm.pageId);
-    formData.append('acountId', this.registerForm.acountId);
+    formData.append('pageId', this.idPg.toString());
+    formData.append('acountId', this.storageService.getUser().id.toString());
     formData.append('topicId', this.registerForm.topicId);
     formData.append('type', this.registerForm.type || 'POST');
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
-    if (this.registerForm.img) {
-      formData.append('img', this.registerForm.img);
-    }
+    console.log(this.newAvatarFile);
+     if (!this.sharedItem) {
+      console.log('Vao');
+      if (this.newAvatarFile && this.newAvatarFile instanceof File) {
+        console.log('Vao1');
+        formData.append('img', this.newAvatarFile);
+      } else if (this.registerForm.img && typeof this.registerForm.img === 'string') {
+        console.log('Vao2');
+        const file = this.base64ToFile('data:image/jpg;base64,' + this.registerForm.img, 'old-image.jpg');
+        formData.append('img', file);
+      }
+    };
+    console.log(this.sharedItem);
+
+    console.log(this.registerForm);
+
 
     this.postService.updatePost(this.registerForm.id, formData).subscribe({
       next: (res) => {
-        this.message = ' Cập nhật bài đăng thành công!';
-        console.log('Cập nhật:', res);
+        this.displayForm = false;
+        this.isShowing = false;
+         this.sharedItem = false;
+        this.notificationService.success(`Cập nhật thành công`);
+        this.getFeedPosts(this.storageService.getUser().id);
+        this.resetForm();
       },
       error: (err) => {
         console.error(err);
-        this.message = ' Lỗi khi cập nhật!';
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
       }
     });
   }
 
-  //  Xóa bài đăng
-  deletePost(id: number) {
-    if (confirm('Bạn có chắc muốn xóa bài đăng này không?')) {
-      this.postService.deletePost(id).subscribe({
-        next: (res) => {
-          this.message = ' ' + res;
-          this.posts = this.posts.filter(p => p.id !== id);
-        },
-        error: (err) => {
-          console.error(err);
-          this.message = ' Lỗi khi xóa bài đăng!';
-        }
-      });
+  base64ToFile(base64: string, filename: string): File {
+    const arr = base64.split(',');
+    const mime = arr[0].match(/:(.*?);/)![1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
     }
+    return new File([u8arr], filename, { type: mime });
   }
 
   //  Tìm kiếm bài đăng
@@ -356,14 +379,6 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     });
   }
 
-  // Khi chọn ảnh (input type="file")
-  onImageSelected(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      this.registerForm.img = file;
-    }
-  }
-
   //  Reset form
   resetForm() {
     this.registerForm = {
@@ -383,6 +398,9 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
 
     this.sharedItem = false;
     this.sharedId = 0;
+
+    this.onUpdate = false;
+    this.displayForm = false;
   }
 
   previewUrl: string | ArrayBuffer | null = null;
@@ -392,6 +410,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     if (file) {
       this.registerForm.img = file; // lưu vào form để gửi về backend
 
+      this.newAvatarFile = file;
       // Tạo preview bằng FileReader
       const reader = new FileReader();
       reader.onload = e => this.previewUrl = reader.result;
@@ -472,98 +491,6 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     })
   }
 
-  commentingPostId: number | null = null;
-
-  toggleComment(postId: number) {
-    // if (this.commentingPostId === postId) {
-    //   this.commentingPostId = null; // nếu đang mở thì ấn lần nữa sẽ ẩn
-    // } else {
-    //   this.commentingPostId = postId; // mở phần comment của post này
-    // }
-    if (this.commentingPostId === postId) {
-      this.commentingPostId = null;
-      this.editingCommentId = null;
-      this.newComment = '';
-    } else {
-      this.commentingPostId = postId;
-      this.editingCommentId = null;
-      this.newComment = '';
-      this.getFeedPosts(this.storageService.getUser().id);
-    }
-  }
-
-  newComment: string = ''; // nội dung người dùng nhập
-  submitComment(postId: number) {
-    if (!this.newComment.trim()) return;
-
-    const accountId = this.storageService.getUser().id; // lấy id user đăng nhập
-    // this.commentService.createComment(this.newComment, accountId, postId).subscribe({
-    //   next: res => {
-    //     this.newComment = '';
-    //     this.getFeedPosts(this.storageService.getUser().id);
-    //   },
-    //   error: err => console.error(err)
-    // });
-
-    // Nếu đang sửa
-    if (this.editingCommentId) {
-      this.commentService.updateComment(this.editingCommentId, this.newComment ).subscribe({
-        next: res => {
-          this.newComment = '';
-          this.editingCommentId = null;
-          this.getFeedPosts(this.storageService.getUser().id);
-          this.notificationService.success('Cập nhật bình luận thành công!');
-        },
-        error: err => console.error(err)
-      });
-      return;
-    }
-
-    // Nếu đang tạo mới
-    if (!this.newComment.trim()) return;
-    this.commentService.createComment(this.newComment, accountId, postId).subscribe({
-      next: res => {
-        this.newComment = '';
-        this.getFeedPosts(this.storageService.getUser().id);
-        this.notificationService.success('Bình luận thành công!');
-      },
-      error: err => console.error(err)
-    });
-  }
-
-  editingCommentId: number | null = null;
-
-  editComment(comment: any, postId: number) {
-    this.commentingPostId = postId;
-    this.editingCommentId = comment.id;
-    this.newComment = comment.content;
-  }
-
-  deleteComment(commentId: number, postId: number) {
-    this.commentService.deleteComment(commentId).subscribe({
-      next: ()  => {
-      this.getFeedPosts(this.storageService.getUser().id);
-       this.notificationService.success('Xóa bình luận thành công!');
-    },
-      error: err => console.error(err)
-    });
-  }
-
-  deleteFac(commentId: number, postId: number) {
-
-    this.dialogService.openDialog({
-      title: 'Xác nhận',
-      message: `Bạn có chắc muốn xóa<b> Bình luận này</b> không?`,
-      data: commentId
-    }).subscribe(result => {
-      if (result) {
-        
-        this.deleteComment(commentId,postId);
-      } else {
-        console.log('Cancel khóa');
-      }
-    });
-  }
 
   toggleLike(item: any) {
     if (item.reaction) {
@@ -580,6 +507,63 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
         }
       });
     }
+  }
+
+  onUpdate: boolean = false;
+  deleteFac(category: any) {
+    this.registerForm.id = category.id;
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn có chắc muốn xóa <b>Bài đăng</b>?`,
+      data: category.id
+    }).subscribe(result => {
+      if (result) {
+        console.log(' id:', category.id);
+        this.deletePost(category.id);
+      } else {
+        console.log('Cancel khóa');
+      }
+    });
+  }
+
+  deletePost(id: number) {
+
+    this.postService.deletePost(id).subscribe({
+      next: (res) => {
+        this.notificationService.success('Xóa thành công');
+        this.getFeedPosts(this.storageService.getUser().id);
+      },
+      error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
+    });
+
+  }
+
+  onUpdateForm(category: any) {
+    if (category.postShared) {
+      this.sharedItem = true;
+    }
+
+    this.onUpdate = true;
+    this.displayForm = true;
+
+    requestAnimationFrame(() => {
+      this.isShowing = true;
+    });
+
+    this.registerForm.id = category.id;
+    this.registerForm.content = category.content;
+    this.registerForm.regime = category.regime;
+    if (category.img) {
+      this.previewUrl = 'data:image/jpg;base64,' + category.img;
+      this.registerForm.img = category.img;
+    } else {
+      this.previewUrl = null;
+    }
+
   }
 
 }

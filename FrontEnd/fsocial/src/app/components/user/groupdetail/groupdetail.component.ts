@@ -433,4 +433,41 @@ export class GroupdetailComponent implements OnInit {
 
   }
 
+  
+  displayFormXS: boolean = false;
+
+  registerFormXS: any = {
+    id: null,
+    name: null,
+    acount: null
+  }
+
+  showFormXS(item: any) {
+    this.displayFormXS = true;
+    this.registerFormXS.id = item.id;
+    this.registerFormXS.name = '';
+    this.registerFormXS.acount = item.page.name;
+
+  }
+
+  reportS() {
+    this.notificationCallApiService.createNotification(-1, 'Bài đăng của' + '[' + this.registerFormXS.acount + ']' + '/bị báo cáo với nội dung:' + this.registerFormXS.name, this.registerFormXS.id, 'BAO_CAO_POST').subscribe({
+      next: res => {
+        this.notificationService.success('Đã báo cáo trang!')
+        this.displayFormXS = false;
+        this.registerFormXS.id = '';
+        this.registerFormXS.name = '';
+        this.registerFormXS.acount = '';
+      }, error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    })
+  }
+
+  onSubmitXS(form: any) {
+    if (form.invalid) {
+      this.notificationService.error('Điền đầy đủ và đúng định dạng thông tin')
+      return;
+    }
+  }
 }

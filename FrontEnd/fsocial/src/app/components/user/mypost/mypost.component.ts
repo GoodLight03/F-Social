@@ -12,6 +12,7 @@ import { PostService } from '../../../services/post.service';
 import { Users } from '../../../models/users';
 import { ConfirmDialogService } from '../../../services/dialog.service';
 import { ReactionService } from '../../../services/reaction.service';
+import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
 
 @Component({
   selector: 'app-mypost',
@@ -53,9 +54,10 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     private communitiService: CommunitiService,
     private shareData: ShareDataService,
     private postService: PostService,
-    private route: ActivatedRoute
-    , private dialogService: ConfirmDialogService,
-        private reactionService: ReactionService
+    private route: ActivatedRoute,
+    private notificationCallApiService: NotificationCallApiService,
+    private dialogService: ConfirmDialogService,
+    private reactionService: ReactionService
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -110,6 +112,8 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     });
 
     console.log(this.conversations);
+
+    this.getProfile();
   }
 
   ngAfterViewInit() {
@@ -124,6 +128,9 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
   }
 
   onUpdateForm(category: any) {
+    if (category.postShared) {
+      this.sharedItem = true;
+    }
     this.onUpdate = true;
     this.displayForm = true;
 
@@ -201,7 +208,7 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
 
   idPg = 0;
   remge = '';
-  page:any;
+  page: any;
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({
       next: res => {
@@ -213,13 +220,26 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
           console.log(this.myself);
         }
         this.remge = res.regime;
-        this.page=res;
+        this.page = res;
       }, error: err => {
         console.log(err);
       }
     })
 
 
+  }
+
+  idPgPro = 0;
+  getProfile() {
+    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+        this.registerForm.pageId = res.id;
+        this.idPgPro = res.id;
+      }, error: err => {
+        console.log(err);
+      }
+    })
   }
 
   relationship = '';
@@ -236,17 +256,25 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
   }
 
   newAvatarFile: File | null = null;
-  sharedId = 0;
   createPost() {
 
     const formData = new FormData();
     formData.append('title', this.registerForm.title || '');
     formData.append('content', this.registerForm.content || '');
-    formData.append('pageId', this.id.toString());
+
     formData.append('acountId', this.storageService.getUser().id.toString());
     formData.append('topicId', this.registerForm.topicId);
-    formData.append('type', this.registerForm.type || 'POST');
-    formData.append('postOldId', this.sharedId.toString());
+
+    if (this.sharedItem) {
+      formData.append('type', 'SHARED');
+      formData.append('postOldId', this.sharedId.toString());
+      formData.append('pageId', this.idPgPro.toString());
+    } else {
+      formData.append('type', 'POST');
+      formData.append('postOldId', this.sharedId.toString());
+      formData.append('pageId', this.id.toString());
+    }
+
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
     if (this.registerForm.img) {
       formData.append('img', this.registerForm.img);
@@ -263,13 +291,12 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     this.postService.createPost(formData).subscribe({
       next: (res) => {
         this.message = ' Tạo bài đăng thành công!';
-        this.posts.unshift(res);
+        this.getPostsByPageAndAccount(this.id, this.user.id);
         console.log('Tạo bài đăng:', res);
         this.displayForm = false;
         this.isShowing = false;
         this.notificationService.success(`Đăng bài thành công`);
         this.resetForm();
-        this.getPostsByPageAndAccount(this.id, this.user.id);
       },
       error: (err) => {
         console.error(err);
@@ -289,12 +316,17 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     formData.append('type', this.registerForm.type || 'POST');
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
     console.log(this.newAvatarFile);
-    if (this.newAvatarFile && this.newAvatarFile instanceof File) {
-      formData.append('img', this.newAvatarFile);
-    } else if (this.registerForm.img && typeof this.registerForm.img === 'string') {
-      const file = this.base64ToFile('data:image/jpg;base64,' + this.registerForm.img, 'old-image.jpg');
-      formData.append('img', file);
-    }
+    if (!this.sharedItem) {
+      console.log('Vao');
+      if (this.newAvatarFile && this.newAvatarFile instanceof File) {
+        console.log('Vao1');
+        formData.append('img', this.newAvatarFile);
+      } else if (this.registerForm.img && typeof this.registerForm.img === 'string') {
+        console.log('Vao2');
+        const file = this.base64ToFile('data:image/jpg;base64,' + this.registerForm.img, 'old-image.jpg');
+        formData.append('img', file);
+      }
+    };
     console.log(this.newAvatarFile);
 
 
@@ -302,9 +334,10 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
       next: (res) => {
         this.displayForm = false;
         this.isShowing = false;
+        this.sharedItem = false;
         this.notificationService.success(`Cập nhật thành công`);
-        this.resetForm();
         this.getPostsByPageAndAccount(this.id, this.user.id);
+        this.resetForm();
       },
       error: (err) => {
         console.error(err);
@@ -381,6 +414,9 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     this.fileInput.nativeElement.value = '';
     this.newAvatarFile = null;
 
+    this.sharedItem = false;
+    this.sharedId = 0;
+
     this.onUpdate = false;
     this.displayForm = false;
   }
@@ -456,6 +492,56 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
         }
       });
     }
+  }
+
+  displayFormX: boolean = false;
+
+  registerFormX: any = {
+    id: null,
+    name: null,
+    acount: null
+  }
+
+  showFormX(item: any) {
+    this.displayFormX = true;
+    this.registerFormX.id = item.id;
+    this.registerFormX.name = '';
+    this.registerFormX.acount = item.page.name;
+
+  }
+
+  report() {
+    this.notificationCallApiService.createNotification(-1, 'Bài đăng của' + '[' + this.registerFormX.acount + ']' + '/bị báo cáo với nội dung:' + this.registerFormX.name, this.registerFormX.id, 'BAO_CAO_POST').subscribe({
+      next: res => {
+        this.notificationService.success('Đã báo cáo trang!')
+        this.displayFormX = false;
+        this.registerFormX.id = '';
+        this.registerFormX.name = '';
+        this.registerFormX.acount = '';
+      }, error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    })
+  }
+
+  onSubmitX(form: any) {
+    if (form.invalid) {
+      this.notificationService.error('Điền đầy đủ và đúng định dạng thông tin')
+      return;
+    }
+  }
+
+  sharedItem: boolean = false;
+  sharedId = 0;
+  shared(item: any) {
+
+    this.sharedItem = true;
+    this.sharedId = item.id;
+    this.registerForm.type = 'SHARED';
+
+    console.log(this.registerForm);
+
+    this.showForm();
   }
 
 }
