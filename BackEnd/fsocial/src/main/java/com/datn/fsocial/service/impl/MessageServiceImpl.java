@@ -106,7 +106,7 @@ public class MessageServiceImpl implements MessageService {
                         .name(namev)
                         .photo(pageRepository.findById(Long.valueOf(id)).get().getAvatar())
                         .idCon(conversation.getId())
-                        .idPg(null)
+                        .idPg(Long.valueOf(id))
                         .idCus(null)
                         .type("GROUP") // thêm field type để phân biệt
                         .build();

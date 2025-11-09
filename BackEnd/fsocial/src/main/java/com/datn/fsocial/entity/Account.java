@@ -68,8 +68,8 @@ public class Account {
     private Student student;
 
     @ToString.Exclude
-    //@JsonBackReference("relationship-acount")
-    @JsonManagedReference
+    @JsonBackReference("relationship-acount")
+    //@JsonManagedReference
     @OneToMany(mappedBy = "acount", cascade = CascadeType.ALL)
     private List<Relationship> relationships;
 

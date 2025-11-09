@@ -76,7 +76,7 @@ public class WebSocketController {
             req.setReplymessage(finalMsg);
             messageService.addMessage(req);
         } catch (Exception e) {
-            log.warn("⚠️ Tin nhắn có thể đã được lưu hoặc lỗi khi lưu: {}", e.getMessage());
+            log.warn(" Tin nhắn có thể đã được lưu hoặc lỗi khi lưu: {}", e.getMessage());
         }
 
         // Format thời gian
@@ -103,7 +103,7 @@ public class WebSocketController {
                     .forEach(m -> {
                         Long receiverId = m.getAcount().getId();
                         messagingTemplate.convertAndSend("/topic/" + receiverId, response);
-                        log.info("📤 Gửi tin nhóm {} -> memberId={}", roomId, receiverId);
+                        log.info(" Gửi tin nhóm {} -> memberId={}", roomId, receiverId);
                     });
 
             //  Gửi về topic chung để người gửi hiển thị ngay
