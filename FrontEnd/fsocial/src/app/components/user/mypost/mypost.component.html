@@ -178,7 +178,7 @@
                 </ul>
             </form>
         </div>
-        <div class="post-item d-flex flex-column gap-5 gap-md-7" id="news-feed">
+        <div class="post-item d-flex flex-column gap-5 gap-md-7" id="news-feed" *ngIf="myself || remge=='PUBLIC'">
 
             <div class="post-single-box p-3 p-sm-5" *ngFor="let item of posts ">
                 <div class="top-area pb-5">
@@ -216,7 +216,7 @@
                                                 <span>Unfollow</span>
                                             </a>
                                         </li> -->
-                                <li *ngIf="idUS==item.account.id">
+                                <li *ngIf="idUS==item.account.id || myself">
                                     <a class="droplist d-flex align-items-center gap-2" (click)="deleteFac(item)"
                                         style="cursor: pointer;">
                                         <i class="material-symbols-outlined mat-icon"> hide_source </i>
@@ -277,8 +277,11 @@
                     </div>
                 </div>
                 <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
-                    <button class="d-center gap-1 gap-sm-2 mdtxt">
-                        <i class="material-symbols-outlined mat-icon"> favorite </i>
+                    <button class="d-center gap-1 gap-sm-2 mdtxt" [ngClass]="{'active-like': item.reaction != null}"
+                        (click)="toggleLike(item)">
+                        <i class="material-symbols-outlined mat-icon">
+                            {{ item.reaction ? 'favorite' : 'favorite_border' }}
+                        </i>
                         Yêu thích
                     </button>
                     <button class="d-center gap-1 gap-sm-2 mdtxt" [routerLink]="['/postdetail', item.id]"

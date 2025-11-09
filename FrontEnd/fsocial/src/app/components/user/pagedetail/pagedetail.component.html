@@ -273,10 +273,13 @@
                             </div>
                         </div>
                         <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
-                            <button class="d-center gap-1 gap-sm-2 mdtxt">
-                                <i class="material-symbols-outlined mat-icon"> favorite </i>
-                                Yêu thích
-                            </button>
+                            <button class="d-center gap-1 gap-sm-2 mdtxt" [ngClass]="{'active-like': item.reaction != null}"
+                        (click)="toggleLike(item)">
+                        <i class="material-symbols-outlined mat-icon">
+                            {{ item.reaction ? 'favorite' : 'favorite_border' }}
+                        </i>
+                        Yêu thích
+                    </button>
                             <button class="d-center gap-1 gap-sm-2 mdtxt" [routerLink]="['/postdetail', item.id]"
                                 routerLinkActive="active">
                                 <i class="material-symbols-outlined mat-icon"> chat </i>

@@ -12,7 +12,7 @@
                                     <th scope="row">
                                         <div class="d-flex gap-3 align-items-center">
                                             <div class="avatar-item">
-                                                <img class="avatar-img max-un" src="assets/images/avatar-2.png"
+                                                <img class="avatar-img max-un" [src]="item.avatar ? 'data:image/jpg;base64,' + item.avatar : 'assets/images/avatar-1.png'" style="width: 48px;height: 48px;"
                                                     alt="avatar">
                                             </div>
                                             <a href="javascript:void(0)" routerLink="/myprofile/{{item.id}}" class="text-area">

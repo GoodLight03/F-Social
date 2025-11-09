@@ -13,7 +13,7 @@ import { NotificationCallApiService } from '../../../services/notificationcallap
 @Component({
   selector: 'app-updatepage',
   templateUrl: './updatepage.component.html',
-  styleUrl: './updatepage.component.css'
+  styleUrl: './updatepage.component.css',
 })
 export class UpdatepageComponent implements OnInit {
 
@@ -65,8 +65,6 @@ export class UpdatepageComponent implements OnInit {
     this.getPageById();
     console.log(this.myself);
 
-    this.selectF = this.registerForm.regime || 'PUBLIC';
-
   }
 
   getPageById() {
@@ -84,7 +82,7 @@ export class UpdatepageComponent implements OnInit {
         this.idaccountlogin = this.storageService.getUser().id;
         this.registerForm = res;
 
-        this.selectF=res.regime;
+        this.regimeValue = res.regime || 'PUBLIC';
 
         // --- Format ngày & giờ để hiện đúng trong input ---
         if (this.registerForm.startDate) {
@@ -107,10 +105,10 @@ export class UpdatepageComponent implements OnInit {
   }
 
   extractTime(dateStr: string): string {
-  if (!dateStr) return '';
-  const match = dateStr.match(/\d{2}:\d{2}(:\d{2})?/);
-  return match ? match[0].substring(0, 5) : ''; // => "HH:mm"
-}
+    if (!dateStr) return '';
+    const match = dateStr.match(/\d{2}:\d{2}(:\d{2})?/);
+    return match ? match[0].substring(0, 5) : ''; // => "HH:mm"
+  }
 
   onUpdate: boolean = false;
   listPage: any;
@@ -175,19 +173,6 @@ export class UpdatepageComponent implements OnInit {
     reader.readAsDataURL(file);
   }
 
-  selectF='';
-   addFac() {
-
-    console.log(this.selectF);
-    //this.select=idRoom;
-
-    if (this.selectF) {
-      this.registerForm.regime = this.selectF;
-      //this.getListgetListLecturer(this.selectF);
-      console.log("Hello" + this.registerForm.idfac)
-    }
-  }
-
   update(): void {
     console.log(' Regime hiện tại trong registerForm:', this.registerForm.regime);
 
@@ -205,7 +190,7 @@ export class UpdatepageComponent implements OnInit {
     const data = { ...this.registerForm };
     console.log(data);
 
-    
+
 
     const formData = new FormData();
     formData.append('id', this.registerForm.id); //  PHẢI CÓ DÒNG NÀY
@@ -213,7 +198,7 @@ export class UpdatepageComponent implements OnInit {
     formData.append('description', this.registerForm.description || '');
     formData.append('type', this.registerForm.type || '');
     //formData.append('regime', this.selectF || '');
-    formData.append('regime', this.registerForm.regime || this.selectF || 'PUBLIC');
+    formData.append('regime', this.registerForm.regime || '');
     formData.append('status', this.registerForm.status || '');
     formData.append('phone', this.registerForm.phone || '');
     formData.append('website', this.registerForm.website || '');
@@ -278,6 +263,30 @@ export class UpdatepageComponent implements OnInit {
       this.timeError = 'Thời gian bắt đầu không được sau thời gian kết thúc';
     }
   }
+
+  regimeValue: string = 'PUBLIC';
+
+  testRegimeValue: string = 'PUBLIC';
+
+// Hàm đổi trạng thái
+toggleRegime() {
+  // Đổi giá trị thật
+  this.regimeValue = this.regimeValue === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC';
+  
+  // Đồng bộ vào registerForm
+  this.registerForm.regime = this.regimeValue;
+
+  console.log('regimeValue (thật):', this.regimeValue);
+  console.log('registerForm.regime:', this.registerForm.regime);
+}
+
+// Hàm khi dropdown thay đổi
+onRegimeChange(value: string) {
+  this.regimeValue = value;
+  this.registerForm.regime = value;
+  console.log('Dropdown thay đổi thành:', value);
+}
+
 
   //  Hàm gộp ngày + giờ (xử lý AM/PM)
   combineDateAndTime(dateStr: string, timeStr: string): Date {

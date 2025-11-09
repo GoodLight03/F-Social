@@ -37,6 +37,7 @@ export class SettingComponent implements OnInit {
     this.getUser();
   }
 
+
   getUser() {
     this.displayForm = false;
     this.acountService.getUserName(this.storageService.getUser().username).subscribe({

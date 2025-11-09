@@ -1,4 +1,4 @@
-<!-- <div class="col-xl-9 col-lg-8 cus-mar"> -->
+
 <div class="banner-area create-group pages-create mb-5">
     <div class="single-box p-5">
         <div class="avatar-area position-relative" *ngIf="registerForm.type!=='EVENT'">
@@ -23,10 +23,9 @@
                 <div class="abs-avatar-item m-0">
                     <img class="rounded-circle border border-3 border-white shadow"
                         [src]="previewAvatar
-              || (registerForm.avatar ? 'data:image/jpg;base64,' + registerForm.avatar : 'assets/images/default-avatar.png')" alt="Avatar" width="120" height="120"
+              || (registerForm.avatar ? 'data:image/jpg;base64,' + registerForm.avatar : 'assets/images/avatar-14.png')" alt="Avatar" width="120" height="120"
                         style="object-fit: cover;" />
 
-                    <!-- Nút thêm ảnh avatar -->
                     <label *ngIf="myself"
                         class="position-absolute bottom-0 end-0 translate-middle rounded-circle bg-primary d-flex align-items-center justify-content-center"
                         style="width: 28px; height: 28px; cursor: pointer; border: 2px solid white;">
@@ -42,38 +41,8 @@
         </div>
     </div>
 </div>
-<!-- </div>
-<div class="col-xl-9 col-lg-8"> -->
-<div class="single-box p-sm-5 p-3">
-    <div class="table-responsive overflow-visible text-start">
-        <table class="table group-privacy-table m-0">
-            <thead>
 
-            </thead>
-            <tbody>
-                <tr>
-                    <th scope="row">
-                        <p class="m-0">Chế độ</p>
-                    </th>
-                    <td>
-                        <div class="input-area w-100 py-2">
-                            <select [(ngModel)]="selectF" (change)="addFac()" name="regime">
-                                <option value="PUBLIC">Công khai</option>
-                                <option value="PRIVATE">Riêng tư</option>
-                            </select>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-    <!-- <div class="btn-area mt-6 text-end">
-            <button type="submit" class="cmn-btn">Saved Change</button>
-        </div> -->
-</div>
-<!-- </div> -->
-
-<form action="pages-create-2.html" class="text-center d-grid gap-4">
+<form class="text-center d-grid gap-4">
 
     <div class="single-box p-5 mb-0">
         <div class="row">
@@ -97,25 +66,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-6">
-                <div class="single-input text-start">
-                    <label for="phone">Số điện thoại</label>
-                    <div class="input-area second">
-                        <input type="text" placeholder="(316) 555-0116" [(ngModel)]="registerForm.phone" name="phone"
-                            autocomplete="off" />
-                    </div>
-                </div>
-            </div>
 
-            <div class="col-sm-6">
-                <div class="single-input text-start">
-                    <label for="website">Website</label>
-                    <div class="input-area second">
-                        <input type="text" placeholder="www.abcd.com" [(ngModel)]="registerForm.website" name="website"
-                            autocomplete="off" />
-                    </div>
-                </div>
-            </div>
 
             <div class="col-sm-6">
                 <div class="single-input text-start">
@@ -137,11 +88,42 @@
                 </div>
             </div>
 
+            <div class="col-sm-4">
+                <div class="single-input text-start">
+                    <label for="phone">Số điện thoại</label>
+                    <div class="input-area second">
+                        <input type="text" placeholder="(316) 555-0116" [(ngModel)]="registerForm.phone" name="phone"
+                            autocomplete="off" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="single-input text-start">
+                    <label for="phone">Chế độ</label>
+                    <div class="input-area second">
+                        <button (click)="toggleRegime()">
+                            <!-- {{regimeValue}} -->
+                            {{ regimeValue === 'PUBLIC' ? 'Công khai' : 'Riêng tư' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="single-input text-start">
+                    <label for="website">Website</label>
+                    <div class="input-area second">
+                        <input type="text" placeholder="www.abcd.com" [(ngModel)]="registerForm.website" name="website"
+                            autocomplete="off" />
+                    </div>
+                </div>
+            </div>
+
             <div class="col-sm-4" *ngIf="registerForm.type=='EVENT'">
                 <div class="single-input text-start">
                     <label for="startDate">Ngày bắt đầu</label>
                     <div class="input-area second">
-                        <!-- <input type="date" [(ngModel)]="registerForm.startDate" name="startDate" class="form-control" /> -->
                         <input type="date" pInputText [(ngModel)]="registerForm.startDate" name="startDate"
                             class="w-full mt-2" [required]="registerForm.type === 'EVENT'" #date="ngModel"
                             (ngModelChange)="validateStartDate()">
@@ -159,7 +141,6 @@
                 <div class="single-input text-start">
                     <label for="startTime">Thời gian bắt đầu</label>
                     <div class="input-area second">
-                        <!-- <input type="time" [(ngModel)]="registerForm.startTime" name="startTime" class="form-control" /> -->
                         <input type="time" pInputText [(ngModel)]="registerForm.startTime" name="startTime"
                             class="w-full mt-2" [required]="registerForm.type === 'EVENT'" #times="ngModel">
                         <div *ngIf="times?.invalid && times?.touched && registerForm.type === 'EVENT'"
@@ -174,7 +155,6 @@
                 <div class="single-input text-start">
                     <label for="endTime">Thời gian kết thúc</label>
                     <div class="input-area second">
-                        <!-- <input type="time" [(ngModel)]="registerForm.endTime" name="endTime" class="form-control" /> -->
                         <input type="time" pInputText [(ngModel)]="registerForm.endTime" name="endTime"
                             class="w-full mt-2" [required]="registerForm.type === 'EVENT'" #timee="ngModel">
                         <div *ngIf="timee?.invalid && timee?.touched && registerForm.type === 'EVENT'"

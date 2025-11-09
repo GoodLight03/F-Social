@@ -26,8 +26,9 @@
                                 <div class="profile-area d-center justify-content-between">
                                     <div class="avatar-item d-flex mb-4 gap-3 align-items-center">
                                         <div class="avatar-item">
-                                            <img class="avatar-img max-un" [src]="avt ? 'data:image/jpg;base64,' + avt : 'assets/images/avatar-1.png'" style="width: 48px;height: 48px;"
-                                                alt="avatar">
+                                            <img class="avatar-img max-un"
+                                                [src]="avt ? 'data:image/jpg;base64,' + avt : 'assets/images/avatar-1.png'"
+                                                style="width: 48px;height: 48px;" alt="avatar">
                                         </div>
                                         <div class="info-area">
                                             <h6 class="m-0">{{displayname}}</h6>
@@ -43,8 +44,10 @@
                                         (click)="selectChatConversation(item); changeToChat()">
                                         <div class="d-flex gap-2 align-items-center">
                                             <div class="avatar">
-                                                <img class="avatar-img max-un" style="width:48px; height:48px; object-fit:cover;" class="avatar-img max-un"
-                                    [src]="item.contact.photo ? 'data:image/jpg;base64,' + item.contact.photo : 'assets/images/avatar-7.png'"
+                                                <img class="avatar-img max-un"
+                                                    style="width:48px; height:48px; object-fit:cover;"
+                                                    class="avatar-img max-un"
+                                                    [src]="item.contact.photo ? 'data:image/jpg;base64,' + item.contact.photo : 'assets/images/avatar-7.png'"
                                                     alt="avatar">
                                             </div>
                                             <div class="text-area">
@@ -114,15 +117,18 @@
                     <div class="main">
                         <div class="chat-head py-4 px-5 d-center justify-content-between">
                             <div class="d-flex gap-4 align-items-center">
-                                <img *ngIf="(mobile && chatVisibility) || desktop && chatConversation" style="width:48px; height:48px; object-fit:cover;" class="avatar-img max-un"
-                                    [src]="chatConversation.contact.photo ? 'data:image/jpg;base64,' + chatConversation.contact.photo : 'assets/images/avatar-2.png'" alt="image">
+                                <img *ngIf="(mobile && chatVisibility) || desktop && chatConversation"
+                                    style="width:48px; height:48px; object-fit:cover;" class="avatar-img max-un"
+                                    [src]="chatConversation.contact.photo ? 'data:image/jpg;base64,' + chatConversation.contact.photo : 'assets/images/avatar-2.png'"
+                                    alt="image">
                                 <div class="profile-status">
                                     <h5 class="m-0"><a href="public-profile-post.html" class="m-0"
                                             *ngIf="desktop && !chatConversation">Trò chuyện cùng {{displayname}}</a>
                                     </h5>
                                     <h5 class="m-0"><a href="javascript:void(0)"
-                                            routerLink="/myprofile/{{chatConversation.contact.idPg}}"
-                                            routerLinkActive="active" class="m-0"
+                                             [routerLink]="chatConversation.contact.type === 'GROUP'
+    ? ['/groupdetail', chatConversation.contact.idPg]
+    : ['/myprofile', chatConversation.contact.idPg]" routerLinkActive="active" class="m-0"
                                             *ngIf="(mobile && chatVisibility) || desktop && chatConversation">{{chatConversation.contact.name}}</a>
                                     </h5>
                                     <!-- <span class="mdtxt">online</span> -->
@@ -141,8 +147,10 @@
                                 <!-- Tin nhắn của người khác -->
                                 <ng-container *ngIf="item.user !== displayname">
                                     <div class="entete">
-                                        <img style="width:35px; height:35px; object-fit:cover;" class="avatar-img max-un"
-                                    [src]="item.photo ? 'data:image/jpg;base64,' + item.photo : 'assets/images/avatar-2.png'" alt="image">
+                                        <img style="width:35px; height:35px; object-fit:cover;"
+                                            class="avatar-img max-un"
+                                            [src]="item.photo ? 'data:image/jpg;base64,' + item.photo : 'assets/images/avatar-2.png'"
+                                            alt="image">
                                     </div>
                                     <div class="message">
                                         <span *ngIf="chatConversation.contact.type!=='PRIVATE'"
@@ -161,8 +169,10 @@
                                         <span class="mdtxt">{{ item.time | date:'HH:mm' }}</span>
                                     </div>
                                     <div class="entete">
-                                        <img style="width:35px; height:35px; object-fit:cover;" class="avatar-img max-un"
-                                    [src]="item.photo ? 'data:image/jpg;base64,' + item.photo : 'assets/images/avatar-1.png'" alt="image">
+                                        <img style="width:35px; height:35px; object-fit:cover;"
+                                            class="avatar-img max-un"
+                                            [src]="item.photo ? 'data:image/jpg;base64,' + item.photo : 'assets/images/avatar-1.png'"
+                                            alt="image">
                                     </div>
                                 </ng-container>
 

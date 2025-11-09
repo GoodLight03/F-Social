@@ -66,6 +66,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
   }
 
   onDaysChange(event: any, type: 'member' | 'post') {
+    console.log('Hello'+event.target.value) ;
     this.days = +event.target.value;
     if (type === 'member') this.loadMemberChart();
     else this.loadPostChart();

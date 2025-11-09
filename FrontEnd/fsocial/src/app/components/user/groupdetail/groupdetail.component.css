@@ -20,3 +20,11 @@
   text-align: center;
   box-shadow: 0 4px 15px rgba(0,0,0,0.2);
 }
+
+button.d-center.active-like {
+  color: #e91e63; /* màu hồng hoặc đỏ */
+}
+
+button.d-center.active-like .mat-icon {
+  color: #e91e63;
+}

@@ -40,6 +40,12 @@ export class PagemanggerComponent implements OnInit {
         this.loadPageType();
       });
 
+    const datax = window.sessionStorage.getItem("inforpage");
+    if (datax) {
+      this.userInfo = JSON.parse(datax); // convert string → object
+      console.log('UserInfo parsed:', this.userInfo);
+    }
+
     // Gọi lần đầu
     this.loadPageType();
   }
@@ -56,10 +62,13 @@ export class PagemanggerComponent implements OnInit {
 
     this.pageservice.getPageById(this.pageId).subscribe({
       next: res => {
-       this.pageType = res.type;
+        this.pageType = res.type;
       }, error: err => {
         console.log(err);
       }
     })
   }
+
+  userInfo: any;
+
 }

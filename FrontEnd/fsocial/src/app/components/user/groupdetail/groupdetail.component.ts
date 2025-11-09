@@ -9,6 +9,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RelationshipService } from '../../../services/relationship.service';
 import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
 import { PostService } from '../../../services/post.service';
+import { ReactionService } from '../../../services/reaction.service';
 
 
 @Component({
@@ -28,6 +29,7 @@ export class GroupdetailComponent implements OnInit {
     , private router: Router,
     private postService: PostService,
     private route: ActivatedRoute,
+    private reactionService: ReactionService,
     private relationshipService: RelationshipService,
     private notificationCallApiService: NotificationCallApiService
   ) {
@@ -40,6 +42,8 @@ export class GroupdetailComponent implements OnInit {
 
   role = ''
 
+  idUS: number = 0;
+
   ngOnInit(): void {
     this.id = this.route.snapshot.params['id'];
     this.getPageById();
@@ -47,6 +51,7 @@ export class GroupdetailComponent implements OnInit {
       this.getRelationship();
     }
     this.role = this.storageService.getUser().roles[0];
+    this.idUS = this.storageService.getUser().id;
 
   }
 
@@ -377,6 +382,55 @@ export class GroupdetailComponent implements OnInit {
         console.log(err);
       }
     })
+  }
+
+  toggleLike(item: any) {
+    if (item.reaction) {
+      // Đã like rồi -> gửi request xóa reaction
+      this.reactionService.delete(item.reaction.id).subscribe({
+        next: () => {
+          item.reaction = null; // cập nhật lại view
+        }
+      });
+    } else {
+      this.reactionService.create(item.id, this.storageService.getUser().id).subscribe({
+        next: (res) => {
+          item.reaction = res; // cập nhật lại view
+        }
+      });
+    }
+  }
+
+  deleteFac(category: any) {
+    this.registerForm.id = category.id;
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn có chắc muốn xóa <b>Bài đăng</b>?`,
+      data: category.id
+    }).subscribe(result => {
+      if (result) {
+        console.log(' id:', category.id);
+        this.deletePost(category.id);
+      } else {
+        console.log('Cancel khóa');
+      }
+    });
+  }
+
+  deletePost(id: number) {
+
+    this.postService.deletePost(id).subscribe({
+      next: (res) => {
+        this.notificationService.success('Xóa thành công')
+        this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+      },
+      error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
+    });
+
   }
 
 }

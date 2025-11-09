@@ -9,6 +9,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RelationshipService } from '../../../services/relationship.service';
 import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
 import { PostService } from '../../../services/post.service';
+import { ReactionService } from '../../../services/reaction.service';
 
 
 @Component({
@@ -27,6 +28,7 @@ export class PagedetailComponent implements OnInit {
     , private pageservice: PageService
     , private router: Router,
     private route: ActivatedRoute,
+     private reactionService: ReactionService,
     private postService: PostService,
     private relationshipService: RelationshipService,
     private notificationCallApiService: NotificationCallApiService
@@ -251,6 +253,23 @@ export class PagedetailComponent implements OnInit {
         console.log(err);
       }
     })
+  }
+
+  toggleLike(item: any) {
+    if (item.reaction) {
+      // Đã like rồi -> gửi request xóa reaction
+      this.reactionService.delete(item.reaction.id).subscribe({
+        next: () => {
+          item.reaction = null; // cập nhật lại view
+        }
+      });
+    } else {
+      this.reactionService.create(item.id, this.storageService.getUser().id).subscribe({
+        next: (res) => {
+          item.reaction = res; // cập nhật lại view
+        }
+      });
+    }
   }
 
 }

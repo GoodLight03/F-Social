@@ -11,6 +11,7 @@ import { User } from '../../../models/user';
 import { PostService } from '../../../services/post.service';
 import { Users } from '../../../models/users';
 import { ConfirmDialogService } from '../../../services/dialog.service';
+import { ReactionService } from '../../../services/reaction.service';
 
 @Component({
   selector: 'app-mypost',
@@ -53,7 +54,8 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
     private shareData: ShareDataService,
     private postService: PostService,
     private route: ActivatedRoute
-    , private dialogService: ConfirmDialogService
+    , private dialogService: ConfirmDialogService,
+        private reactionService: ReactionService
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -437,6 +439,23 @@ export class MypostComponent implements AfterViewInit, OnDestroy, OnInit {
         console.log('Cancel khóa');
       }
     });
+  }
+
+  toggleLike(item: any) {
+    if (item.reaction) {
+      // Đã like rồi -> gửi request xóa reaction
+      this.reactionService.delete(item.reaction.id).subscribe({
+        next: () => {
+          item.reaction = null; // cập nhật lại view
+        }
+      });
+    } else {
+      this.reactionService.create(item.id, this.storageService.getUser().id).subscribe({
+        next: (res) => {
+          item.reaction = res; // cập nhật lại view
+        }
+      });
+    }
   }
 
 }

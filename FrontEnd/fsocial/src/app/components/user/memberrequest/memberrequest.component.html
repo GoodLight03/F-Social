@@ -20,11 +20,11 @@
         *ngFor="let item of listPage ">
         <div class="profile-item d-flex gap-3">
             <div class="avatar position-relative">
-                <img class="avatar-img max-un" src="assets/images/avatar-3.png" alt="avatar">
+                <img class="avatar-img max-un" [src]="item.avatar ? 'data:image/jpg;base64,' + item.avatar : 'assets/images/avatar-1.png'" style="width: 48px;height: 48px;" alt="avatar">
             </div>
             <div class="text-area text-start">
-                <h6 class="m-0 mb-1"><a href="public-profile-post.html">{{item.name}}</a></h6>
-                <p class="mdtxt">Member-Requested 8 min ago</p>
+                <h6 class="m-0 mb-1"><a href="javascript:void(0)" routerLink="/myprofile/{{item.id}}">{{item.name}}</a></h6>
+                <!-- <p class="mdtxt">Member-Requested 8 min ago</p>
                 <ul class="d-grid gap-2 mt-5">
                     <li class="d-flex align-items-center gap-2">
                         <i class="material-symbols-outlined mat-icon"> group </i>
@@ -38,7 +38,7 @@
                         <i class="material-symbols-outlined mat-icon"> language </i>
                         <span class="mdtxt">10 Member Friend</span>
                     </li>
-                </ul>
+                </ul> -->
             </div>
         </div>
         <div class="btn-right d-flex gap-2">

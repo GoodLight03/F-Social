@@ -154,7 +154,7 @@
                                     alt="avatar">
                             </div>
                             <div class="info-area" *ngIf="item.page?.id === item.pagein?.id">
-                                <h6 class="m-0"><a href="public-profile-post.html"><span *ngIf="item.account.role === 'ROLE_LECTURER'" title="Giảng viên">🎓</span>{{item.page.name}}</a></h6>
+                                <h6 class="m-0"><a href="javascript:void(0)" routerLink="/myprofile/{{item.page.id}}"><span *ngIf="item.account.role === 'ROLE_LECTURER'" title="Giảng viên">🎓</span>{{item.page.name}}</a></h6>
                                 <span class="mdtxt status">{{ getTimeAgo(item.createTime) }}</span>
                                 <i class="material-symbols-outlined mat-icon ms-1" *ngIf="item.regime === 'PUBLIC'">
                                     public </i>
@@ -164,7 +164,7 @@
                                     group </i>
                             </div>
                             <div class="info-area" *ngIf="item.page?.id !== item.pagein?.id">
-                                <h6 class="m-0"><a href="public-profile-post.html"><span *ngIf="item.account.role === 'ROLE_LECTURER'" title="Giảng viên">🎓</span>{{item.page.name}}</a></h6>
+                                <h6 class="m-0"><a href="javascript:void(0)" routerLink="/myprofile/{{item.page.id}}"><span *ngIf="item.account.role === 'ROLE_LECTURER'" title="Giảng viên">🎓</span>{{item.page.name}}</a></h6>
                                 <span class="mdtxt status">{{item.pagein?.name}} &nbsp;&nbsp;&nbsp;
                                     {{getTimeAgo(item.createTime) }}</span>
                                 <i class="material-symbols-outlined mat-icon ms-1" *ngIf="item.regime === 'PUBLIC'">
