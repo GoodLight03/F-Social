@@ -28,7 +28,7 @@ export class EventdetailComponent implements OnInit {
     , private pageservice: PageService
     , private router: Router,
     private route: ActivatedRoute,
-     private reactionService: ReactionService,
+    private reactionService: ReactionService,
     private relationshipService: RelationshipService,
     private notificationCallApiService: NotificationCallApiService,
     private sanitizer: DomSanitizer,
@@ -48,6 +48,7 @@ export class EventdetailComponent implements OnInit {
 
     this.idUS = this.storageService.getUser().id;
 
+    this.getProfile();
   }
 
   registerFormF: any
@@ -76,22 +77,44 @@ export class EventdetailComponent implements OnInit {
     })
   }
 
-  sharedId = 0;
+  idPgPro = 0;
+  getProfile() {
+    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+        this.registerForm.pageId = res.id;
+        this.idPgPro = res.id;
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  newAvatarFile: File | null = null;
   createPost() {
 
     const formData = new FormData();
     formData.append('title', this.registerForm.title || '');
     formData.append('content', this.registerForm.content || '');
-    formData.append('pageId', this.id.toString());
+
     formData.append('acountId', this.storageService.getUser().id.toString());
     formData.append('topicId', this.registerForm.topicId);
-    formData.append('type', this.registerForm.type || 'POST');
-    formData.append('postOldId', this.sharedId.toString());
+
+    if (this.sharedItem) {
+      formData.append('type', 'SHARED');
+      formData.append('postOldId', this.sharedId.toString());
+      formData.append('pageId', this.idPgPro.toString());
+    } else {
+      formData.append('type', 'POST');
+      formData.append('postOldId', this.sharedId.toString());
+      formData.append('pageId', this.id.toString());
+    }
 
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
     if (this.registerForm.img) {
       formData.append('img', this.registerForm.img);
     }
+
 
     const formObj: any = {};
     formData.forEach((value, key) => {
@@ -99,16 +122,16 @@ export class EventdetailComponent implements OnInit {
     });
     console.log(formObj);
 
+
     this.postService.createPost(formData).subscribe({
       next: (res) => {
         this.message = ' Tạo bài đăng thành công!';
-        this.posts.unshift(res);
+        this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
         console.log('Tạo bài đăng:', res);
         this.displayForm = false;
         this.isShowing = false;
         this.notificationService.success(`Đăng bài thành công`);
         this.resetForm();
-        this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
       },
       error: (err) => {
         console.error(err);
@@ -117,6 +140,7 @@ export class EventdetailComponent implements OnInit {
     });
   }
 
+  onUpdate: boolean = false;
   resetForm() {
     this.registerForm = {
       id: null,
@@ -131,6 +155,73 @@ export class EventdetailComponent implements OnInit {
     };
     this.previewUrl = null;
     this.fileInput.nativeElement.value = '';
+
+    this.sharedItem = false;
+    this.sharedId = 0;
+
+    this.onUpdate = false;
+    this.displayForm = false;
+  }
+
+  onImageSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.newAvatarFile = file;
+      this.registerForm.img = file;
+    }
+  }
+
+  updatePost() {
+    const formData = new FormData();
+    formData.append('title', this.registerForm.title || '');
+    formData.append('content', this.registerForm.content || '');
+    formData.append('pageId', this.id.toString());
+    formData.append('acountId', this.storageService.getUser().id.toString());
+    formData.append('topicId', this.registerForm.topicId);
+    formData.append('type', this.registerForm.type || 'POST');
+    formData.append('regime', this.registerForm.regime || 'PUBLIC');
+    console.log(this.newAvatarFile);
+    if (!this.sharedItem) {
+      console.log('Vao');
+      if (this.newAvatarFile && this.newAvatarFile instanceof File) {
+        console.log('Vao1');
+        formData.append('img', this.newAvatarFile);
+      } else if (this.registerForm.img && typeof this.registerForm.img === 'string') {
+        console.log('Vao2');
+        const file = this.base64ToFile('data:image/jpg;base64,' + this.registerForm.img, 'old-image.jpg');
+        formData.append('img', file);
+      }
+    };
+    console.log(this.newAvatarFile);
+
+
+    this.postService.updatePost(this.registerForm.id, formData).subscribe({
+      next: (res) => {
+        this.displayForm = false;
+        this.isShowing = false;
+        this.sharedItem = false;
+        this.notificationService.success(`Cập nhật thành công`);
+        this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+        this.resetForm();
+      },
+      error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
+    });
+  }
+
+  base64ToFile(base64: string, filename: string): File {
+    const arr = base64.split(',');
+    const mime = arr[0].match(/:(.*?);/)![1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, { type: mime });
   }
 
   previewUrl: string | ArrayBuffer | null = null;
@@ -139,7 +230,7 @@ export class EventdetailComponent implements OnInit {
     const file = event.target.files[0];
     if (file) {
       this.registerForm.img = file; // lưu vào form để gửi về backend
-
+      this.newAvatarFile = file;
       // Tạo preview bằng FileReader
       const reader = new FileReader();
       reader.onload = e => this.previewUrl = reader.result;
@@ -188,25 +279,6 @@ export class EventdetailComponent implements OnInit {
 
   daysLeftText: string = '';
 
-  // calculateDaysLeft() {
-  //   if (this.registerFormF.startDate) {
-  //     const today = new Date();
-  //     const startDate = new Date(this.registerFormF.startDate);
-
-  //     const diffTime = startDate.getTime() - today.getTime();
-  //     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-  //     if (diffDays > 0) {
-  //       this.daysLeftText = `${diffDays} Day${diffDays > 1 ? 's' : ''}`;
-  //     } else {
-  //       this.daysLeftText = 'Đã diễn ra';
-  //     }
-  //   } else {
-  //     this.daysLeftText = '';
-  //   }
-
-  // }
-
   calculateDaysLeft() {
     const item = this.registerFormF;
 
@@ -222,7 +294,7 @@ export class EventdetailComponent implements OnInit {
       startDateTime.setHours(startT.getHours(), startT.getMinutes(), startT.getSeconds(), 0);
       endDateTime.setHours(endT.getHours(), endT.getMinutes(), endT.getSeconds(), 0);
 
-      console.log('HH:mm'+startDateTime+endDateTime);
+      console.log('HH:mm' + startDateTime + endDateTime);
 
       const diffMs = startDateTime.getTime() - now.getTime();
       const diffDays = diffMs / (1000 * 60 * 60 * 24); // không làm tròn nữa
@@ -365,12 +437,13 @@ export class EventdetailComponent implements OnInit {
     });
   }
 
-   deletePost(id: number) {
+  deletePost(id: number) {
 
     this.postService.deletePost(id).subscribe({
       next: (res) => {
         this.notificationService.success('Xóa thành công')
- this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);      },
+        this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+      },
       error: (err) => {
         console.error(err);
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
@@ -415,6 +488,42 @@ export class EventdetailComponent implements OnInit {
       this.notificationService.error('Điền đầy đủ và đúng định dạng thông tin')
       return;
     }
+  }
+
+  sharedItem: boolean = false;
+  sharedId = 0;
+  shared(item: any) {
+
+    this.sharedItem = true;
+    this.sharedId = item.id;
+    this.registerForm.type = 'SHARED';
+
+    console.log(this.registerForm);
+
+    this.showForm();
+  }
+
+  onUpdateForm(category: any) {
+    if (category.postShared) {
+      this.sharedItem = true;
+    }
+    this.onUpdate = true;
+    this.displayForm = true;
+
+    requestAnimationFrame(() => {
+      this.isShowing = true;
+    });
+
+    this.registerForm.id = category.id;
+    this.registerForm.content = category.content;
+    this.registerForm.regime = category.regime;
+    if (category.img) {
+      this.previewUrl = 'data:image/jpg;base64,' + category.img;
+      this.registerForm.img = category.img;
+    } else {
+      this.previewUrl = null;
+    }
+
   }
 
 }

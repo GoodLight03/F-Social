@@ -156,6 +156,20 @@ export class MenuComponent
     // this.loadNotifications();
     // this.subscribeToNotifications();
 
+    this.getProfile();
+  }
+
+  avt = '';
+  getProfile() {
+    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+        this.avt = res.avatar;
+        this.displayname=res.name;
+      }, error: err => {
+        console.log(err);
+      }
+    })
   }
 
 

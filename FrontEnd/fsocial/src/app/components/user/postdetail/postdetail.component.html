@@ -1,5 +1,92 @@
-<!-- <div class="col-xxl-6 col-xl-5 col-lg-8 mt-0 mt-lg-10 mt-xl-0 d-flex flex-column gap-7 cus-z"> -->
-<div class="post-item d-flex flex-column gap-5 gap-md-7" *ngIf="post.status==='DUYET' || role=='ROLE_SCHOOL' ">
+<div class="col-lg-8" *ngIf="displayForm" [ngStyle]="{
+    position: 'fixed',
+    top: '0',
+    left: '0',
+    width: '100%',
+    height: '100%',
+    background: 'rgba(0, 0, 0, 0.4)',
+    backdropFilter: 'blur(3px)',
+    zIndex: 999,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transition: 'opacity 0.3s ease, visibility 0.3s ease',
+  }">
+    <div class="modal cmn-modal fade show" id="activityMod" style="display: block;" aria-modal="true" role="dialog"
+        [ngStyle]="{
+      transform: isShowing ? 'translateY(0)' : 'translateY(-20px)',
+      opacity: isShowing ? '1' : '0',
+      transition: 'transform 0.3s ease, opacity 0.3s ease'
+    }">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-5">
+                <div class="modal-header justify-content-center">
+                    <button type="button" class="btn-close" aria-label="Close" (click)="closeForm()">
+                        <i class="material-symbols-outlined mat-icon xxltxt"> close </i>
+                    </button>
+                </div>
+                <div class="top-content pb-5">
+                    <h5>Đăng bài</h5>
+                </div>
+                <div class="mid-area">
+                    <div class="d-flex mb-5 gap-3">
+                        <div class="profile-box">
+                            <a href="#"><img src="assets/images/add-post-avatar.png" class="max-un" alt="icon"></a>
+                        </div>
+                        <textarea cols="10" rows="2" [(ngModel)]="registerForm.content" name="content"
+                            placeholder="Bạn đang nghĩ gì?"></textarea>
+                    </div>
+                    <div class="file-upload" *ngIf="!sharedItem">
+                        <label>Upload attachment</label>
+                        <label class="file mt-1" *ngIf="!previewUrl">
+                            <input type="file" (change)="onFileSelected($event)" accept="image/*">
+                            <span class="file-custom pt-8 pb-8 d-grid text-center">
+                                <i class="material-symbols-outlined mat-icon"> perm_media </i>
+                                <span>Drag here or click to upload photo.</span>
+                            </span>
+                        </label>
+                        <div *ngIf="previewUrl" class="preview mt-2 text-center">
+                            <img [src]="previewUrl" alt="Preview"
+                                style="max-width: 100%; max-height: 250px; border-radius: 8px; object-fit: cover;">
+                        </div>
+
+                        <input type="file" #fileInput style="display: none" (change)="onFileSelected($event)"
+                            accept="image/*" />
+                    </div>
+                    <div class="tooltips-area d-flex mt-3 gap-2">
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Fallings/Activity">
+                            <i class="material-symbols-outlined mat-icon"> mood </i>
+                        </button>
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Video">
+                            <i class="material-symbols-outlined mat-icon"> movie </i>
+                        </button>
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Maps">
+                            <i class="material-symbols-outlined mat-icon"> location_on </i>
+                        </button>
+                        <button type="button" class="btn d-center" data-bs-placement="top" title="Tag">
+                            <i class="material-symbols-outlined mat-icon"> sell </i>
+                        </button>
+                    </div>
+                </div>
+                <div class="footer-area d-flex justify-content-between pt-5">
+                    <div class="left-area">
+                        <!-- <select [(ngModel)]="registerForm.regime" name="regime">
+                            <option value="PUBLIC">Công khai</option>
+                            <option value="PRIVATE">Riêng tư</option>
+                        </select> -->
+                    </div>
+                    <div class="btn-area d-flex justify-content-end gap-2">
+                        <button type="button" class="cmn-btn alt" aria-label="Close"
+                            (click)="closeForm()">Cancel</button>
+                        <button class="cmn-btn" (click)="createPost()" *ngIf="!onUpdate">Đăng</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="post-item d-flex flex-column gap-5 gap-md-7" *ngIf="post?.status==='DUYET' || role=='ROLE_SCHOOL' ">
     <div class="post-single-box p-3 p-sm-5">
         <div class="top-area pb-5">
             <div class="profile-area d-center justify-content-between">
@@ -31,7 +118,7 @@
                             group </i>
                     </div>
                 </div>
-                <div class="btn-group cus-dropdown">
+                <!-- <div class="btn-group cus-dropdown">
                     <button type="button" class="dropdown-btn" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
                     </button>
@@ -67,7 +154,7 @@
                             </a>
                         </li>
                     </ul>
-                </div>
+                </div> -->
             </div>
             <div class="py-4 description-item">
                 <p class="description">{{post.content}}</p>
@@ -119,9 +206,13 @@
                 <i class="material-symbols-outlined mat-icon"> chat </i>
                 Bình luận
             </button>
-            <button class="d-center gap-1 gap-sm-2 mdtxt">
+            <button class="d-center gap-1 gap-sm-2 mdtxt" *ngIf="post.pagein.id!=1" (click)="shared(post)">
                 <i class="material-symbols-outlined mat-icon"> share </i>
                 Chia sẻ
+            </button>
+            <button class="d-center gap-1 gap-sm-2 mdtxt" *ngIf="post.pagein.id==1" (click)="createInter(post.id)">
+                <i class="material-symbols-outlined mat-icon"> share </i>
+                Lưu
             </button>
         </div>
         <form *ngIf="commentingPostId === post.id" (ngSubmit)="submitComment(post.id)">

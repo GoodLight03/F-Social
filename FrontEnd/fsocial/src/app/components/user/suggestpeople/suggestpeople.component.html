@@ -20,7 +20,8 @@
                     <li><img src="assets/images/avatar-3.png" alt="image"></li>
                     <li><img src="assets/images/avatar-4.png" alt="image"></li>
                 </ul>
-                <span class="smtxt m-0">10 bạn chung</span>
+                <span class="smtxt m-0">{{ item.mutualFriends > 0 ? item.mutualFriends - 1 : item.mutualFriends }} bạn chung</span>
+                <span class="smtxt m-0"> {{ item.mutualFriends}} bạn chung</span>
             </div>
             <div class="d-center gap-2 mt-4">
                 <button class="cmn-btn" (click)="requirFriend(item.id,item.idacount,item.name)">Yêu cầu kết bạn</button>

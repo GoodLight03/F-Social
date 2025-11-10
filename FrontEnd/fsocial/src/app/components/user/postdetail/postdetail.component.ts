@@ -20,6 +20,7 @@ import { CommentService } from '../../../services/comment.service';
 import { ReactionService } from '../../../services/reaction.service';
 import { ReplyService } from '../../../services/reply.service';
 import { NotificationSSEService } from '../../../services/notificationsse.service';
+import { InteractionService } from '../../../services/interaction.service';
 
 
 @Component({
@@ -32,6 +33,8 @@ export class PostdetailComponent implements OnInit {
   role = ''
   post: any;
   displayPost: boolean = false;
+  displayFormF: boolean = false;
+
 
   constructor(
     private acountService: AcountService,
@@ -48,7 +51,8 @@ export class PostdetailComponent implements OnInit {
     private route: ActivatedRoute
     , private dialogService: ConfirmDialogService
     , private reactionService: ReactionService,
-    private commentService: CommentService,
+    private commentService: CommentService
+    , private interactionService: InteractionService,
     private replyService: ReplyService,
     private notificationServicesse: NotificationSSEService,
     private cd: ChangeDetectorRef
@@ -64,6 +68,8 @@ export class PostdetailComponent implements OnInit {
     this.role = this.storageService.getUser().roles[0];
 
     this.getInForPage();
+
+    this.getProfile();
   }
   getPage(id: number) {
     this.postService.getPostId(id, this.storageService.getUser().id).subscribe({
@@ -147,7 +153,7 @@ export class PostdetailComponent implements OnInit {
         //this.getPage(this.id);
         this.notificationService.success('Bình luận thành công!');
 
-         if (this.storageService.getUser().id == this.post.account.id) {
+        if (this.storageService.getUser().id == this.post.account.id) {
           this.getPage(this.id);
         } else {
           this.notificationCallApiService.createNotification(this.post.account.id, this.displayname + '/đã bình luận bài viết của bạn', this.id, 'TUONG_TAC').subscribe({
@@ -263,8 +269,8 @@ export class PostdetailComponent implements OnInit {
     });
   }
 
-  submitReply(commentId: number, 
-idAccount:number) {
+  submitReply(commentId: number,
+    idAccount: number) {
     if (!this.replyContent.trim()) return;
 
     const userId = this.storageService.getUser().id;
@@ -288,7 +294,7 @@ idAccount:number) {
       next: () => {
         this.replyContent = '';
         this.notificationService.success('Đã trả lời bình luận!');
-        if (this.storageService.getUser().id == this.post.account.id || this.storageService.getUser().id==idAccount) {
+        if (this.storageService.getUser().id == this.post.account.id || this.storageService.getUser().id == idAccount) {
           this.loadReplies(commentId);
         } else {
           this.notificationCallApiService.createNotification(idAccount, this.displayname + '/đã trả lời bình luận bài viết của bạn', this.id, 'TUONG_TAC').subscribe({
@@ -362,5 +368,183 @@ idAccount:number) {
       console.warn(' Không có dữ liệu inforpage trong sessionStorage');
     }
 
+  }
+
+  registerFormF: any
+  idPgPro = 0;
+  getProfile() {
+    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+        this.registerForm.pageId = res.id;
+        this.idPgPro = res.id;
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  newAvatarFile: File | null = null;
+  createPost() {
+
+    const formData = new FormData();
+    formData.append('title', this.registerForm.title || '');
+    formData.append('content', this.registerForm.content || '');
+
+    formData.append('acountId', this.storageService.getUser().id.toString());
+    formData.append('topicId', this.registerForm.topicId);
+
+    if (this.sharedItem) {
+      formData.append('type', 'SHARED');
+      formData.append('postOldId', this.sharedId.toString());
+      formData.append('pageId', this.idPgPro.toString());
+    } else {
+      formData.append('type', 'POST');
+      formData.append('postOldId', this.sharedId.toString());
+      formData.append('pageId', this.id.toString());
+    }
+
+    formData.append('regime', this.registerForm.regime || 'PUBLIC');
+    //Ploblem
+    // if (this.registerForm.img) {
+    //   formData.append('img', this.registerForm.img);
+    // }
+
+
+    const formObj: any = {};
+    formData.forEach((value, key) => {
+      formObj[key] = value;
+    });
+    console.log(formObj);
+
+
+    this.postService.createPost(formData).subscribe({
+      next: (res) => {
+        console.log('Tạo bài đăng:', res);
+        this.displayForm = false;
+        this.isShowing = false;
+        this.notificationService.success(`Đăng bài thành công`);
+        this.resetForm();
+      },
+      error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    });
+  }
+
+  onUpdate: boolean = false;
+  resetForm() {
+    this.registerForm = {
+      id: null,
+      title: null,
+      content: null,
+      img: null,
+      // pageId: null,
+      // acountId: null,
+      topicId: 0,
+      type: 'POST',
+      regime: 'PUBLIC'
+    };
+    this.previewUrl = null;
+    this.sharedItem = false;
+    this.sharedId = 0;
+
+    this.onUpdate = false;
+    this.displayForm = false;
+  }
+
+  onImageSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.newAvatarFile = file;
+      this.registerForm.img = file;
+    }
+  }
+
+  closeForm() {
+    this.isShowing = false;
+    setTimeout(() => {
+      this.displayForm = false;
+    }, 300);
+  }
+
+  base64ToFile(base64: string, filename: string): File {
+    const arr = base64.split(',');
+    const mime = arr[0].match(/:(.*?);/)![1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, { type: mime });
+  }
+
+  previewUrl: string | ArrayBuffer | null = null;
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.registerForm.img = file; // lưu vào form để gửi về backend
+      this.newAvatarFile = file;
+      // Tạo preview bằng FileReader
+      const reader = new FileReader();
+      reader.onload = e => this.previewUrl = reader.result;
+      reader.readAsDataURL(file);
+    }
+  }
+
+  registerForm: any = {
+    id: null,
+    title: null,
+    content: null,
+    img: null,
+    pageId: null,
+    acountId: null,
+    topicId: 0,
+    type: 'POST',
+    regime: 'PUBLIC'
+  };
+
+  sharedItem: boolean = false;
+  sharedId = 0;
+  shared(item: any) {
+
+    this.sharedItem = true;
+    this.sharedId = item.id;
+    console.log('ID:' + this.sharedId);
+    this.registerForm.type = 'SHARED';
+
+    console.log(this.registerForm);
+
+    this.showForm();
+  }
+
+  displayForm: boolean = false;
+
+  isShowing = false;
+  showForm() {
+    this.displayForm = true;
+    requestAnimationFrame(() => {
+      this.isShowing = true;
+    });
+  }
+
+  createInter(idP: Number): void {
+    const idPN = 0;
+    const formData = new FormData();
+    formData.append('status', 'ACTIVE');
+    formData.append('type', 'SAVED');
+    formData.append('idpostNew', idPN.toString());
+
+    this.interactionService.create(idP, this.storageService.getUser().id, formData).subscribe({
+      next: res => {
+        this.notificationService.success('Thêm thành công')
+      }, error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
+    })
   }
 }

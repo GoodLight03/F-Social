@@ -37,6 +37,8 @@ export class SidebarhomeComponent implements OnInit {
     this.role = this.storageService.getUser().roles[0];
     this.getInForPage();
     console.log(this.name);
+
+    this.getProfile();
   }
 
   getInForPage() {
@@ -67,5 +69,18 @@ export class SidebarhomeComponent implements OnInit {
         console.warn(' Không có dữ liệu inforpage trong sessionStorage');
       }
     }
+  }
+
+  avt = '';
+  getProfile() {
+    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+        this.avt = res.avatar;
+        this.displayname=res.name;
+      }, error: err => {
+        console.log(err);
+      }
+    })
   }
 }

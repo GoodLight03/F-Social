@@ -36,7 +36,7 @@
                         <textarea cols="10" rows="2" [(ngModel)]="registerForm.content" name="content"
                             placeholder="Bạn đang nghĩ gì?"></textarea>
                     </div>
-                    <div class="file-upload">
+                    <div class="file-upload" *ngIf="!sharedItem">
                         <label>Upload attachment</label>
                         <label class="file mt-1" *ngIf="!previewUrl">
                             <input type="file" (change)="onFileSelected($event)" accept="image/*">
@@ -85,7 +85,8 @@
                     <div class="btn-area d-flex justify-content-end gap-2">
                         <button type="button" class="cmn-btn alt" aria-label="Close"
                             (click)="closeForm()">Cancel</button>
-                        <button class="cmn-btn" (click)="createPost()">Post</button>
+                        <button class="cmn-btn" (click)="createPost()" *ngIf="!onUpdate">Đăng</button>
+                        <button class="cmn-btn" (click)="updatePost()" *ngIf="onUpdate">Sửa</button>
                     </div>
                 </div>
             </div>
@@ -276,10 +277,11 @@
                                 </button>
                                 <ul class="dropdown-menu p-4 pt-2">
                                     <li *ngIf="idUS==item.account.id">
-                                        <a class="droplist d-flex align-items-center gap-2" href="#">
-                                            <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
-                                            <span>Sửa</span>
-                                        </a>
+                                         <a class="droplist d-flex align-items-center gap-2"
+                                                (click)="onUpdateForm(item)" style="cursor: pointer;">
+                                                <i class="material-symbols-outlined mat-icon"> bookmark_add </i>
+                                                <span>Sửa</span>
+                                            </a>
                                     </li>
                                     <!-- <li>
                                             <a class="droplist d-flex align-items-center gap-2" href="#">
@@ -353,7 +355,7 @@
                             <i class="material-symbols-outlined mat-icon"> chat </i>
                             Bình luận
                         </button>
-                        <button class="d-center gap-1 gap-sm-2 mdtxt">
+                        <button class="d-center gap-1 gap-sm-2 mdtxt" (click)="shared(item)">
                             <i class="material-symbols-outlined mat-icon"> share </i>
                             Chia sẻ
                         </button>
