@@ -279,4 +279,24 @@ public interface PageRepository extends JpaRepository<Page, Long> {
     @Query("SELECT p FROM Page p WHERE p.type = 'EVENT' AND p.startDate = CURRENT_DATE")
     List<Page> findTodayEvents();
 
+    @Query("""
+            SELECT COUNT(DISTINCT p.id)
+            FROM Page p
+            WHERE p.type = 'PROFILE'
+              AND p.id IN (
+                  SELECT r1.page.id
+                  FROM Relationship r1
+                  WHERE r1.type = :type
+                    AND (r1.acount.id = :id1 OR r1.page.acount.id = :id1)
+              )
+              AND p.id IN (
+                  SELECT r2.page.id
+                  FROM Relationship r2
+                  WHERE r2.type = :type
+                    AND (r2.acount.id = :id2 OR r2.page.acount.id = :id2)
+              )
+            """)
+    int countMutualFriends(@Param("id1") Long id1,
+            @Param("id2") Long id2,
+            @Param("type") String type);
 }

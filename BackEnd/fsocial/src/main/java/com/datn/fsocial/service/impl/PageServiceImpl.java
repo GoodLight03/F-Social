@@ -210,9 +210,21 @@ public class PageServiceImpl implements PageService {
     @Override
     public List<PageDTO> getPagesByAccountAndTypeV(Long idAc, String type) {
         List<Page> pages = pageRepository.findPagesSentFriendRequestToMe(idAc, type);
+        // return pages.stream()
+        //         .map(this::convertToDTO)
+        //         .collect(Collectors.toList());
         return pages.stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
+            .map(page -> {
+                PageDTO dto = convertToDTO(page);
+
+                // tính số bạn chung
+                Long otherId = page.getAcount().getId();
+                int mutual = pageRepository.countMutualFriends(idAc, otherId, "BAN_BE");
+                dto.setMutualFriends(mutual);
+
+                return dto;
+            })
+            .collect(Collectors.toList());
     }
 
     public MyProfile mapPageToMyProfile(Page page) {
@@ -273,9 +285,21 @@ public class PageServiceImpl implements PageService {
      @Override
     public List<PageDTO> getPagesByAccountAndTypeVerPeopleV(Long idAc, String type) {
         List<Page> pages = pageRepository.getPagesByAccountAndTypeVerPeople(idAc, type);
+        // return pages.stream()
+        //         .map(this::convertToDTO)
+        //         .collect(Collectors.toList());
         return pages.stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
+            .map(page -> {
+                PageDTO dto = convertToDTO(page);
+
+                // tính số bạn chung
+                Long otherId = page.getAcount().getId();
+                int mutual = pageRepository.countMutualFriends(idAc, otherId, "BAN_BE");
+                dto.setMutualFriends(mutual);
+
+                return dto;
+            })
+            .collect(Collectors.toList());
     }
 
     @Override
@@ -286,9 +310,21 @@ public class PageServiceImpl implements PageService {
     @Override
     public List<PageDTO> findPersonalPagesOrderedV(Long id) {
         List<Page> pages = pageRepository.findPersonalPagesOrdered(id);
-        return pages.stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
+        // return pages.stream()
+        //         .map(this::convertToDTO)
+        //         .collect(Collectors.toList());
+         return pages.stream()
+            .map(page -> {
+                PageDTO dto = convertToDTO(page);
+
+                // tính số bạn chung
+                Long otherId = page.getAcount().getId();
+                int mutual = pageRepository.countMutualFriends(id, otherId, "BAN_BE");
+                dto.setMutualFriends(mutual);
+
+                return dto;
+            })
+            .collect(Collectors.toList());
     }
 
     private PageDTO convertToDTO(Page page) {

@@ -58,4 +58,6 @@ public class PageDTO {
     private long idacount;
 
     private String role;
+
+    private int mutualFriends;
 }
