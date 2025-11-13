@@ -34,4 +34,5 @@ public class PageTypeDTO {
     private Account acountre;
     private Page pagere;
     private String role;
+    private Integer member;
 }

@@ -6,6 +6,7 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,13 +57,13 @@ public class PageServiceImpl implements PageService {
         createPageRequest.setAcount(account);
         createPageRequest.setStatus("ACTIVE");
 
-        Page pg= pageRepository.save(createPageRequest);
-        if(createPageRequest.getType().equals("GROUP")){
-            Conversation conversation=new Conversation();
-            conversation.setName(pg.getId()+"_"+createPageRequest.getName());
+        Page pg = pageRepository.save(createPageRequest);
+        if (createPageRequest.getType().equals("GROUP")) {
+            Conversation conversation = new Conversation();
+            conversation.setName(pg.getId() + "_" + createPageRequest.getName());
             conversation.setType("GROUP");
             Conversation conversations = conversationService.addConver(conversation);
-            Member mem=new Member();
+            Member mem = new Member();
             mem.setAcount(account);
             mem.setConversation(conversations);
             mem.setStatus("CREATE");
@@ -211,20 +212,21 @@ public class PageServiceImpl implements PageService {
     public List<PageDTO> getPagesByAccountAndTypeV(Long idAc, String type) {
         List<Page> pages = pageRepository.findPagesSentFriendRequestToMe(idAc, type);
         // return pages.stream()
-        //         .map(this::convertToDTO)
-        //         .collect(Collectors.toList());
+        // .map(this::convertToDTO)
+        // .collect(Collectors.toList());
         return pages.stream()
-            .map(page -> {
-                PageDTO dto = convertToDTO(page);
+                .map(page -> {
+                    PageDTO dto = convertToDTO(page);
 
-                // tính số bạn chung
-                Long otherId = page.getAcount().getId();
-                int mutual = pageRepository.countMutualFriends(idAc, otherId, "BAN_BE");
-                dto.setMutualFriends(mutual);
+                    // tính số bạn chung
+                    Long otherId = page.getAcount().getId();
+                    int mutualCount = countMutualFriends(idAc, otherId, "BAN_BE");
+                    log.info("Hai người có " + mutualCount + " bạn chung");
+                    dto.setMutualFriends(mutualCount);
 
-                return dto;
-            })
-            .collect(Collectors.toList());
+                    return dto;
+                })
+                .collect(Collectors.toList());
     }
 
     public MyProfile mapPageToMyProfile(Page page) {
@@ -282,24 +284,25 @@ public class PageServiceImpl implements PageService {
         return pageRepository.getPagesByAccountAndTypeVerPeople(idAc, type);
     }
 
-     @Override
+    @Override
     public List<PageDTO> getPagesByAccountAndTypeVerPeopleV(Long idAc, String type) {
         List<Page> pages = pageRepository.getPagesByAccountAndTypeVerPeople(idAc, type);
         // return pages.stream()
-        //         .map(this::convertToDTO)
-        //         .collect(Collectors.toList());
+        // .map(this::convertToDTO)
+        // .collect(Collectors.toList());
         return pages.stream()
-            .map(page -> {
-                PageDTO dto = convertToDTO(page);
+                .map(page -> {
+                    PageDTO dto = convertToDTO(page);
 
-                // tính số bạn chung
-                Long otherId = page.getAcount().getId();
-                int mutual = pageRepository.countMutualFriends(idAc, otherId, "BAN_BE");
-                dto.setMutualFriends(mutual);
+                    // tính số bạn chung
+                    Long otherId = page.getAcount().getId();
+                    int mutualCount = countMutualFriends(idAc, otherId, "BAN_BE");
+                    log.info("Hai người có " + mutualCount + " bạn chung");
+                    dto.setMutualFriends(mutualCount);
 
-                return dto;
-            })
-            .collect(Collectors.toList());
+                    return dto;
+                })
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -311,20 +314,21 @@ public class PageServiceImpl implements PageService {
     public List<PageDTO> findPersonalPagesOrderedV(Long id) {
         List<Page> pages = pageRepository.findPersonalPagesOrdered(id);
         // return pages.stream()
-        //         .map(this::convertToDTO)
-        //         .collect(Collectors.toList());
-         return pages.stream()
-            .map(page -> {
-                PageDTO dto = convertToDTO(page);
+        // .map(this::convertToDTO)
+        // .collect(Collectors.toList());
+        return pages.stream()
+                .map(page -> {
+                    PageDTO dto = convertToDTO(page);
 
-                // tính số bạn chung
-                Long otherId = page.getAcount().getId();
-                int mutual = pageRepository.countMutualFriends(id, otherId, "BAN_BE");
-                dto.setMutualFriends(mutual);
+                    // tính số bạn chung
+                    Long otherId = page.getAcount().getId();
+                    int mutualCount = countMutualFriends(id, otherId, "BAN_BE");
+                    log.info("Hai người có " + mutualCount + " bạn chung");
+                    dto.setMutualFriends(mutualCount);
 
-                return dto;
-            })
-            .collect(Collectors.toList());
+                    return dto;
+                })
+                .collect(Collectors.toList());
     }
 
     private PageDTO convertToDTO(Page page) {
@@ -408,6 +412,17 @@ public class PageServiceImpl implements PageService {
                     dto.setAcountre(rel.getAcount());
                     dto.setPagere(rel.getPage());
                     dto.setRelationship(rel);
+
+                    String rela = "";
+                    if (page.getType().equals("GROUP")) {
+                        rela = "THANH_VIEN_NHOM";
+                    } else if (page.getType().equals("PAGE")) {
+                        rela = "THEO_DOI_PAGE";
+                    } else {
+                        rela = "THAM_GIA_EVENT";
+                    }
+
+                    dto.setMember(findProfilePagesByPageIdAndType(page.getId(), rela).size());
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -477,5 +492,28 @@ public class PageServiceImpl implements PageService {
     @Override
     public Page findMyProfile(Long idAC) {
         return pageRepository.findMyProfile(idAC);
+    }
+
+    public int countMutualFriends(Long id1, Long id2, String type) {
+        // Lấy danh sách bạn bè của mỗi người
+        List<Page> friends1 = pageRepository.getPagesByAccountAndTypeVerPeople(id1, type);
+        List<Page> friends2 = pageRepository.getPagesByAccountAndTypeVerPeople(id2, type);
+
+        // Nếu 1 trong 2 người chưa có bạn bè
+        if (friends1.isEmpty() || friends2.isEmpty()) {
+            return 0;
+        }
+
+        // Tạo set chứa id bạn bè của người thứ nhất
+        Set<Long> friendIds1 = friends1.stream()
+                .map(Page::getId)
+                .collect(Collectors.toSet());
+
+        // Đếm số bạn chung
+        int mutualCount = (int) friends2.stream()
+                .filter(p -> friendIds1.contains(p.getId()))
+                .count();
+
+        return mutualCount;
     }
 }
