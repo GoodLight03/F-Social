@@ -63,11 +63,11 @@ export class MyprofileComponent implements OnInit {
   userInfo: any;
 
   ngOnInit(): void {
-    const data = window.sessionStorage.getItem("inforpage");
-    if (data) {
-      this.userInfo = JSON.parse(data); // convert string → object
-      console.log('UserInfo parsed:', this.userInfo);
-    }
+    // const data = window.sessionStorage.getItem("inforpage");
+    // if (data) {
+    //   this.userInfo = JSON.parse(data); // convert string → object
+    //   console.log('UserInfo parsed:', this.userInfo);
+    // }
 
     this.id = this.route.snapshot.params['id'];
     this.getPageById();
