@@ -5,6 +5,7 @@ import java.util.Base64;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -30,6 +31,11 @@ import com.datn.fsocial.service.PostService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.data.domain.Sort;
+
+
+
+
 @RestController
 @RequestMapping("/api/post")
 @CrossOrigin(origins = "*", maxAge = 3600)
@@ -48,7 +54,7 @@ public class PostController {
             @RequestParam(value = "img", required = false) MultipartFile img,
             @RequestParam("type") String type,
             @RequestParam("regime") String regime,
-             @RequestParam("postOldId") Long postid ) {
+            @RequestParam("postOldId") Long postid) {
         log.info("[CREATE POST REQUEST]" + title + content + pageId + acountId + topicId + type + regime);
 
         Post post = new Post();
@@ -86,7 +92,7 @@ public class PostController {
         topic.setId(topicId);
         post.setTopic(topic);
 
-        Post createdPost = postService.createPost(post,postid);
+        Post createdPost = postService.createPost(post, postid);
 
         return ResponseEntity.ok(createdPost);
 
@@ -182,8 +188,8 @@ public class PostController {
     }
 
     @GetMapping("/get/{id}/{acountId}")
-    public ResponseEntity<PostDTO> getPost(@PathVariable Long id,@PathVariable Long acountId) {
-        PostDTO post = postService.getPostById(id,acountId);
+    public ResponseEntity<PostDTO> getPost(@PathVariable Long id, @PathVariable Long acountId) {
+        PostDTO post = postService.getPostById(id, acountId);
         return ResponseEntity.ok(post);
     }
 
@@ -217,19 +223,27 @@ public class PostController {
 
     }
 
-     //hàm hiển thị bài đắng đã yêu thích
+    @GetMapping("/posts")
+    public org.springframework.data.domain.Page<Post> getPosts(@RequestParam int page,
+            @RequestParam int size) {
+        return postService.getAll(page,size);
+    }
+
+    // hàm hiển thị bài đắng đã yêu thích
     @GetMapping("/saved/{accountId}")
     public ResponseEntity<List<PostDTO>> getSavedPosts(@PathVariable Long accountId) {
         List<PostDTO> posts = postService.getPostInteracSaved(accountId);
         return ResponseEntity.ok(posts);
     }
-    //hàm tìm kiếm bài đắng đã yêu thích
+
+    // hàm tìm kiếm bài đắng đã yêu thích
     @GetMapping("/saved/search/{accountId}/{keyword}")
     public ResponseEntity<List<PostDTO>> searchSavedPosts(
-        @PathVariable Long accountId,
-        @PathVariable String keyword) {
+            @PathVariable Long accountId,
+            @PathVariable String keyword) {
 
-    List<PostDTO> posts = postService.searchPostInteracSaved(accountId, keyword);
-    return ResponseEntity.ok(posts);}
+        List<PostDTO> posts = postService.searchPostInteracSaved(accountId, keyword);
+        return ResponseEntity.ok(posts);
+    }
 
 }

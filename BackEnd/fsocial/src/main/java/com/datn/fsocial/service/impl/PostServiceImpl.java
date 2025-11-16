@@ -13,6 +13,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.datn.fsocial.entity.Account;
@@ -38,6 +40,8 @@ import com.datn.fsocial.service.RelationshipService;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+
+
 
 @Service
 @Slf4j
@@ -261,8 +265,8 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public List<Post> getAll() {
-        return postRepository.findAll();
+    public org.springframework.data.domain.Page<Post> getAll(int page,int size) {
+        return postRepository.findAll(PageRequest.of(page, size, Sort.by("createTime").descending()));
     }
 
     @Override
@@ -412,20 +416,28 @@ public class PostServiceImpl implements PostService {
     @Override
     public List<PostDTO> getPostsToFeed(Long acountId) {
         // Lấy danh sách page bạn bè hai chiều
-        List<Long> relatedPageIds = relationRepository.findMutualFriendPageIdsV(acountId);
+        List<Long> relatedPageIds =
+        relationRepository.findMutualFriendPageIdsV(acountId);
 
+        //List<Long> relatedPageIds = new ArrayList();
+        List<Page> page = pageRepository.getPagesByAccountAndTypeVerPeople(acountId, "BAN_BE");
+        for (Page page2 : page) {
+            relatedPageIds.add(page2.getId());
+        }
         // Lấy page profile của chính user
-        Page myProfilePage = pageRepository.findAll()
+        List<Page> myProfilePage = pageRepository.findAll()
                 .stream()
                 .filter(p -> Objects.equals(p.getAcount().getId(), acountId))
-                .findFirst()
-                .orElse(null);
+                .collect(Collectors.toList());
 
-        if (myProfilePage == null)
+        if (myProfilePage.isEmpty())
             return Collections.emptyList();
 
         // Thêm page của chính mình vào danh sách
-        relatedPageIds.add(myProfilePage.getId());
+        for (Page page2 : myProfilePage) {
+            relatedPageIds.add(page2.getId());
+        }
+        
 
         // Lấy bài viết từ các page liên quan
         List<Post> posts = postRepository.findFeedPosts(relatedPageIds, List.of("PUBLIC", "FRIEND"));

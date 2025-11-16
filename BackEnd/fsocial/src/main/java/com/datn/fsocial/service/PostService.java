@@ -6,12 +6,15 @@ import com.datn.fsocial.entity.Post;
 import com.datn.fsocial.model.request.UpdatePostRequest;
 import com.datn.fsocial.model.response.PostDTO;
 
+import org.springframework.data.domain.Page;
+
+
 public interface PostService {
     Post createPost(Post postC, Long id);
 
     Post updatePost(Long id, UpdatePostRequest postU);
 
-    List<Post> getAll();
+    Page<Post> getAll(int page,int size);
 
     List<PostDTO> searchPost(String key);
 

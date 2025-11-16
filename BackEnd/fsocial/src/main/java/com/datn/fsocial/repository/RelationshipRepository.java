@@ -114,6 +114,6 @@ public interface RelationshipRepository extends JpaRepository<Relationship, Long
      @Query("SELECT DISTINCT r.page.id " +
            "FROM Relationship r " +
            "WHERE r.acount.id = :accountId " +
-           "OR r.page.acount.id = :accountId")
+           "AND r.type IN ('THAM_GIA_EVENT', 'THEO_DOI_PAGE', 'THANH_VIEN_NHOM')")
     List<Long> findMutualFriendPageIdsV(@Param("accountId") Long accountId);
 }
