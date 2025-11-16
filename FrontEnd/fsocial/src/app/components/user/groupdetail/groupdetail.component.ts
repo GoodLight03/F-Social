@@ -54,6 +54,8 @@ export class GroupdetailComponent implements OnInit {
     this.idUS = this.storageService.getUser().id;
 
     this.getProfile();
+
+    this.getListgetListPage();
   }
 
   registerFormF: any
@@ -70,6 +72,7 @@ export class GroupdetailComponent implements OnInit {
         console.log(this.storageService.getUser().id);
 
         this.registerFormF = res;
+        this.regime = res.regime;
 
         if (res.status === 'LOCK') {
           if (this.role !== 'ROLE_SCHOOL') {
@@ -88,6 +91,20 @@ export class GroupdetailComponent implements OnInit {
         this.page = res;
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
 
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  member: Number = 0;
+  regime = '';
+
+  getListgetListPage() {
+    this.pageservice.findProfilePagesByPageIdAndType(this.id, 'THANH_VIEN_NHOM').subscribe({
+      next: res => {
+        this.member = res.length;
+        console.log(res);
       }, error: err => {
         console.log(err);
       }
@@ -419,6 +436,8 @@ export class GroupdetailComponent implements OnInit {
         this.relationship = 'THANH_VIEN_NHOM';
 
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+        this.getListgetListPage();
+        this.getRelationship();
       }, error: err => {
         console.log(err);
       }
@@ -432,6 +451,7 @@ export class GroupdetailComponent implements OnInit {
         this.relationship = 'CHO_DUYET_NHOM';
         console.log(res);
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+        this.getRelationship();
       }, error: err => {
         console.log(err);
       }
@@ -445,6 +465,7 @@ export class GroupdetailComponent implements OnInit {
         console.log(res);
         this.relationship = '';
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+        this.getRelationship();
       }, error: err => {
         console.log(err);
       }
@@ -458,6 +479,8 @@ export class GroupdetailComponent implements OnInit {
         console.log(res);
         this.relationship = '';
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+        this.getListgetListPage();
+        this.getRelationship();
       }, error: err => {
         console.log(err);
       }

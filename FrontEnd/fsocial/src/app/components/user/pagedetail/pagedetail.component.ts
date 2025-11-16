@@ -28,7 +28,7 @@ export class PagedetailComponent implements OnInit {
     , private pageservice: PageService
     , private router: Router,
     private route: ActivatedRoute,
-     private reactionService: ReactionService,
+    private reactionService: ReactionService,
     private postService: PostService,
     private relationshipService: RelationshipService,
     private notificationCallApiService: NotificationCallApiService
@@ -47,6 +47,8 @@ export class PagedetailComponent implements OnInit {
     }
 
     this.getProfile();
+
+    this.getListgetListPage();
   }
 
   registerFormF: any
@@ -64,6 +66,20 @@ export class PagedetailComponent implements OnInit {
         this.registerFormF = res;
         this.page = res;
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+  member: Number = 0;
+  regime = '';
+
+  getListgetListPage() {
+    this.pageservice.findProfilePagesByPageIdAndType(this.id, 'THEO_DOI_PAGE').subscribe({
+      next: res => {
+        this.member = res.length;
+        console.log(res);
       }, error: err => {
         console.log(err);
       }
@@ -133,7 +149,7 @@ export class PagedetailComponent implements OnInit {
     });
   }
 
-   onUpdate: boolean = false;
+  onUpdate: boolean = false;
   resetForm() {
     this.registerForm = {
       id: null,
@@ -149,14 +165,14 @@ export class PagedetailComponent implements OnInit {
     this.previewUrl = null;
     this.fileInput.nativeElement.value = '';
 
-     this.sharedItem = false;
+    this.sharedItem = false;
     this.sharedId = 0;
 
     this.onUpdate = false;
     this.displayForm = false;
   }
 
-   onImageSelected(event: any) {
+  onImageSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
       this.newAvatarFile = file;
@@ -223,7 +239,7 @@ export class PagedetailComponent implements OnInit {
     const file = event.target.files[0];
     if (file) {
       this.registerForm.img = file; // lưu vào form để gửi về backend
-this.newAvatarFile = file;
+      this.newAvatarFile = file;
       // Tạo preview bằng FileReader
       const reader = new FileReader();
       reader.onload = e => this.previewUrl = reader.result;
@@ -327,6 +343,8 @@ this.newAvatarFile = file;
         console.log(res);
         this.relationship = 'THEO_DOI_PAGE';
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+        this.getListgetListPage();
+        this.getRelationship();
       }, error: err => {
         console.log(err);
       }
@@ -340,6 +358,8 @@ this.newAvatarFile = file;
         console.log(res);
         this.relationship = '';
         this.getPostsByPageAndAccount(this.id, this.storageService.getUser().id);
+        this.getListgetListPage();
+        this.getRelationship();
       }, error: err => {
         console.log(err);
       }

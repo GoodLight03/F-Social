@@ -75,6 +75,8 @@ export class MyprofileComponent implements OnInit {
       this.getRelationship();
     }
     console.log(this.myself);
+
+    //this.getPageFriend();
   }
 
   showFormF() {
@@ -106,7 +108,8 @@ export class MyprofileComponent implements OnInit {
         this.idpageacount = res.acount.id;
         this.idaccountlogin = this.storageService.getUser().id;
         this.registerFormP = res;
-        console.log("XinCheo:" + this.name);
+         this.getPageFriend();
+        console.log("XinCheo:" + this.name+'X'+this.idpageacount+'X'+this.storageService.getUser().id);
       }, error: err => {
         console.log(err);
       }
@@ -159,17 +162,17 @@ export class MyprofileComponent implements OnInit {
     this.validateTime();
   }
 
-  // validateTime() {
-  //   this.timeError = '';
-  //   if (!this.registerForm.startDate || !this.registerForm.startTime || !this.registerForm.endTime) return;
-
-  //   const start = new Date(`${this.registerForm.startDate}T${this.registerForm.startTime}`);
-  //   const end = new Date(`${this.registerForm.startDate}T${this.registerForm.endTime}`);
-
-  //   if (start > end) {
-  //     this.timeError = 'Thời gian bắt đầu không được sau thời gian kết thúc';
-  //   }
-  // }
+  member:Number=0;
+  getPageFriend() {
+    this.pageservice.getPagesByAccountType(this.idpageacount,'BAN_BE').subscribe({
+      next: res => {
+        console.log(res);
+        this.member = res.length;
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
 
   validateTime() {
     this.timeError = '';

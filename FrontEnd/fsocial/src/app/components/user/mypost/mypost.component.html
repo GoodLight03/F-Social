@@ -138,7 +138,7 @@
                     <i class="material-symbols-outlined mat-icon fs-xl"> close </i>
                 </button>
             </div>
-            <div class="sidebar-area" *ngIf="page.description">
+            <div class="sidebar-area" *ngIf="page?.description">
                 <div class="mb-3">
                     <h6 class="d-inline-flex">
                         Tiểu sử
@@ -165,17 +165,17 @@
                         <i class="material-symbols-outlined mat-icon"> school </i>
                         <span class="mdtxt">HOU</span>
                     </li>
-                    <li class="d-flex align-items-center gap-2" *ngIf="page.email">
+                    <li class="d-flex align-items-center gap-2" *ngIf="page?.email">
                         <i class="material-symbols-outlined mat-icon"> flag </i>
                         <span class="mdtxt link"><a href="https://pixner.net/cdn-cgi/l/email-protection"
                                 class="__cf_email__"
                                 data-cfemail="65110016112508040c094b060a08">{{page.email}}</a></span>
                     </li>
-                    <li class="d-flex align-items-center gap-2" *ngIf="page.website">
+                    <li class="d-flex align-items-center gap-2" *ngIf="page?.website">
                         <i class="material-symbols-outlined mat-icon"> language </i>
                         <span class="mdtxt link">{{page.website}}</span>
                     </li>
-                    <li class="d-flex align-items-center gap-2" *ngIf="page.phone">
+                    <li class="d-flex align-items-center gap-2" *ngIf="page?.phone">
                         <i class="material-symbols-outlined mat-icon"> call </i>
                         <span class="mdtxt">{{page.phone}}</span>
                     </li>
@@ -183,7 +183,7 @@
                         <i class="material-symbols-outlined mat-icon"> pin_drop </i>
                         <span class="mdtxt">Viet Nam</span>
                     </li>
-                    <li class="d-flex align-items-center gap-2" *ngIf="page.address">
+                    <li class="d-flex align-items-center gap-2" *ngIf="page?.address">
                         <i class="material-symbols-outlined mat-icon"> house </i>
                         <span class="mdtxt">{{page.address}}</span>
                     </li>

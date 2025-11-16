@@ -78,6 +78,7 @@ export class SidebarhomeComponent implements OnInit {
         console.log(res);
         this.avt = res.avatar;
         this.displayname=res.name;
+        this.idMyPage=res.id;
       }, error: err => {
         console.log(err);
       }

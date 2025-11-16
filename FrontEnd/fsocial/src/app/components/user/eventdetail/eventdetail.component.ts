@@ -49,9 +49,24 @@ export class EventdetailComponent implements OnInit {
     this.idUS = this.storageService.getUser().id;
 
     this.getProfile();
+
+    this.getListgetListPage();
   }
 
-  registerFormF: any
+  registerFormF: any;
+
+  member:Number=0;
+
+  getListgetListPage() {
+    this.pageservice.findProfilePagesByPageIdAndType(this.id, 'THAM_GIA_EVENT').subscribe({
+      next: res => {
+        this.member = res.length;
+        console.log(res);
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
 
   getPageById() {
     this.pageservice.getPageById(this.id).subscribe({

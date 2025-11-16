@@ -144,8 +144,41 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
       this.scrollToBottom();
     });
 
+    this.getProfile();
+
   }
 
+  getProfile() {
+    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+        this.avt = res.avatar;
+        this.displayname = res.name;
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+
+    getTimeAgo(date: string | Date): string {
+    const now = new Date();
+    const time = new Date(date);
+    const diffMs = now.getTime() - time.getTime();
+
+    const seconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (seconds < 60) return 'Vừa mới hoạt động';
+    if (minutes < 60) return `Hoạt động ${minutes} phút trước`;
+    if (hours < 24) return `Hoạt động ${hours} giờ trước`;
+    if (days === 1) return 'Hoạt động hôm qua';
+    if (days < 7) return `Hoạt động ${days} ngày trước`;
+
+    // Nếu quá lâu thì trả về định dạng ngày/tháng
+    return time.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  }
 
   selectChatConversation(conversation: Conversation) {
     this.chatConversation = conversation;
@@ -255,7 +288,7 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.user && Array.isArray(this.user) && this.user.length > 0) {
       this.displayname = this.user[0].name;
       this.avt = this.user[0].avatar;
-      
+
     } else {
       const data = window.sessionStorage.getItem("inforpage");
 
@@ -266,7 +299,7 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
             console.log(parsed);
 
             this.displayname = parsed[0].name;
-            this.avt =parsed[0].avatar;
+            this.avt = parsed[0].avatar;
 
           } else {
             console.warn('Dữ liệu inforpage rỗng hoặc không hợp lệ:', parsed);

@@ -9,4 +9,5 @@ export interface Contact{
     idCus:number;
     idPg:number;
     type: 'PRIVATE' | 'GROUP';
+    time:Date
 }

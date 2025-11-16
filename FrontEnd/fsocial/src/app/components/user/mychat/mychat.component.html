@@ -131,7 +131,7 @@
     : ['/myprofile', chatConversation.contact.idPg]" routerLinkActive="active" class="m-0"
                                             *ngIf="(mobile && chatVisibility) || desktop && chatConversation">{{chatConversation.contact.name}}</a>
                                     </h5>
-                                    <!-- <span class="mdtxt">online</span> -->
+                                    <span class="mdtxt" [style.color]="chatConversation.contact.time ? 'red' : 'green'" *ngIf="(mobile && chatVisibility) || desktop && chatConversation">{{chatConversation.contact.time ? getTimeAgo(chatConversation.contact.time):'Hoạt động'}}</span>
                                 </div>
                             </div>
                             <div class="d-flex gap-3 align-items-center">
