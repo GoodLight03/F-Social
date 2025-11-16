@@ -1,5 +1,7 @@
 package com.datn.fsocial.model.response;
 
+import java.util.Date;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,5 +22,6 @@ public class ContactDTO {
 	private Long idCus;
 	private Long idPg;
 	private String type;
+	private Date time;
 }
 

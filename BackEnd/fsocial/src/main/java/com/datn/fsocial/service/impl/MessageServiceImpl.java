@@ -140,6 +140,7 @@ public class MessageServiceImpl implements MessageService {
                                 .idPg(idPg)
                                 .idCus(member.getAcount().getId())
                                 .type("PRIVATE")
+                                .time(member.getAcount().getJoindate())
                                 .build();
 
                         contactDTOList.add(contactDTO);
@@ -174,6 +175,7 @@ public class MessageServiceImpl implements MessageService {
                                 .idPg(member.getAcount().getPages().get(0).getId())
                                 .idCus(member.getAcount().getId())
                                 .type("PRIVATE")
+                                .time(member.getAcount().getJoindate())
                                 .build();
 
                     }
@@ -235,6 +237,7 @@ public class MessageServiceImpl implements MessageService {
                                 .idCon(conversation.getId())
                                 .idPg(member.getAcount().getPages().get(0).getId())
                                 .idCus(member.getAcount().getId())
+                                .time(member.getAcount().getJoindate())
                                 .build();
 
                     }
