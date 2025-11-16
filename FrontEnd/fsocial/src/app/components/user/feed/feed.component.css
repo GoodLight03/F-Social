@@ -59,3 +59,8 @@ button.d-center.active-like .mat-icon {
   font-size: 13px;
   font-weight: 500;
 }
+
+.feed-container {
+  height: 80vh; /* hoặc px cố định */
+  overflow-y: auto;
+}

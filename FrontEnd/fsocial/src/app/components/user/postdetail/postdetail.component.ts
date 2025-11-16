@@ -378,6 +378,7 @@ export class PostdetailComponent implements OnInit {
         console.log(res);
         this.registerForm.pageId = res.id;
         this.idPgPro = res.id;
+        this.displayname=res.name;
       }, error: err => {
         console.log(err);
       }

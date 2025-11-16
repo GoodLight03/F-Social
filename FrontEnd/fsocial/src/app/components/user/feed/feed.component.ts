@@ -1,5 +1,5 @@
 import { StorangeService } from './../../../services/storange.service';
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { PageService } from '../../../services/page.service';
 import { RelationshipService } from '../../../services/relationship.service';
@@ -122,6 +122,35 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     }
   }
 
+  page = 0;
+  size = 10;
+
+  @ViewChild('scrollContainer') scrollContainer!: ElementRef;
+  totalPages = 0;
+
+
+  loadMore() {
+    if (this.page >= this.totalPages) return;
+
+    this.postService.getPosts(this.page, this.size).subscribe(res => {
+      const newPosts = res.content || res; // tùy API
+      this.posts = [...this.posts, ...newPosts];
+      if (res.totalPages) this.totalPages = res.totalPages;
+      this.page++;
+    });
+  }
+
+  onScroll(event: any) {
+    const el = event.target;
+    const threshold = 300;
+    const position = el.scrollTop + el.clientHeight;
+    const height = el.scrollHeight;
+
+    if (position > height - threshold) {
+      this.loadMore();
+    }
+  }
+
 
   // ID của bài viết đang hiển thị comment
   activePostId: number | null = null;
@@ -204,6 +233,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
         this.registerForm.pageId = res.id;
         this.idPg = res.id;
         this.getFeedPosts(this.storageService.getUser().id);
+        //this.loadMore();
       }, error: err => {
         console.log(err);
       }
@@ -253,7 +283,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     });
   }
 
-   newAvatarFile: File | null = null;
+  newAvatarFile: File | null = null;
   onImageSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
@@ -273,7 +303,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     formData.append('type', this.registerForm.type || 'POST');
     formData.append('regime', this.registerForm.regime || 'PUBLIC');
     console.log(this.newAvatarFile);
-     if (!this.sharedItem) {
+    if (!this.sharedItem) {
       console.log('Vao');
       if (this.newAvatarFile && this.newAvatarFile instanceof File) {
         console.log('Vao1');
@@ -293,7 +323,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
       next: (res) => {
         this.displayForm = false;
         this.isShowing = false;
-         this.sharedItem = false;
+        this.sharedItem = false;
         this.notificationService.success(`Cập nhật thành công`);
         this.getFeedPosts(this.storageService.getUser().id);
         this.resetForm();

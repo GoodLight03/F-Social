@@ -48,9 +48,23 @@ export class FriendrequestComponent implements OnInit {
       console.log('Child component search submit:', keyword);
       //this.getListgetListFriendByKey(this.storageService.getUser().id, keyword);
     });
+    this.getProfile();
   }
 
   displayname = "";
+
+  getProfile() {
+    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+
+        this.displayname=res.name;
+        this.idMyPage=res.id;
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
 
   idMyPage = 0;
   getInForPage() {

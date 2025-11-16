@@ -64,6 +64,8 @@ export class SuggestpeopleComponent implements OnInit {
       console.log('Child component search submit:', keyword);
       this.getListgetListFriendByKey(this.storageService.getUser().id, keyword);
     });
+
+    this.getProfile();
   }
 
   getListgetListFriendByKey(id: number, keyword: string) {
@@ -83,6 +85,19 @@ export class SuggestpeopleComponent implements OnInit {
     }
   }
 
+  getProfile() {
+    this.pageservice.profile(this.storageService.getUser().id).subscribe({
+      next: res => {
+        console.log(res);
+
+        this.displayname=res.name;
+        this.idMyPage=res.id;
+      }, error: err => {
+        console.log(err);
+      }
+    })
+  }
+  
   getPage() {
     this.pageservice.getPageSuggest(this.storageService.getUser().id).subscribe({
       next: res => {

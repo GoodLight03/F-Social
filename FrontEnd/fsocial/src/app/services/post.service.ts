@@ -78,5 +78,8 @@ export class PostService {
     return this.http.get(POST_API + 'saved/search/' + id+'/'+key);
   }
 
+  getPosts(page:number,size:number): Observable<any> {
+    return this.http.get(POST_API + 'posts?page=' + page+'&size='+size);
+  }
 
 }
