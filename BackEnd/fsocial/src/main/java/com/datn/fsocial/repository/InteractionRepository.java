@@ -27,4 +27,7 @@ public interface InteractionRepository extends JpaRepository<Interaction, Long> 
   @Query("SELECT r FROM Interaction r WHERE r.acount.id = :accountId AND r.post.id = :postId")
   Optional<Interaction> findByAcountIdAndPostId(@Param("accountId") Long accountId,
       @Param("postId") Long postId);
+
+      @Query("SELECT COUNT(i) FROM Interaction i WHERE i.post.id = :postId AND i.type = 'SHARED'")
+  long countSharedByPostId(@Param("postId") Long postId);
 }

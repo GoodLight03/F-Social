@@ -163,4 +163,10 @@ public class TransactionController {
         Map<String, Object> report = transactionService.getReportAdmin();
         return ResponseEntity.ok(report);
     }
+
+    @GetMapping("/reportpage/{idP}")
+    public ResponseEntity<Map<String, Object>> getReportPage(@PathVariable("idP") Long idP) {
+        Map<String, Object> report = transactionService.getReportPage(idP);
+        return ResponseEntity.ok(report);
+    }
 }

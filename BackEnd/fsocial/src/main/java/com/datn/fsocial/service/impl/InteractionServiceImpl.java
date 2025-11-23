@@ -86,4 +86,9 @@ public class InteractionServiceImpl implements InteractionService {
 
         }
     }
+
+    @Override
+    public Long countInteraction(Long idPost) {
+        return interactionRepository.countSharedByPostId(idPost);
+    }
 }

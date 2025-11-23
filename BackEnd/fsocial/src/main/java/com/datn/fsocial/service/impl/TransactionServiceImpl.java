@@ -25,13 +25,20 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Collection;
+import com.datn.fsocial.entity.Comment;
 import com.datn.fsocial.entity.Notification;
+import com.datn.fsocial.entity.Page;
+import com.datn.fsocial.entity.Post;
 import com.datn.fsocial.entity.Transaction;
 import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.CollectionRepository;
+import com.datn.fsocial.repository.CommentRepository;
 import com.datn.fsocial.repository.FilesRepository;
+import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.PostRepository;
+import com.datn.fsocial.repository.ReactionRepository;
+import com.datn.fsocial.repository.ReplyRepository;
 import com.datn.fsocial.repository.TransactionRepository;
 import com.datn.fsocial.service.NotificationService;
 import com.datn.fsocial.service.TransactionService;
@@ -97,11 +104,23 @@ public class TransactionServiceImpl implements TransactionService {
     @Autowired
     private PostRepository postRepository;
 
-     @Autowired
+    @Autowired
+    private PageRepository pageRepository;
+
+    @Autowired
     private CollectionRepository collectionRepository;
 
+    @Autowired
+    private ReactionRepository reactionRepository;
+
+    @Autowired
+    private CommentRepository commentRepository;
+
+    @Autowired
+    private ReplyRepository replyRepository;
+
     @Override
-    public Transaction createTransaction(Long idFac,Transaction transition) {
+    public Transaction createTransaction(Long idFac, Transaction transition) {
         Collection collect = collectionRepository.findById(idFac)
                 .orElseThrow(() -> new RuntimeException("Bộ sưu tập không tồn tại! "));
 
@@ -114,7 +133,7 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    public Transaction updateTransaction(Long idAC,String status) {
+    public Transaction updateTransaction(Long idAC, String status) {
         Transaction transaction = transactionRepository.existsByCollect(idAC);
         transaction.setStatus(status);
         return transactionRepository.save(transaction);
@@ -292,7 +311,8 @@ public class TransactionServiceImpl implements TransactionService {
                                 "Giao dịch thành công từ hệ thống/Hệ thống đã thanh toán giao dịch tới bạn!");
                         notification.setType("GIAO_DICH");
 
-                        notificationService.tellingFuture(String.valueOf(transaction.getCollection().getFolder().getAcount().getId()),
+                        notificationService.tellingFuture(
+                                String.valueOf(transaction.getCollection().getFolder().getAcount().getId()),
                                 "Bạn có 1 giao dịch thành công");
 
                         transaction.setStatus("THÀNH CÔNG");
@@ -302,14 +322,16 @@ public class TransactionServiceImpl implements TransactionService {
                                 "Giao dịch thất bại/Bạn vui lòng kiếm tra thông tin ngân để được thanh toán trong đợt thanh toán tiếp theo!");
                         notification.setType("GIAO_DICH");
 
-                        notificationService.tellingFuture(String.valueOf(transaction.getCollection().getFolder().getAcount().getId()),
+                        notificationService.tellingFuture(
+                                String.valueOf(transaction.getCollection().getFolder().getAcount().getId()),
                                 "Bạn có 1 giao dịch thất bại");
 
                         transaction.setType("Chưa thống kê");
                     } else {
                         throw new BadRequestException("Trạng thái không hợp lệ ở dòng " + (i + 1));
                     }
-                    notificationService.addNotification(transaction.getCollection().getFolder().getAcount().getId(), notification);
+                    notificationService.addNotification(transaction.getCollection().getFolder().getAcount().getId(),
+                            notification);
 
                     transactionRepository.save(transaction);
                 }
@@ -348,7 +370,8 @@ public class TransactionServiceImpl implements TransactionService {
             row.createCell(0).setCellValue(object.getId());
             row.createCell(1).setCellValue(object.getCollection().getFolder().getAcount().getBankName());
             row.createCell(2).setCellValue(object.getCollection().getFolder().getAcount().getBankNumber());
-            row.createCell(3).setCellValue("THANH TOAN GIAO DICH TAI LIEU:" + object.getCollection().getFolder().getAcount().getUsername());
+            row.createCell(3).setCellValue(
+                    "THANH TOAN GIAO DICH TAI LIEU:" + object.getCollection().getFolder().getAcount().getUsername());
             row.createCell(4).setCellValue(object.getTotal());
             row.createCell(5).setCellValue(object.getStatus());
 
@@ -379,10 +402,7 @@ public class TransactionServiceImpl implements TransactionService {
         map.put("file", pendingFiles);
 
         // Post: loại CHO_DUYET và page.type = FORUM
-        long waitingPosts = postRepository.findAll().stream()
-                .filter(p -> "CHO_DUYET".equals(p.getType()))
-                .filter(p -> p.getPage().getId()==1)
-                .count();
+        long waitingPosts = postRepository.findPendingPostsByPage_NameAndStatus("CHO_DUYET", "FORUM").size();
         map.put("post", waitingPosts);
 
         // Money: tổng tất cả giao dịch
@@ -401,19 +421,72 @@ public class TransactionServiceImpl implements TransactionService {
         map.put("money", totalMoney);
         map.put("successMoney", successMoney);
 
-         List<Object[]> monthlyData = transactionRepository.getTotalByMonthAndYear();
-    List<Map<String, Object>> monthList = new ArrayList<>();
+        List<Object[]> monthlyData = transactionRepository.getTotalByMonthAndYear();
+        List<Map<String, Object>> monthList = new ArrayList<>();
 
-    for (Object[] row : monthlyData) {
-        Map<String, Object> obj = new HashMap<>();
-        obj.put("month", row[0]);
-        obj.put("year", row[1]);
-        obj.put("total", row[2]);
-        monthList.add(obj);
-    }
+        for (Object[] row : monthlyData) {
+            Map<String, Object> obj = new HashMap<>();
+            obj.put("month", row[0]);
+            obj.put("year", row[1]);
+            obj.put("total", row[2]);
+            monthList.add(obj);
+        }
 
-    map.put("monthlyRevenue", monthList);
+        map.put("monthlyRevenue", monthList);
 
         return map;
+    }
+
+    @Override
+    public Map<String, Object> getReportPage(Long idP) {
+        Page pg = pageRepository.findById(idP).get();
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("posts", postRepository.countPostByPageId(idP));
+        map.put("comment", commentRepository.countCommentByPageId(idP) + replyRepository.countReplyByPageId(idP));
+        map.put("love", reactionRepository.countByPageId(idP));
+        if (pg.getType().equals("GROUP")) {
+            map.put("mem", pageRepository.findProfilePagesByPageIdAndType(idP, "CHO_DUYET_NHOM").size());
+            map.put("post", postRepository.findByStatusAndPageOrderByCreateTimeDesc("CHO_DUYET", pg).size());
+        } else {
+            map.put("mem", pageRepository.findProfilePagesByPageIdAndType(idP, "THEO_DOI_PAGE").size());
+            map.put("post", postRepository.findPublicPosts(idP).size());
+        }
+
+        map.put("react", calculateInteractionRatePage(idP));
+        return map;
+    }
+
+    Double calculateInteractionRatePage(Long pageId) {
+
+        List<Post> posts = postRepository.findAll()
+                .stream()
+                .filter(p -> p.getPage() != null && p.getPage().getId() == pageId)
+                .toList();
+
+        long totalPosts = posts.size();
+        if (totalPosts == 0) {
+            return 0.0;
+        }
+
+        long postsWithInteraction = posts.stream()
+                .filter(p -> {
+                    long reactions = p.getReactions() != null ? p.getReactions().size() : 0;
+                    long comments = p.getComments() != null ? p.getComments().size() : 0;
+                    long replies = 0;
+                    if (p.getComments() != null) {
+                        for (Comment c : p.getComments()) {
+                            if (c.getReplies() != null) {
+                                replies += c.getReplies().size();
+                            }
+                        }
+                    }
+                    return (reactions + comments + replies) > 0;
+                })
+                .count();
+
+        double rate = ((double) postsWithInteraction / totalPosts) * 100;
+
+        return rate;
     }
 }

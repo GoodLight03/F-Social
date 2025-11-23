@@ -9,4 +9,5 @@ public interface InteractionService {
 
     void deleteInteraction(Long idAccout , Long idPost);
 
+    Long countInteraction(Long idPost);
 }

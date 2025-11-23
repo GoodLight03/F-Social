@@ -50,4 +50,8 @@ public class PostDTO {
     private List<Interaction> interactions;
     private List<CommentDTO> comments;
     private Reaction reaction;
+
+    private Long love;
+    private Long comment;
+    private Long shared;
 }

@@ -10,4 +10,6 @@ public interface ReactionService {
     Reaction getReaction(Long idAcc, Long idPost);
 
     void deleteReactionByPost(Long idPost);
+
+    Long countRection(Long idPost);
 }

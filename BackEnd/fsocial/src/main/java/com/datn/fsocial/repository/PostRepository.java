@@ -141,4 +141,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
       AND i.type = 'SHARED'
   """)
   Optional<Post> findSharedOriginalPost(@Param("idPost") Long idPost);
+
+    @Query("SELECT COUNT(p) FROM Post p WHERE p.page.id = :pageId")
+  long countPostByPageId(@Param("pageId") Long pageId);
 }

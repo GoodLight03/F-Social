@@ -26,4 +26,15 @@ public interface CommentRepository extends JpaRepository<Comment,Long>{
 
     @Query("SELECT c FROM Comment c WHERE c.post.id = :postId")
     List<Comment> findByPostIdCm(@Param("postId") Long postId);
+
+    @Query("SELECT COUNT(c) FROM Comment c WHERE c.post.id = :postId")
+    long countCommentByPostId(@Param("postId") Long postId);
+
+    @Query("SELECT c.id FROM Comment c WHERE c.post.id = :postId")
+    List<Long> findCommentIdsByPostId(@Param("postId") Long postId);
+    //////////////////////////////////////////////////////////////////////////////////// 
+    
+    // đếm tất cả các bình luận trong page
+    @Query("SELECT COUNT(c) FROM Comment c WHERE c.post.page.id = :pageId")
+    long countCommentByPageId(@Param("pageId") Long pageId);
 }

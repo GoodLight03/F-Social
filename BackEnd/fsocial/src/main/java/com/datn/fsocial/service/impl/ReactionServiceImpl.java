@@ -1,6 +1,7 @@
 package com.datn.fsocial.service.impl;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,5 +88,13 @@ public class ReactionServiceImpl implements ReactionService {
             reactionRepository.deleteByPostIdReaction(idPost);
         }
     }
+
+    @Override
+     public Long countRection(Long idPost) {
+        
+         long totalLikes = reactionRepository.countByPostId(idPost);
+         
+         return totalLikes;
+     }
 
 }

@@ -18,4 +18,6 @@ public interface CommentService {
     List<CommentDTO> getCommentByPost(Long idPost);
 
     Comment getCommentByid(Long id);
+
+    Long countCommnet(Long idPost);
 }

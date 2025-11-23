@@ -18,6 +18,7 @@ import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.CommentRepository;
 import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.PostRepository;
+import com.datn.fsocial.repository.ReplyRepository;
 import com.datn.fsocial.service.CommentService;
 import com.datn.fsocial.service.ReplyService;
 
@@ -42,6 +43,9 @@ public class CommentServiceImpl  implements CommentService {
     @Autowired
     private ReplyService replyService;
 
+    @Autowired
+    private ReplyRepository replyRepository;
+    
     @Override
     public Comment createComment(Comment create) {
         Account acc = acountRepository.findById(create.getAcount().getId())
@@ -128,6 +132,18 @@ public class CommentServiceImpl  implements CommentService {
             throw new BadRequestException("Comment không tồn tại");
         }
        commentRepository.deleteById(id);
+    }
+
+    @Override
+    public Long countCommnet(Long idPost) {
+        long totalComments = commentRepository.countCommentByPostId(idPost);
+        List<Long> commentIds = commentRepository.findCommentIdsByPostId(idPost);
+        long totalReply = 0;
+        if (!commentIds.isEmpty()) {
+            totalReply = replyRepository.countReplyByCommentIds(commentIds);
+        }
+
+        return totalComments + totalReply;
     }
     
 }

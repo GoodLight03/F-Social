@@ -475,6 +475,10 @@ public class PostServiceImpl implements PostService {
                     dto.setInteractions(post.getInteractions());
                     // dto.setComments(commentService.getCommentByPost(post.getId()));
                     dto.setPagein(post.getPage());
+
+                    dto.setLove(reactionService.countRection(post.getId()));
+                    dto.setComment(commentService.countCommnet(post.getId()));
+                    dto.setShared(interactionRepository.countSharedByPostId(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());

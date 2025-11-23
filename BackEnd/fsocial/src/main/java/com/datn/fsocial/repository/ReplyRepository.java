@@ -14,4 +14,12 @@ public interface ReplyRepository extends JpaRepository<Reply,Long>{
 
     @Query("SELECT r FROM Reply r WHERE r.comment.id = :idComment ORDER BY r.createTime DESC")
     List<Reply> findReplyByCommentIdAndPostIds(@Param("idComment") Long idComment);
+
+     // dùng cho việc đếm số trả lời bình luận dựa trên danh sách id bình luận đã gửi sang
+    @Query("SELECT COUNT(r) FROM Reply r WHERE r.comment.id IN :commentIds")
+    long countReplyByCommentIds(@Param("commentIds") List<Long> commentIds);
+
+    // đếm tất cả các bài đăng có trả lời bình luận theo page
+    @Query("SELECT COUNT(r) FROM Reply r WHERE r.comment.post.page.id = :pageId")
+    long countReplyByPageId(@Param("pageId") Long pageId);
 }

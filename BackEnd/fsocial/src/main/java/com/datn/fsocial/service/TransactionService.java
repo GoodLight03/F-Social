@@ -24,5 +24,7 @@ public interface TransactionService {
 
     void importTransactionsFromExcel(MultipartFile file) ;
 
-     Map<String, Object> getReportAdmin() ;
+    Map<String, Object> getReportAdmin() ;
+
+    Map<String, Object> getReportPage(Long idP) ;
 }
