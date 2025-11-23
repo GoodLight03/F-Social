@@ -1,4 +1,4 @@
-<div class="banner-area pages-create mb-5" *ngIf="registerFormF.type=='GROUP'">
+<div class="banner-area pages-create mb-5" *ngIf="registerFormF?.type=='GROUP'">
     <div class="head-area d-center justify-content-between">
         <h5>Theo dõi</h5>
         <!-- <div class="input-area py-2">
@@ -15,7 +15,7 @@
                 <div class="single-box graph-box text-start p-4">
                     <h6 class="head-color">Bài viết chờ duyệt</h6>
                     <div class="d-flex align-items-center">
-                        <h2 class="m-0">2</h2>
+                        <h2 class="m-0">{{reportData?.post}}</h2>
                         <div id="postContentOne"></div>
                     </div>
                 </div>
@@ -24,7 +24,7 @@
                 <div class="single-box graph-box second text-start p-4">
                     <h6 class="head-color">Thành viên chờ duyệt</h6>
                     <div class="d-flex align-items-center">
-                        <h2 class="m-0">6</h2>
+                        <h2 class="m-0">{{reportData?.mem}}</h2>
                         <div id="postContentTwo"></div>
                     </div>
                 </div>
@@ -33,7 +33,7 @@
                 <div class="single-box graph-box third text-start p-4">
                     <h6 class="head-color">Tỉ lệ tương tác</h6>
                     <div class="d-flex align-items-center">
-                        <h2 class="m-0">9%</h2>
+                        <h2 class="m-0">{{reportData?.react}}%</h2>
                         <div id="postContentThree"></div>
                     </div>
                 </div>
@@ -59,7 +59,7 @@
                         </div>
                     </div>
                     <div class="right-summary d-center">
-                        <h5 class="m-0">10</h5>
+                        <h5 class="m-0">{{reportData?.posts}}</h5>
                         <i class="material-symbols-outlined mat-icon fs-4"> north_west </i>
                     </div>
                 </div>
@@ -75,7 +75,7 @@
                         </div>
                     </div>
                     <div class="right-summary d-center">
-                        <h5 class="m-0">10</h5>
+                        <h5 class="m-0">{{reportData?.comment}}</h5>
                         <i class="material-symbols-outlined mat-icon fs-4"> north_west </i>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
                         </div>
                     </div>
                     <div class="right-summary d-center">
-                        <h5 class="m-0">10</h5>
+                        <h5 class="m-0">{{reportData?.love}}</h5>
                         <i class="material-symbols-outlined mat-icon fs-4"> north_west </i>
                     </div>
                 </div>
@@ -123,7 +123,7 @@
     </div>
 </div>
 
-<div class="col-xl-9 col-lg-8 cus-mar" *ngIf="registerFormF.type=='PAGE'">
+<div class="col-xl-9 col-lg-8 cus-mar" *ngIf="registerFormF?.type=='PAGE'">
     <div class="row">
         <div class="col-xl-6">
             <div class="single-box p-5">
@@ -139,12 +139,12 @@
                                 </div>
                                 <div class="text-area text-start">
                                     <h6 class="m-0 mb-1">Người theo dõi</h6>
-                                    <span class="mdtxt">0 content</span>
+                                    <span class="mdtxt">{{reportData?.mem}} Người</span>
                                 </div>
                             </div>
                         </div>
                         <div class="right-side d-center">
-                            <h5 class="m-0">0</h5>
+                            <h5 class="m-0">{{reportData?.mem}}</h5>
                             <i class="material-symbols-outlined mat-icon fs-xxl"> chevron_right </i>
                         </div>
                     </div>
@@ -156,12 +156,12 @@
                                 </div>
                                 <div class="text-area text-start">
                                     <h6 class="m-0 mb-1">Bài viết công khai</h6>
-                                    <span class="mdtxt">0 content</span>
+                                    <span class="mdtxt">{{reportData?.post}} Bài</span>
                                 </div>
                             </div>
                         </div>
                         <div class="right-side d-center">
-                            <h5 class="m-0">0</h5>
+                            <h5 class="m-0">{{reportData?.post}}</h5>
                             <i class="material-symbols-outlined mat-icon fs-xxl"> chevron_right </i>
                         </div>
                     </div>
@@ -173,12 +173,12 @@
                                 </div>
                                 <div class="text-area text-start">
                                     <h6 class="m-0 mb-1">Tỉ lệ tương tác</h6>
-                                    <span class="mdtxt">0 content</span>
+                                    <span class="mdtxt">{{reportData?.react}} %</span>
                                 </div>
                             </div>
                         </div>
                         <div class="right-side d-center">
-                            <h5 class="m-0">0</h5>
+                            <h5 class="m-0">{{reportData?.react}} %</h5>
                             <i class="material-symbols-outlined mat-icon fs-xxl"> chevron_right </i>
                         </div>
                     </div>
@@ -220,7 +220,7 @@
                         </div>
                     </div>
                     <div class="right-summary d-center">
-                        <h5 class="m-0">10</h5>
+                        <h5 class="m-0">{{reportData?.posts}}</h5>
                         <i class="material-symbols-outlined mat-icon fs-4"> north_west </i>
                     </div>
                 </div>
@@ -236,7 +236,7 @@
                         </div>
                     </div>
                     <div class="right-summary d-center">
-                        <h5 class="m-0">10</h5>
+                        <h5 class="m-0">{{reportData?.comment}}</h5>
                         <i class="material-symbols-outlined mat-icon fs-4"> north_west </i>
                     </div>
                 </div>
@@ -252,7 +252,7 @@
                         </div>
                     </div>
                     <div class="right-summary d-center">
-                        <h5 class="m-0">10</h5>
+                        <h5 class="m-0">{{reportData?.love}}</h5>
                         <i class="material-symbols-outlined mat-icon fs-4"> north_west </i>
                     </div>
                 </div>

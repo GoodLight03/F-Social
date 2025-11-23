@@ -46,6 +46,10 @@ export class TransactionService {
     report(): Observable<any> {
         return this.http.get(TRANSACTION_API + "report", httpOptions);
     }
+
+    reportPage(id:Number): Observable<any> {
+        return this.http.get(TRANSACTION_API + "reportpage/"+id, httpOptions);
+    }
 }
 
 

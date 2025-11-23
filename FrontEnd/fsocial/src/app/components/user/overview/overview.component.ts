@@ -9,6 +9,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RelationshipService } from '../../../services/relationship.service';
 import { NotificationCallApiService } from '../../../services/notificationcallapi.service';
 import { Chart } from 'chart.js';
+import { TransactionService } from '../../../services/transaction.service';
 
 
 @Component({
@@ -27,6 +28,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
     , private pageservice: PageService
     , private router: Router,
     private route: ActivatedRoute,
+    private transactionService: TransactionService,
     private relationshipService: RelationshipService,
     private notificationCallApiService: NotificationCallApiService
   ) {
@@ -44,6 +46,17 @@ export class OverviewComponent implements OnInit, OnDestroy {
     this.getPageById();
 
     //this.loadCharts();
+    this.getReportData();
+  }
+
+  reportData: any;
+  getReportData() {
+    this.transactionService.reportPage(this.id).subscribe({
+      next: (res) => {
+        this.reportData = res;
+      },
+      error: (err) => console.error('Lỗi lấy dữ liệu báo cáo:', err)
+    });
   }
 
   registerFormF: any
@@ -57,8 +70,8 @@ export class OverviewComponent implements OnInit, OnDestroy {
 
         this.registerFormF = res;
 
-         this.loadCharts();
-         
+        this.loadCharts();
+
       }, error: err => {
         console.log(err);
       }
@@ -66,7 +79,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
   }
 
   onDaysChange(event: any, type: 'member' | 'post') {
-    console.log('Hello'+event.target.value) ;
+    console.log('Hello' + event.target.value);
     this.days = +event.target.value;
     if (type === 'member') this.loadMemberChart();
     else this.loadPostChart();
@@ -98,32 +111,32 @@ export class OverviewComponent implements OnInit, OnDestroy {
 
   renderChart(elementId: string, label: string, labels: string[], data: number[]) {
     const canvas = document.getElementById(elementId) as HTMLCanvasElement;
-  if (!canvas) return;
+    if (!canvas) return;
 
-  if (this.memberRequestChart) this.memberRequestChart.destroy();
+    if (this.memberRequestChart) this.memberRequestChart.destroy();
 
-  this.memberRequestChart = new Chart(canvas, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        {
-          label,
-          data,
-          backgroundColor: 'rgba(54, 162, 235, 0.7)',
-          borderRadius: 6,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false, // vẫn để false để fit height từ CSS
-      scales: {
-        x: { grid: { display: false } },
-        y: { beginAtZero: true },
+    this.memberRequestChart = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label,
+            data,
+            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+            borderRadius: 6,
+          },
+        ],
       },
-    },
-  });
+      options: {
+        responsive: true,
+        maintainAspectRatio: false, // vẫn để false để fit height từ CSS
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true },
+        },
+      },
+    });
   }
 
   ngOnDestroy() {
