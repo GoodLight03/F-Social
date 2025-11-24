@@ -37,12 +37,12 @@
                             placeholder="Bạn đang nghĩ gì?"></textarea>
                     </div>
                     <div class="file-upload" *ngIf="!sharedItem">
-                        <label>Upload attachment</label>
+                        <label>Ảnh</label>
                         <label class="file mt-1" *ngIf="!previewUrl">
                             <input type="file" (change)="onFileSelected($event)" accept="image/*">
                             <span class="file-custom pt-8 pb-8 d-grid text-center">
                                 <i class="material-symbols-outlined mat-icon"> perm_media </i>
-                                <span>Drag here or click to upload photo.</span>
+                                <span>Kéo vào đây hoặc nhấp để tải ảnh lên.</span>
                             </span>
                         </label>
                         <div *ngIf="previewUrl" class="preview mt-2 text-center">
@@ -125,7 +125,7 @@
 </p-dialog>
 
 <div class="row sidebar-toggler">
-    <div class="col-xxl-3 col-xl-3 col-lg-4 col-6 cus-z2">
+    <div class="col-xxl-4 col-xl-3 col-lg-4 col-6 cus-z2">
         <div class="d-inline-block d-lg-none">
             <button class="button profile-active mb-4 mb-lg-0 d-flex align-items-center gap-2">
                 <i class="material-symbols-outlined mat-icon"> tune </i>
@@ -191,7 +191,7 @@
             </div>
         </div>
     </div>
-    <div class="col-xxl-6 col-xl-5 col-lg-8 mt-0 mt-lg-10 mt-xl-0 d-flex flex-column gap-7 cus-z">
+    <div class="col-xxl-8 col-xl-5 col-lg-8 mt-0 mt-lg-10 mt-xl-0 d-flex flex-column gap-7 cus-z">
         <div class="share-post d-flex gap-3 gap-sm-5 p-3 p-sm-5"
             *ngIf="myself || (relationship=='BAN_BE'&&remge=='PUBLIC')">
             <div class="profile-box">
@@ -280,8 +280,9 @@
                     </div>
                     <div class="shared-content border rounded-3 p-3" *ngIf="item.pageShared!=null">
                         <div class="d-flex align-items-center gap-2 mb-2">
-                            <img class="avatar-img max-un" [src]="item.pageShared.avatar ? 'data:image/jpg;base64,' + item.pageShared.avatar : 'assets/images/avatar-1.png'" alt="avatar"
-                                class="rounded-circle" width="40" height="40">
+                            <img class="avatar-img max-un"
+                                [src]="item.pageShared.avatar ? 'data:image/jpg;base64,' + item.pageShared.avatar : 'assets/images/avatar-1.png'"
+                                alt="avatar" class="rounded-circle" width="40" height="40">
                             <div>
                                 <span class="mdtxt status">{{ item.pageShared?.name }}</span><br>
                                 <small class="text-muted">{{ getTimeAgo(item.postShared?.createTime) }}</small>
@@ -302,12 +303,12 @@
                             <li><img src="assets/images/avatar-2.png" alt="image"></li>
                             <li><img src="assets/images/avatar-3.png" alt="image"></li>
                             <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                            <li><span class="mdtxt d-center">8+</span></li>
+                            <li><span class="mdtxt d-center">{{item.love}}</span></li>
                         </ul>
                     </div>
                     <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
-                        <button class="mdtxt">4 Comments</button>
-                        <button class="mdtxt">1 Shares</button>
+                        <button class="mdtxt">{{item.comment}} Bình luận</button>
+                        <button class="mdtxt">{{item.shared}} Chia sẻ</button>
                     </div>
                 </div>
                 <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
@@ -332,7 +333,7 @@
 
         </div>
     </div>
-    <div class="col-xxl-3 col-xl-4 col-lg-4 col-6 mt-5 mt-xl-0">
+    <!-- <div class="col-xxl-3 col-xl-4 col-lg-4 col-6 mt-5 mt-xl-0">
         <div class="cus-overflow cus-scrollbar sidebar-head">
             <div class="d-flex justify-content-end">
                 <div class="d-block d-xl-none me-4">
@@ -366,10 +367,11 @@
                                 </div>
                             </div>
                         </div>
+
                     </div>
 
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 </div>

@@ -46,12 +46,12 @@
                             placeholder="Bạn đang nghĩ gì?"></textarea>
                     </div>
                     <div class="file-upload">
-                        <label>Upload attachment</label>
+                        <label>Ảnh</label>
                         <label class="file mt-1" *ngIf="!previewUrl">
                             <input type="file" (change)="onFileSelected($event)" accept="image/*">
                             <span class="file-custom pt-8 pb-8 d-grid text-center">
                                 <i class="material-symbols-outlined mat-icon"> perm_media </i>
-                                <span>Drag here or click to upload photo.</span>
+                                <span>Kéo vào đây hoặc nhấp để tải ảnh lên.</span>
                             </span>
                         </label>
                         <div *ngIf="previewUrl" class="preview mt-2 text-center">

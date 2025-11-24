@@ -122,6 +122,73 @@ export class LoginComponent implements OnDestroy, OnInit {
     }
   }
 
+  async redirectAfterLogin() {
+    await this.restoreMainAssetsAsync(); // load lại CSS/JS main trước!
+
+    if (this.roles[0] == "ROLE_FACULTY") {
+      this.router.navigate(['/']);
+    } else if (this.roles[0] == "ROLE_SCHOOL") {
+      this.router.navigate(['/school/report']);
+    } else {
+      this.router.navigate(['/']);
+    }
+
+  }
+
+  private restoreMainAssetsAsync(): Promise<void> {
+    return new Promise(resolve => {
+      let loaded = 0;
+
+      const styles = [
+        'assets/css/style.css'
+      ];
+
+      const scripts = [
+        'assets/js/plugins/jquery.min.js',
+        'assets/js/bootstrap.bundle.min.js',
+        'assets/js/plugins/slick.js',
+        'assets/js/plugins/jquery.nice-select.min.js',
+        'assets/js/plugins/plyr.js',
+        'assets/js/plugins/apexcharts.js',
+        'assets/js/plugins/wow.min.js',
+        'assets/js/plugins/plugin.js',
+        'assets/js/main.js'
+      ];
+
+      const total = styles.length + scripts.length;
+
+      const done = () => {
+        loaded++;
+        if (loaded >= total) resolve();
+      };
+
+      // CSS
+      styles.forEach(href => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+
+        link.onload = done;
+        link.onerror = done; // quan trọng để tránh đứng
+
+        document.head.appendChild(link);
+      });
+
+      // JS
+      scripts.forEach(src => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.defer = true;
+
+        script.onload = done;
+        script.onerror = done; // cũng rất quan trọng
+
+        document.body.appendChild(script);
+      });
+    });
+  }
+
+
   private removeMainAssets() {
     const mainCss = Array.from(document.querySelectorAll<HTMLLinkElement>(
       'link[href^="assets/css"], link[href^="assets/images/fav"]'
@@ -187,10 +254,10 @@ export class LoginComponent implements OnDestroy, OnInit {
 
     // Gọi check trước
     this.authService.check(this.model).subscribe({
-      next:res=> {
-          this.validateUser(loginForm);
+      next: res => {
+        this.validateUser(loginForm);
       },
-      error:err => {
+      error: err => {
         this.notificationService.error(err.error.message || 'Tài khoản không hợp lệ!');
       }
     });
@@ -254,14 +321,11 @@ export class LoginComponent implements OnDestroy, OnInit {
           this.getPage();
           this.acountService.updatejoin(this.model.username, false).subscribe({
             next: (res) => {
+
               this.notificationService.success('Đăng nhập thành công!');
-              if (this.roles[0] == "ROLE_FACULTY") {
-                this.router.navigate(['/']);
-              } else if (this.roles[0] == "ROLE_SCHOOL") {
-                this.router.navigate(['/school/report']);
-              } else {
-                this.router.navigate(['/']);
-              }
+              this.redirectAfterLogin();
+              
+
             },
             error: (err) => {
               this.notificationService.error('"Đăng nhập thất bại!');
@@ -279,7 +343,7 @@ export class LoginComponent implements OnDestroy, OnInit {
 
       },
       error => {
-       console.log(error);
+        console.log(error);
         console.error(error.message);
         const msg = error.error?.error || 'Đăng nhập thất bại!';
         //this.notificationService.error("Sai tài khoản hoặc mật khẩu!");

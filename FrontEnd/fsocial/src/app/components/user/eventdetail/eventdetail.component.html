@@ -37,12 +37,12 @@
                             placeholder="Bạn đang nghĩ gì?"></textarea>
                     </div>
                     <div class="file-upload" *ngIf="!sharedItem">
-                        <label>Upload attachment</label>
+                        <label>Ảnh</label>
                         <label class="file mt-1" *ngIf="!previewUrl">
                             <input type="file" (change)="onFileSelected($event)" accept="image/*">
                             <span class="file-custom pt-8 pb-8 d-grid text-center">
                                 <i class="material-symbols-outlined mat-icon"> perm_media </i>
-                                <span>Drag here or click to upload photo.</span>
+                                <span>Kéo vào đây hoặc nhấp để tải ảnh lên.</span>
                             </span>
                         </label>
                         <div *ngIf="previewUrl" class="preview mt-2 text-center">
@@ -334,12 +334,12 @@
                                 <li><img src="assets/images/avatar-2.png" alt="image"></li>
                                 <li><img src="assets/images/avatar-3.png" alt="image"></li>
                                 <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                                <li><span class="mdtxt d-center">8+</span></li>
+                                <li><span class="mdtxt d-center">{{item.love}}</span></li>
                             </ul>
                         </div>
                         <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
-                            <button class="mdtxt">4 Comments</button>
-                            <button class="mdtxt">1 Shares</button>
+                            <button class="mdtxt">{{item.comment}} Bình luận</button>
+                            <button class="mdtxt">{{item.shared}} Chia sẻ</button>
                         </div>
                     </div>
                     <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">

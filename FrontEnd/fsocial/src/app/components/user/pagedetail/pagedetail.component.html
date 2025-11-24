@@ -37,12 +37,12 @@
                             placeholder="Bạn đang nghĩ gì?"></textarea>
                     </div>
                     <div class="file-upload" *ngIf="!sharedItem">
-                        <label>Upload attachment</label>
+                        <label>Ảnh</label>
                         <label class="file mt-1" *ngIf="!previewUrl">
                             <input type="file" (change)="onFileSelected($event)" accept="image/*">
                             <span class="file-custom pt-8 pb-8 d-grid text-center">
                                 <i class="material-symbols-outlined mat-icon"> perm_media </i>
-                                <span>Drag here or click to upload photo.</span>
+                                <span>Kéo vào đây hoặc nhấp để tải ảnh lên.</span>
                             </span>
                         </label>
                         <div *ngIf="previewUrl" class="preview mt-2 text-center">
@@ -305,12 +305,12 @@
                                     <li><img src="assets/images/avatar-2.png" alt="image"></li>
                                     <li><img src="assets/images/avatar-3.png" alt="image"></li>
                                     <li><img src="assets/images/avatar-4.png" alt="image"></li>
-                                    <li><span class="mdtxt d-center">8+</span></li>
+                                    <li><span class="mdtxt d-center">{{item.love}}</span></li>
                                 </ul>
                             </div>
                             <div class="react-list d-flex flex-wrap gap-6 align-items-center text-center">
-                                <button class="mdtxt">4 Comments</button>
-                                <button class="mdtxt">1 Shares</button>
+                                <button class="mdtxt">{{item.comment}} Bình luận</button>
+                                <button class="mdtxt">{{item.shared}} Chia sẻ</button>
                             </div>
                         </div>
                         <div class="like-comment-share py-5 d-center flex-wrap gap-3 gap-md-0 justify-content-between">
@@ -386,17 +386,17 @@
                                 </h6>
                             </div>
                             <ul class="d-grid gap-2 mt-5">
-                                <li class="d-flex align-items-center gap-2" *ngIf="page.email">
+                                <li class="d-flex align-items-center gap-2" *ngIf="page?.email">
                                     <i class="material-symbols-outlined mat-icon"> flag </i>
                                     <span class="mdtxt link"><a href="https://pixner.net/cdn-cgi/l/email-protection"
                                             class="__cf_email__"
                                             data-cfemail="65110016112508040c094b060a08">{{page.email}}</a></span>
                                 </li>
-                                <li class="d-flex align-items-center gap-2" *ngIf="page.website">
+                                <li class="d-flex align-items-center gap-2" *ngIf="page?.website">
                                     <i class="material-symbols-outlined mat-icon"> language </i>
                                     <span class="mdtxt link">{{page.website}}</span>
                                 </li>
-                                <li class="d-flex align-items-center gap-2" *ngIf="page.phone">
+                                <li class="d-flex align-items-center gap-2" *ngIf="page?.phone">
                                     <i class="material-symbols-outlined mat-icon"> call </i>
                                     <span class="mdtxt">{{page.phone}}</span>
                                 </li>
@@ -404,19 +404,19 @@
                                     <i class="material-symbols-outlined mat-icon"> pin_drop </i>
                                     <span class="mdtxt">Viet Nam</span>
                                 </li>
-                                <li class="d-flex align-items-center gap-2" *ngIf="page.address">
+                                <li class="d-flex align-items-center gap-2" *ngIf="page?.address">
                                     <i class="material-symbols-outlined mat-icon"> house </i>
                                     <span class="mdtxt">{{page.address}}</span>
                                 </li>
                             </ul>
                         </div>
-                        <div class="sidebar-area p-5" *ngIf="page.description">
+                        <div class="sidebar-area p-5" *ngIf="page?.description">
                             <div class="mb-3">
                                 <h6 class="d-inline-flex">
                                     Tiểu sử
                                 </h6>
                             </div>
-                            <p class="mdtxt descript">{{page.description}}</p>
+                            <p class="mdtxt descript">{{page?.description}}</p>
                             <ul class="d-grid gap-2 mt-5">
                                 <li class="d-flex align-items-center gap-2">
                                     <i class="material-symbols-outlined mat-icon"> schedule </i>
@@ -454,5 +454,27 @@
                     </div>
                 </div>
             </div>
+
+
         </div>
-        <!-- </div> -->
+    </div>
+
+    <div class="tab-pane fade" id="about-tab-pane" role="tabpanel" aria-labelledby="about-tab" tabindex="0">
+        <div class="row">
+            <!-- <div class="col-xxl-8"> -->
+            <div class="single-box p-5">
+                <div class="row cus-mar">
+                    <ng-container *ngFor="let item of posts">
+                    <div class="col-md-4 col-6" *ngIf="item.img">
+                        <div class="single-box">
+                            <img class="w-100" [src]="'data:image/jpg;base64,' + item.img" alt="image" width="203"
+                                height="147">
+                        </div>
+                    </div>
+                </ng-container>
+                </div>
+                <!-- </div> -->
+            </div>
+        </div>
+    </div>
+</div>
