@@ -70,6 +70,21 @@ public class AcountServiceImpl implements AcountService {
     }
 
     @Override
+    public Account createuserV(Account user) {
+        Optional<Account> account = getUserByUsername(user.getUsername());
+        if (account.isPresent()) {
+            log.info("Tài khoản đã tồn tại: " + user.getUsername());
+            throw new BadRequestException("Tài khoản đã tồn tại.");
+        }
+        user.setJoindate(new java.util.Date());
+        user.setEnabled(true);
+        user.setPassword(encoder.encode("123456"));
+        Account acount = acountRepository.save(user);
+        log.info(acount.toString() + "Ok");
+        return acount;
+    }
+
+    @Override
     public List<Account> searchByKeyword(String key) {
         return acountRepository.searchByKeyword(key);
     }

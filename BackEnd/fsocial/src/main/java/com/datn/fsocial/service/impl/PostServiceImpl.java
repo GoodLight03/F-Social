@@ -41,8 +41,6 @@ import com.datn.fsocial.service.RelationshipService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
-
-
 @Service
 @Slf4j
 public class PostServiceImpl implements PostService {
@@ -265,7 +263,7 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public org.springframework.data.domain.Page<Post> getAll(int page,int size) {
+    public org.springframework.data.domain.Page<Post> getAll(int page, int size) {
         return postRepository.findAll(PageRequest.of(page, size, Sort.by("createTime").descending()));
     }
 
@@ -408,6 +406,10 @@ public class PostServiceImpl implements PostService {
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
                     // dto.setComments(commentService.getCommentByPost(post.getId()));
+
+                    dto.setLove(reactionService.countRection(post.getId()));
+                    dto.setComment(commentService.countCommnet(post.getId()));
+                    dto.setShared(interactionRepository.countSharedByPostId(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -416,10 +418,9 @@ public class PostServiceImpl implements PostService {
     @Override
     public List<PostDTO> getPostsToFeed(Long acountId) {
         // Lấy danh sách page bạn bè hai chiều
-        List<Long> relatedPageIds =
-        relationRepository.findMutualFriendPageIdsV(acountId);
+        List<Long> relatedPageIds = relationRepository.findMutualFriendPageIdsV(acountId);
 
-        //List<Long> relatedPageIds = new ArrayList();
+        // List<Long> relatedPageIds = new ArrayList();
         List<Page> page = pageRepository.getPagesByAccountAndTypeVerPeople(acountId, "BAN_BE");
         for (Page page2 : page) {
             relatedPageIds.add(page2.getId());
@@ -437,7 +438,6 @@ public class PostServiceImpl implements PostService {
         for (Page page2 : myProfilePage) {
             relatedPageIds.add(page2.getId());
         }
-        
 
         // Lấy bài viết từ các page liên quan
         List<Post> posts = postRepository.findFeedPosts(relatedPageIds, List.of("PUBLIC", "FRIEND"));
@@ -527,6 +527,10 @@ public class PostServiceImpl implements PostService {
         postDTO.setInteractions(post.getInteractions());
         postDTO.setPagein(post.getPage());
         postDTO.setComments(commentService.getCommentByPost(post.getId()));
+
+        postDTO.setLove(reactionService.countRection(post.getId()));
+        postDTO.setComment(commentService.countCommnet(post.getId()));
+        postDTO.setShared(interactionRepository.countSharedByPostId(post.getId()));
         return postDTO;
     }
 
@@ -541,6 +545,10 @@ public class PostServiceImpl implements PostService {
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
                     // dto.setComments(commentService.getCommentByPost(post.getId()));
+
+                    dto.setLove(reactionService.countRection(post.getId()));
+                    dto.setComment(commentService.countCommnet(post.getId()));
+                    dto.setShared(interactionRepository.countSharedByPostId(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -564,6 +572,10 @@ public class PostServiceImpl implements PostService {
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
                     // dto.setComments(commentService.getCommentByPost(post.getId()));
+
+                    dto.setLove(reactionService.countRection(post.getId()));
+                    dto.setComment(commentService.countCommnet(post.getId()));
+                    dto.setShared(interactionRepository.countSharedByPostId(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());
@@ -583,6 +595,10 @@ public class PostServiceImpl implements PostService {
                     dto.setPage(pageRepository.findMyProfile(post.getAcount().getId()));
                     dto.setInteractions(post.getInteractions());
                     // dto.setComments(commentService.getCommentByPost(post.getId()));
+
+                    dto.setLove(reactionService.countRection(post.getId()));
+                    dto.setComment(commentService.countCommnet(post.getId()));
+                    dto.setShared(interactionRepository.countSharedByPostId(post.getId()));
                     return dto;
                 })
                 .collect(Collectors.toList());

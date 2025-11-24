@@ -35,6 +35,7 @@ import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.CollectionRepository;
 import com.datn.fsocial.repository.CommentRepository;
 import com.datn.fsocial.repository.FilesRepository;
+import com.datn.fsocial.repository.InteractionRepository;
 import com.datn.fsocial.repository.PageRepository;
 import com.datn.fsocial.repository.PostRepository;
 import com.datn.fsocial.repository.ReactionRepository;
@@ -118,6 +119,11 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Autowired
     private ReplyRepository replyRepository;
+
+    @Autowired
+    private AcountRepository accountRepository;
+    @Autowired
+    private InteractionRepository interactionRepository;
 
     @Override
     public Transaction createTransaction(Long idFac, Transaction transition) {
@@ -405,6 +411,8 @@ public class TransactionServiceImpl implements TransactionService {
         long waitingPosts = postRepository.findPendingPostsByPage_NameAndStatus("CHO_DUYET", "FORUM").size();
         map.put("post", waitingPosts);
 
+        map.put("react",getGlobalStatistic());
+
         // Money: tổng tất cả giao dịch
         List<Transaction> transactions = transactionRepository.findAll();
 
@@ -488,5 +496,25 @@ public class TransactionServiceImpl implements TransactionService {
         double rate = ((double) postsWithInteraction / totalPosts) * 100;
 
         return rate;
+    }
+
+    public Double getGlobalStatistic() {
+        long totalAccounts = accountRepository.findAll().size();
+        long totalPosts = postRepository.findAll().size();
+        long totalReactions = reactionRepository.findAll().size();
+        long totalComments = commentRepository.findAll().size();
+        long totalReplies = replyRepository.findAll().size();
+        long totalInteractions = interactionRepository.findAll().size();
+
+        double interactionRateGlobal = 0;
+
+        if (totalAccounts > 0 && totalPosts > 0) {
+            long totalInteractionAll = totalReactions + totalComments + totalReplies + totalInteractions;
+
+            interactionRateGlobal = (double) totalInteractionAll / (totalAccounts * totalPosts) * 100;
+        }
+
+        return interactionRateGlobal;
+
     }
 }

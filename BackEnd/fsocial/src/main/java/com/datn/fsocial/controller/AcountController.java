@@ -38,7 +38,7 @@ public class AcountController {
         account.setUsername(username);
         account.setAddress(address);
         account.setRole(role);
-        acountService.createuser(account);
+        acountService.createuserV(account);
 
         return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
     }

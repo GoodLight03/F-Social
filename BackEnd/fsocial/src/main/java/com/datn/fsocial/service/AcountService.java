@@ -20,6 +20,8 @@ public interface AcountService {
 
     Account createuser(Account user);
 
+    Account createuserV(Account user);
+
     List<Account> searchByKeyword(String key);
 
     Optional<Account> resetpass(String username);
