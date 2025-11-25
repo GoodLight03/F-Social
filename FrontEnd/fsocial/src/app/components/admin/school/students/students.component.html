@@ -44,7 +44,7 @@
         </div>
 
         <div class="p-field">
-            <label for="birth">Ngày sinh (yyyy-MM-dd): </label>
+            <label for="birth">Ngày sinh: </label>
             <input type="date" pInputText class="w-full mt-2" [(ngModel)]="registerForm.birth" name="birth" required
                 (ngModelChange)="validateBirth($event)">
             <div *ngIf="birthError" class="error-box">
@@ -174,7 +174,7 @@
                                             <img class="avatar-img max-un" src="assets/images/avatar-4.png"
                                                 alt="avatar">
                                         </div>
-                                        <a href="public-profile-post.html" class="text-area">
+                                        <a href="javascript:void(0)" class="text-area">
                                             <p class="m-0">{{category.id}}</p>
                                         </a>
                                     </div>

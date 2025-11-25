@@ -5,3 +5,14 @@ button.d-center.active-like {
 button.d-center.active-like .mat-icon {
   color: #e91e63;
 }
+
+.error-box {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: 1px solid #f44336;
+  border-radius: 6px;
+  background-color: #ffebee; /* nền đỏ nhạt */
+  color: #d32f2f;            /* chữ đỏ đậm */
+  font-size: 13px;
+  font-weight: 500;
+}

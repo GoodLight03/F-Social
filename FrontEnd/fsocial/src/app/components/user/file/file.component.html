@@ -305,7 +305,7 @@
               'bg-warning text-dark': category.status === 'PENDING',
               'bg-danger text-light': category.status === 'REJECT'
             }">
-                                        {{ category.status }}
+                                        {{ getStatusLabel(category.status) }}
                                     </span>
                                 </td>
 

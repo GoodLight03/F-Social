@@ -87,9 +87,10 @@
                         </select>
                     </div>
                     <div class="btn-area d-flex justify-content-end gap-2">
+                        
+                        <button class="cmn-btn" (click)="createPost()">Đăng</button>
                         <button type="button" class="cmn-btn alt" aria-label="Close"
-                            (click)="closeForm()">Cancel</button>
-                        <button class="cmn-btn" (click)="createPost()">Post</button>
+                            (click)="closeForm()">Hủy</button>
                     </div>
                 </div>
             </div>
@@ -119,7 +120,7 @@
 <div class="single-box filter-single-box text-start p-5 p-md-3 d-grid d-xl-flex align-items-center gap-4"
     *ngFor="let item of posts ">
     <div class="avatar-area">
-        <a href="#"><img style="width: 180px; height: 187px;"
+        <a href="javascript:void(0)"><img style="width: 180px; height: 187px;"
                 [src]="item.img ? 'data:image/jpg;base64,' + item.img : 'assets/images/save-post-avatar-1.png'"
                 class="max-un" alt="icon"></a>
     </div>
@@ -127,7 +128,7 @@
         <h5><a [routerLink]="['/postdetail', item.id]">{{item.title}}</a></h5>
         <div class="inside-profile pt-3 pb-4">
             <div class="avatar-area d-flex align-items-center gap-3">
-                <a href="#"><img [src]="item.page.avatar ? 'data:image/jpg;base64,' + item.page.avatar : 'assets/images/avatar-1.png'" style="width: 48px;height: 48px;" class="max-un" alt="icon"></a>
+                <a href="javascript:void(0)"><img [src]="item.page.avatar ? 'data:image/jpg;base64,' + item.page.avatar : 'assets/images/avatar-1.png'" style="width: 48px;height: 48px;" class="max-un" alt="icon"></a>
                 <p class="mdtxt">{{item.content.length > 100 ? (item.content | slice:0:100) + '...' : item.content}}</p>
             </div>
         </div>
@@ -139,7 +140,7 @@
                 <i class="material-symbols-outlined mat-icon fs-xl"> google_plus_reshare </i>
                 Share
             </a> -->
-            <div class="group-btn cus-dropdown d-flex dropend">
+            <!-- <div class="group-btn cus-dropdown d-flex dropend">
                 <button type="button" class="dropdown-btn d-center px-2" data-bs-toggle="dropdown"
                     aria-expanded="false">
                     <i class="material-symbols-outlined fs-xxl m-0"> more_horiz </i>
@@ -158,7 +159,7 @@
                         </a>
                     </li>
                 </ul>
-            </div>
+            </div> -->
         </div>
     </div>
 </div>

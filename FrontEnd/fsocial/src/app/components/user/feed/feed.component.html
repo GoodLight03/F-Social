@@ -83,10 +83,11 @@
                         </select> -->
                     </div>
                     <div class="btn-area d-flex justify-content-end gap-2">
-                        <button type="button" class="cmn-btn alt" aria-label="Close"
-                            (click)="closeForm()">Cancel</button>
+                        
                         <button class="cmn-btn" (click)="createPost()" *ngIf="!onUpdate">Đăng</button>
                         <button class="cmn-btn" (click)="updatePost()" *ngIf="onUpdate">Sửa</button>
+                        <button type="button" class="cmn-btn alt" aria-label="Close"
+                            (click)="closeForm()">Hủy</button>
                     </div>
                 </div>
             </div>
@@ -114,7 +115,7 @@
                 onmouseover="this.style.backgroundColor='#1e88e5'" onmouseout="this.style.backgroundColor='#42a5f5'">Tạo
                 mới</button>
             <!-- <button type="submit" pButton  *ngIf="onUpdate">Cập nhật</button> -->
-            <button [disabled]="f.invalid" pButton type="button" class="p-button-danger ml-3"
+            <button pButton type="button" class="p-button-danger ml-3"
                 (click)="displayFormX=false"
                 style="background-color: #ef5350; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; margin-left: 12px;"
                 onmouseover="this.style.backgroundColor='#e53935'"

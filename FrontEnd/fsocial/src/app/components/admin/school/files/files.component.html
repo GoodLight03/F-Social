@@ -60,7 +60,7 @@
                                                 [src]="category.img ? 'data:image/jpg;base64,' + category.img : getDefaultImage(category.file)"
                                                 alt="avatar">
                                         </div>
-                                        <a href="public-profile-post.html" class="text-area"
+                                        <a href="javascript:void(0)" class="text-area"
                                             style="white-space: nowrap;">
                                             <p class="m-0">{{category.name}}</p>
                                         </a>
@@ -78,28 +78,33 @@
               'bg-warning text-dark': category.status === 'PENDING',
               'bg-danger text-light': category.status === 'REJECT'
             }">
-                                        {{ category.status }}
+                                        {{ getStatusLabel(category.status) }}
                                     </span>
                                 </td>
 
                                 <td>
-                                    <div class="btn-area d-flex justify-content-end gap-3"
-                                        *ngIf="category.status=='PENDING'">
-                                        <button class="cmn-btn"
+                                    <div class="btn-area d-flex justify-content-end gap-3">
+                                        <button class="cmn-btn" *ngIf="category.status=='PENDING'"
                                             (click)="confirmUpdate(category, 'APPROVAL')">Duyệt</button>
-                                        <button class="cmn-btn alt" (click)="confirmUpdate(category, 'REJECT')">Từ
+                                        <button class="cmn-btn alt" *ngIf="category.status=='PENDING'" (click)="confirmUpdate(category, 'REJECT')">Từ
                                             chối</button>
-                                        <button class="d-center cmn-btn alt px-2" (click)="deleteFac(category)">
+                                        <button class="d-center cmn-btn alt px-2" *ngIf="category.status=='PENDING'" (click)="deleteFac(category)">
                                             <i class="material-symbols-outlined"> delete </i>
                                         </button>
+
+                                        <button *ngIf="category.file" class="btn btn-info btn-sm"
+                                            (click)="viewFileFromStoredString(category.file)">
+                                            📖
+                                        </button>
+
                                     </div>
 
-                                    <div *ngIf="category.file" class="mt-2 text-end">
+                                    <!-- <div *ngIf="category.file" class="mt-2 text-end">
                                         <button class="btn btn-info btn-sm"
                                             (click)="viewFileFromStoredString(category.file)">
-                                            📖 Đọc File
+                                            📖
                                         </button>
-                                    </div>
+                                    </div> -->
                                 </td>
                             </tr>
                         </ng-template>

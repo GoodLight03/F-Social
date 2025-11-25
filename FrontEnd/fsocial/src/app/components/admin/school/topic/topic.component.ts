@@ -166,7 +166,7 @@ export class TopicComponent implements OnInit {
   deleteConfim(category: any) {
     this.dialogService.openDialog({
       title: 'Xác nhận',
-      message: `Bạn có chắc muốn xóa chủ đề<b> ${category.name}</b>?`,
+      message: `Bạn có chắc muốn xóa chủ đề <b> ${category.name}</b>?`,
       data: category.id
     }).subscribe(result => {
       if (result) {

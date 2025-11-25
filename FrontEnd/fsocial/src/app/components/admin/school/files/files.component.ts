@@ -95,6 +95,14 @@ export class FilesComponent implements OnInit {
     })
   }
 
+  getStatusLabel(status: string): string {
+    switch (status) {
+      case 'APPROVAL': return 'DUYỆT';
+      case 'PENDING': return 'CHỜ';
+      case 'REJECT': return 'TỪ CHỐI';
+      default: return status;
+    }
+  }
 
 
   update(id: number, status: string): void {
@@ -178,53 +186,53 @@ export class FilesComponent implements OnInit {
   policyFileUrl: SafeResourceUrl | null = null;
   displayPolicy = false;
 
- viewFileFromStoredString(stored: string): void {
-  try {
-    if (!stored) {
-      alert('Không có dữ liệu file để hiển thị.');
-      return;
+  viewFileFromStoredString(stored: string): void {
+    try {
+      if (!stored) {
+        alert('Không có dữ liệu file để hiển thị.');
+        return;
+      }
+
+      const parts = stored.split('::', 3);
+      if (parts.length !== 3) {
+        alert('Dữ liệu file không hợp lệ.');
+        return;
+      }
+
+      const fileName = parts[0] || 'file.bin';
+      const mimeType = parts[1] || 'application/octet-stream';
+      const base64Data = parts[2];
+      const ext = fileName.split('.').pop()?.toLowerCase();
+
+      const byteCharacters = atob(base64Data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: mimeType });
+      const fileUrl = URL.createObjectURL(blob);
+
+      // PDF thì hiển thị trực tiếp
+      if (mimeType === 'application/pdf' || ext === 'pdf') {
+        this.policyFileUrl = this.sanitizer.bypassSecurityTrustResourceUrl(fileUrl);
+        this.displayPolicy = true;
+        return;
+      }
+
+      //Các định dạng khác: không thể xem inline → tải về
+      const link = document.createElement('a');
+      link.href = fileUrl;
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(fileUrl);
+      //alert('Định dạng này không hỗ trợ xem online, hệ thống đã tải về file.');
+
+    } catch (error) {
+      console.error('❌ Lỗi khi mở file:', error);
+      alert('File không hợp lệ hoặc bị lỗi mã hóa.');
     }
-
-    const parts = stored.split('::', 3);
-    if (parts.length !== 3) {
-      alert('Dữ liệu file không hợp lệ.');
-      return;
-    }
-
-    const fileName = parts[0] || 'file.bin';
-    const mimeType = parts[1] || 'application/octet-stream';
-    const base64Data = parts[2];
-    const ext = fileName.split('.').pop()?.toLowerCase();
-
-    const byteCharacters = atob(base64Data);
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: mimeType });
-    const fileUrl = URL.createObjectURL(blob);
-
-    // PDF thì hiển thị trực tiếp
-    if (mimeType === 'application/pdf' || ext === 'pdf') {
-      this.policyFileUrl = this.sanitizer.bypassSecurityTrustResourceUrl(fileUrl);
-      this.displayPolicy = true;
-      return;
-    }
-
-    //Các định dạng khác: không thể xem inline → tải về
-    const link = document.createElement('a');
-    link.href = fileUrl;
-    link.download = fileName;
-    link.click();
-    URL.revokeObjectURL(fileUrl);
-    //alert('Định dạng này không hỗ trợ xem online, hệ thống đã tải về file.');
-
-  } catch (error) {
-    console.error('❌ Lỗi khi mở file:', error);
-    alert('File không hợp lệ hoặc bị lỗi mã hóa.');
   }
-}
 
 
 

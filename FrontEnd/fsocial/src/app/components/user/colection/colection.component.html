@@ -30,7 +30,7 @@
                 onmouseover="this.style.backgroundColor='#1e88e5'"
                 onmouseout="this.style.backgroundColor='#42a5f5'">Thêm</button>
             <!-- <button type="submit" pButton  *ngIf="onUpdate">Cập nhật</button> -->
-            <button [disabled]="f.invalid" pButton type="button" class="p-button-danger ml-3"
+            <button pButton type="button" class="p-button-danger ml-3"
                 (click)="displayForm=false"
                 style="background-color: #ef5350; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; margin-left: 12px;"
                 onmouseover="this.style.backgroundColor='#e53935'"
@@ -47,11 +47,11 @@
                     <p-table [value]="listColect" [rows]="10" [paginator]="false" class="table">
                         <ng-template pTemplate="header">
                             <tr>
-                                <th scope="col">Product</th>
-                                <th scope="col">Prize</th>
-                                <th scope="col">Quantity</th>
-                                <th scope="col">Total</th>
-                                <th scope="col">Edit</th>
+                                <th scope="col">Tên</th>
+                                <th scope="col">Giá</th>
+                                <th scope="col">Số lượng</th>
+                                <th scope="col">Tổng</th>
+                                <th scope="col">Hành động</th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-category>

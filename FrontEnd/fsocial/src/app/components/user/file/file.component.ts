@@ -110,6 +110,15 @@ export class FileComponent implements OnInit {
 
   }
 
+  getStatusLabel(status: string): string {
+    switch (status) {
+      case 'APPROVAL': return 'DUYỆT';
+      case 'PENDING': return 'CHỜ';
+      case 'REJECT': return 'TỪ CHỐI';
+      default: return status;
+    }
+  }
+  
   selectF='';
 
   updateTran(cate: any) {

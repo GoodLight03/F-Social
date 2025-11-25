@@ -239,7 +239,7 @@ export class LecturerComponent implements OnInit {
     this.registerForm.id = category.id;
     this.dialogService.openDialog({
       title: 'Xác nhận',
-      message: `Bạn có chắc muốn xóa<b>${category.name}</b>?`,
+      message: `Bạn có chắc muốn xóa <b>${category.name}</b>?`,
       data: category.id
     }).subscribe(result => {
       if (result) {

@@ -44,7 +44,7 @@
                         <h6 class="m-0 mb-2 mt-3">{{item.name.length > 20 ?
                             item.name.substring(0, 15) + '...' : item.name}}</h6>
                     </a>
-                    <p class="smtxt public-group">Public Group</p>
+                    <p class="smtxt public-group">Nhóm {{item.regime === 'PUBLIC' ? 'Công khai' : 'Riêng tư'}}</p>
                     <div class="friends-list d-center mt-3 gap-1 text-center">
                         <ul class="d-center">
                             <li><img src="assets/images/avatar-2.png" alt="image"></li>
