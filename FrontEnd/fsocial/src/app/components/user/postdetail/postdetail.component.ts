@@ -140,7 +140,11 @@ export class PostdetailComponent implements OnInit {
 
 
         },
-        error: err => console.error(err)
+        error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
       });
       return;
     }
@@ -164,7 +168,11 @@ export class PostdetailComponent implements OnInit {
           this.tellingFuture(this.idAC);
         }
       },
-      error: err => console.error(err)
+        error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
     });
   }
 
@@ -221,6 +229,11 @@ export class PostdetailComponent implements OnInit {
       this.reactionService.delete(item.reaction.id).subscribe({
         next: () => {
           item.reaction = null; // cập nhật lại view
+        },
+        error: (err) => {
+          console.error(err);
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
         }
       });
     } else {
@@ -238,6 +251,11 @@ export class PostdetailComponent implements OnInit {
             this.tellingFuture(this.idAC);
           }
 
+
+        },
+        error: (err) => {
+          console.error(err);
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
 
         }
       });
@@ -284,7 +302,11 @@ export class PostdetailComponent implements OnInit {
           this.editingReplyId = null;
           this.loadReplies(commentId);
         },
-        error: err => console.error(err)
+        error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
       });
       return;
     }
@@ -307,7 +329,11 @@ export class PostdetailComponent implements OnInit {
 
         //this.loadReplies(commentId);
       },
-      error: err => console.error(err)
+        error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
     });
   }
 
@@ -378,7 +404,7 @@ export class PostdetailComponent implements OnInit {
         console.log(res);
         this.registerForm.pageId = res.id;
         this.idPgPro = res.id;
-        this.displayname=res.name;
+        this.displayname = res.name;
       }, error: err => {
         console.log(err);
       }

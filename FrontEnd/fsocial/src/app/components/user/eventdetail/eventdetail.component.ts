@@ -425,13 +425,23 @@ export class EventdetailComponent implements OnInit {
       this.reactionService.delete(item.reaction.id).subscribe({
         next: () => {
           item.reaction = null; // cập nhật lại view
-        }
+        },
+        error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
       });
     } else {
       this.reactionService.create(item.id, this.storageService.getUser().id).subscribe({
         next: (res) => {
           item.reaction = res; // cập nhật lại view
-        }
+        },
+        error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
       });
     }
   }

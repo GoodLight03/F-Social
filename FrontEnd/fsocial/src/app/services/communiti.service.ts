@@ -14,6 +14,7 @@ import { Router } from '@angular/router';
 import { Conversation } from '../models/conversation';
 import { Contact } from '../models/contact';
 import { Notification } from '../models/notification';
+import { NotificationService } from './notification.service';
 
 @Injectable({
     providedIn: 'root'
@@ -40,7 +41,7 @@ export class CommunitiService {
 
     private notificationSubject: BehaviorSubject<Notification | null> = new BehaviorSubject<Notification | null>(null);
 
-    constructor(private httpClient: HttpClient, private router: Router) {
+    constructor(private httpClient: HttpClient, private router: Router, private notificationService: NotificationService) {
 
     }
 
@@ -118,7 +119,7 @@ export class CommunitiService {
         })
     }
 
-    sendMessage(roomId: number, text: string, id: number, idacount: number, chatId: number, name: string, photo: string) {
+    sendMessageV(roomId: number, text: string, id: number, idacount: number, chatId: number, name: string, photo: string) {
         const message: Message = {
             id: id,
             time: new Date().toISOString(),
@@ -126,12 +127,12 @@ export class CommunitiService {
             user: name,
             iduser: idacount,
             idConver: chatId,
-            photo:photo,
+            photo: photo,
         }
         this.chatConversation.messages.push(message);
         this.chatConversation.lastMessage = message.message;
 
-          const sendData = { ...message, photo: "" };
+        const sendData = { ...message, photo: "" };
 
         this.stompClient.send(`/app/chat/${roomId}`, {}, JSON.stringify(sendData))
         if (roomId !== this.idLastMessgeUser) {
@@ -141,6 +142,44 @@ export class CommunitiService {
             this.idLastMessgeUser = roomId;
         }
     }
+
+
+    sendMessage(roomId: number, text: string, id: number, idacount: number, chatId: number, name: string, photo: string) {
+        const message: Message = {
+            id: id,
+            time: new Date().toISOString(),
+            message: text,
+            user: name,
+            iduser: idacount,
+            idConver: chatId,
+            photo: photo,
+        }
+
+         const sendData = { ...message, photo: "" };
+
+        try {
+            this.stompClient.send(
+                `/app/chat/${roomId}`,
+                {},
+                JSON.stringify(sendData)
+            );
+
+            // Gửi thành công → thêm vào giao diện
+            this.chatConversation.messages.push(message);
+            this.chatConversation.lastMessage = message.message;
+
+        } catch (e) {
+            this.notificationService.error("Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!");
+        }
+
+        if (roomId !== this.idLastMessgeUser) {
+            const index = this.conversations.findIndex(conv => conv.contact.idCus === roomId);
+            const conversation = this.conversations.splice(index, 1)[0];
+            this.conversations.unshift(conversation);
+            this.idLastMessgeUser = roomId;
+        }
+    }
+
 
     getMessageSubject() {
         return this.messageSubject.asObservable();

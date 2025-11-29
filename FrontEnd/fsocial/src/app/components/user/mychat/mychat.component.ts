@@ -194,7 +194,7 @@ export class MychatComponent implements OnInit, OnDestroy, AfterViewInit {
   sendMessage(friendTelephone: Contact) {
     this.text = this.text.replace(/\n/g, '');
     console.log(friendTelephone.idCon + 'name');
-    if (this.text != '') {
+    if (this.text != '' && this.text.trim() !== '') {
       this.communitiService.sendMessage(friendTelephone.idCus, this.text, friendTelephone.id, this.storangeService.getUser().id, friendTelephone.idCon, this.displayname, this.avt);
       this.text = '';
 

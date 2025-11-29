@@ -267,7 +267,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
     console.log(formObj);
 
     this.postService.createPost(formData).subscribe({
-      next: (res) => {
+      next: res => {
         this.message = ' Tạo bài đăng thành công!';
         this.getFeedPosts(this.storageService.getUser().id);
         console.log('Tạo bài đăng:', res);
@@ -276,8 +276,8 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
         this.notificationService.success(`Đăng bài thành công`);
         this.resetForm();
       },
-      error: (err) => {
-        console.error(err);
+      error: err => {
+        
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
     });
@@ -528,13 +528,23 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
       this.reactionService.delete(item.reaction.id).subscribe({
         next: () => {
           item.reaction = null; // cập nhật lại view
-        }
+        },
+        error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
       });
     } else {
       this.reactionService.create(item.id, this.storageService.getUser().id).subscribe({
         next: (res) => {
           item.reaction = res; // cập nhật lại view
-        }
+        },
+        error: (err) => {
+        console.error(err);
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
+      }
       });
     }
   }

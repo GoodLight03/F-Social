@@ -36,10 +36,12 @@ export class PagedetailComponent implements OnInit {
 
   }
 
+  role = '';
   id: number = 0;
   myself: boolean = false;
   ngOnInit(): void {
     this.id = this.route.snapshot.params['id'];
+    this.role = this.storageService.getUser().roles[0];
     this.getPageById();
 
     if (this.myself == false) {
@@ -59,6 +61,17 @@ export class PagedetailComponent implements OnInit {
         console.log(res);
         console.log(res.acount.id);
         console.log(this.storageService.getUser().id);
+
+        if (res.status === 'LOCK') {
+          if (this.role !== 'ROLE_SCHOOL') {
+            this.blocked = true;
+            //this.notificationService.error('Bạn không thể truy cập!');
+            setTimeout(() => {
+              this.router.navigate(['/']);
+            }, 2000);
+          }
+        }
+
         if (res.acount.id == this.storageService.getUser().id) {
           this.myself = true;
           console.log(this.myself);
@@ -372,12 +385,22 @@ export class PagedetailComponent implements OnInit {
       this.reactionService.delete(item.reaction.id).subscribe({
         next: () => {
           item.reaction = null; // cập nhật lại view
+        },
+        error: (err) => {
+          console.error(err);
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
         }
       });
     } else {
       this.reactionService.create(item.id, this.storageService.getUser().id).subscribe({
         next: (res) => {
           item.reaction = res; // cập nhật lại view
+        },
+        error: (err) => {
+          console.error(err);
+          this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+
         }
       });
     }
@@ -429,9 +452,11 @@ export class PagedetailComponent implements OnInit {
     this.registerFormX.name = '';
     this.registerFormX.acount = item.page.name;
 
+    this.displayFormF = false;
+
   }
 
-  report() {
+  reportS() {
     this.notificationCallApiService.createNotification(-1, 'Bài đăng của' + '[' + this.registerFormX.acount + ']' + '/bị báo cáo với nội dung:' + this.registerFormX.name, this.registerFormX.id, 'BAO_CAO_POST').subscribe({
       next: res => {
         this.notificationService.success('Đã báo cáo trang!')
@@ -439,6 +464,9 @@ export class PagedetailComponent implements OnInit {
         this.registerFormX.id = '';
         this.registerFormX.name = '';
         this.registerFormX.acount = '';
+
+        this.displayFormF = false;
+
       }, error: err => {
         this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
       }
@@ -487,4 +515,68 @@ export class PagedetailComponent implements OnInit {
     }
 
   }
+
+  displayFormF: boolean = false;
+  showFormC() {
+    this.displayFormF = true;
+    this.registerFormX.name = '';
+
+  }
+
+  onSubmitF(form: any) {
+    if (form.invalid) {
+      this.notificationService.error('Điền đầy đủ và đúng định dạng thông tin')
+      return;
+    }
+  }
+
+  lockPage(id: number, status: string) {
+    // Nếu đang ACTIVE → ta sẽ khóa, ngược lại thì mở
+    const isLockAction = status === 'ACTIVE';
+    const action = isLockAction ? 'Mở' : 'Khóa';
+
+    this.pageservice.lockPage(id, status).subscribe({
+      next: res => {
+        this.getPageById();
+        this.notificationService.success(`${action} thành công`);
+        //this.lockForm = false;
+      },
+      error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    });
+  }
+
+  blocked: boolean = false;
+
+  lockconfirm(category: any) {
+    const isActive = category.status === 'ACTIVE';
+    const action = isActive ? 'Khóa' : 'Mở';
+    const newStatus = isActive ? 'LOCK' : 'ACTIVE';
+
+    this.dialogService.openDialog({
+      title: 'Xác nhận',
+      message: `Bạn có chắc muốn <b>${action} trang ${category.name}</b>?`,
+      data: category.id
+    }).subscribe(result => {
+      if (result) {
+        console.log(`${action} account với id:`, category.id);
+        this.lockPage(category.id, newStatus);
+      } else {
+        console.log('Hủy thao tác');
+      }
+    });
+  }
+
+    report() {
+    this.notificationCallApiService.createNotification(-1, 'Trang' + '[' + this.registerFormF.name + ']' + '/bị báo cáo với nội dung:' + this.registerFormX.name, this.registerFormF.id, 'BAO_CAO_NHOM').subscribe({
+      next: res => {
+        this.notificationService.success('Đã báo cáo trang!')
+        this.displayFormF = false;
+      }, error: err => {
+        this.notificationService.error(err.error.message || 'Có lỗi xảy ra. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau!');
+      }
+    })
+  }
+
 }

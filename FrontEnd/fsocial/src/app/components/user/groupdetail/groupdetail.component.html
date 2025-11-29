@@ -174,7 +174,7 @@
             </div>
             <div class="btn-item d-center gap-3" *ngIf="!myself">
                 <!-- PUBLIC group - chưa tham gia -->
-                <button *ngIf="registerFormF.regime === 'PUBLIC' && (!relationship)"
+                <button *ngIf="registerFormF.regime === 'PUBLIC' && (!relationship) && role !== 'ROLE_SCHOOL'"
                     class="cmn-btn justify-content-center gap-1 w-100 bg-success text-white"
                     (click)="joinGroup(registerFormF)">
                     <i class="material-symbols-outlined mat-icon"> group_add </i>
@@ -182,7 +182,7 @@
                 </button>
 
                 <!-- PRIVATE group - chưa tham gia -->
-                <button *ngIf="registerFormF.regime === 'PRIVATE' && (!relationship)"
+                <button *ngIf="registerFormF.regime === 'PRIVATE' && (!relationship)&& role !== 'ROLE_SCHOOL'"
                     class="cmn-btn justify-content-center gap-1 w-100 bg-primary text-white"
                     (click)="requestJoinGroup(registerFormF)">
                     <i class="material-symbols-outlined mat-icon"> lock_person </i>
@@ -190,7 +190,7 @@
                 </button>
 
                 <!-- PRIVATE group - đang chờ duyệt -->
-                <button *ngIf="registerFormF.regime === 'PRIVATE' && relationship === 'CHO_DUYET_NHOM'"
+                <button *ngIf="registerFormF.regime === 'PRIVATE' && relationship === 'CHO_DUYET_NHOM'&& role !== 'ROLE_SCHOOL'"
                     class="cmn-btn justify-content-center gap-1 w-100 bg-warning text-white"
                     (click)="cancelJoinRequest(registerFormF)">
                     <i class="material-symbols-outlined mat-icon"> hourglass_empty </i>
@@ -198,14 +198,14 @@
                 </button>
 
                 <!-- Thành viên (cả PUBLIC và PRIVATE) -->
-                <button *ngIf="relationship === 'THANH_VIEN_NHOM'"
+                <button *ngIf="relationship === 'THANH_VIEN_NHOM'&& role !== 'ROLE_SCHOOL'"
                     class="cmn-btn justify-content-center gap-1 w-100 bg-danger text-white"
                     (click)="leaveGroup(registerFormF)">
                     <i class="material-symbols-outlined mat-icon"> group_off </i>
                     Rời nhóm
                 </button>
 
-                <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="relationship === 'THANH_VIEN_NHOM'"
+                <a class="cmn-btn d-center gap-1" style="cursor: pointer;" *ngIf="relationship === 'THANH_VIEN_NHOM'&& role !== 'ROLE_SCHOOL'"
                     (click)="addMem()">
                     <i class="material-symbols-outlined mat-icon fs-4"> send </i>
                     Nhắn
