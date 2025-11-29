@@ -150,12 +150,16 @@ public class PostServiceImpl implements PostService {
         post.setCreateTime(new Date(System.currentTimeMillis()));
         Post save = new Post();
         if (post.getType().equals("SHARED")) {
+
+            Post existingPost = postRepository.findById(postid)
+                .orElseThrow(() -> new BadRequestException("Bài viết không còn khả dụng!"));
+                
             Optional<Interaction> existing = interactionRepository
                     .findByAcountIdAndPostIdAndType(post.getAcount().getId(), postid, "SHARED");
             if (!existing.isPresent()) {
                 save = postRepository.save(post);
                 Interaction interaction = new Interaction();
-                interaction.setPost(postRepository.findById(postid).get());
+                interaction.setPost(existingPost);
                 interaction.setAcount(post.getAcount());
                 interaction.setType("SHARED");
                 interaction.setIdPostNew(save.getId());

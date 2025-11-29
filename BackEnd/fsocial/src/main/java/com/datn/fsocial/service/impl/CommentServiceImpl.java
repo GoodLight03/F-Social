@@ -51,7 +51,7 @@ public class CommentServiceImpl  implements CommentService {
         Account acc = acountRepository.findById(create.getAcount().getId())
                .orElseThrow(() -> new BadRequestException("Không tìm thấy tài khoản."));
         Post post = postRepository.findById(create.getPost().getId())
-                .orElseThrow(() -> new BadRequestException("Không tìm thấy bài đăng."));
+                .orElseThrow(() -> new BadRequestException("Bài viết không còn khả dụng!"));
             
         if (create.getContent().trim() == null || create.getContent().trim().isEmpty()) {
             throw new BadRequestException("Nội dung bình luận không được để trống............");

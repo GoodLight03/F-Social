@@ -4,6 +4,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,6 @@ import com.datn.fsocial.service.AcountService;
 import com.datn.fsocial.service.FolderService;
 import com.datn.fsocial.service.PageService;
 import com.datn.fsocial.service.StudentService;
-
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -46,6 +46,12 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public Student createStudent(Long idcl, Student createStudentRequest) {
+        Optional<Student> existingStudent = studentRepository.findById(createStudentRequest.getId());
+
+        if (existingStudent.isPresent()) {
+            throw new BadRequestException("Sinh viên đã tồn tại!");
+        }
+
         Account account = new Account();
         account.setUsername(createStudentRequest.getId());
         account.setRole("ROLE_STUDENT");
@@ -58,11 +64,11 @@ public class StudentServiceImpl implements StudentService {
 
         pageService.createPage(save.getId(), page);
 
-        Folder folderMain=new Folder();
+        Folder folderMain = new Folder();
         folderMain.setName("Main");
         folderMain.setDescription("Folder Main");
 
-        Folder folderTransaction =new Folder();
+        Folder folderTransaction = new Folder();
         folderTransaction.setName("Transaction");
         folderTransaction.setDescription("Folder Transaction");
 
@@ -125,7 +131,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public void delete(String id) {
         Student student = studentRepository.findById(id)
-        .orElseThrow(() -> new BadRequestException("Không tìm thấy sinh viên!"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy sinh viên!"));
         // student.setAcount(null);
         // studentRepository.save(student);
         // studentRepository.delete(student);

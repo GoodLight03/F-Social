@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.datn.fsocial.entity.Account;
 import com.datn.fsocial.entity.Post;
 import com.datn.fsocial.entity.Reaction;
+import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.PostRepository;
 import com.datn.fsocial.repository.ReactionRepository;
@@ -38,7 +39,7 @@ public class ReactionServiceImpl implements ReactionService {
 
         // Kiem tra xem co bai post duoc tha cam xuc khong
         Post post = postRepository.findById(idPost)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy bài đăng với ID: " + idPost));
+                .orElseThrow(() -> new BadRequestException("Bài viết không còn khả dụng!"));
 
         // Lấy reaction đã có với bài đăng và account
         Optional<Reaction> existingReaction = reactionRepository.findByAcountIdAndPostId(idAcc, idPost);

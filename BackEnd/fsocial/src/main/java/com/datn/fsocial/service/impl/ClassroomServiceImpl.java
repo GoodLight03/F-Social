@@ -52,6 +52,9 @@ public class ClassroomServiceImpl implements ClassroomService {
         Classroom classroom = classroomRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Không tìm thấy lớp học!"));
 
+        // Faculty facjulty = facultyRepository.findById(classroom.getFaculty().getId())
+        //         .orElseThrow(() -> new BadRequestException("Khoa không còn tồn tại! "));
+
         if (request.getName() != null) {
             classroom.setName(request.getName());
         }
