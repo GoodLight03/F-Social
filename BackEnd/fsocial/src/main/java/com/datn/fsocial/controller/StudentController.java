@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.datn.fsocial.entity.Student;
 import com.datn.fsocial.model.request.UpdateStudentRequest;
 import com.datn.fsocial.model.response.MessageResponse;
+import com.datn.fsocial.model.response.StudentDTO;
 import com.datn.fsocial.service.StudentService;
 
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
@@ -78,9 +79,15 @@ public class StudentController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/all")
-    public ResponseEntity<List<Student>> getAll() {
+    @GetMapping("/allv")
+    public ResponseEntity<List<Student>> getAllv() {
         List<Student> all = studentService.getAll();
+        return ResponseEntity.ok(all);
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<StudentDTO>> getAll() {
+        List<StudentDTO> all = studentService.getAllV();
         return ResponseEntity.ok(all);
     }
 

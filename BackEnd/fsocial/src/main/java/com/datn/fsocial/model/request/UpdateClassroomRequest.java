@@ -20,7 +20,7 @@ public class UpdateClassroomRequest {
 
     private String course;
 
-    private Long idFac;
+    private Long idfac;
 
-    private Long idLec;
+    private Long idlec;
 }

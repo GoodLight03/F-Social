@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.datn.fsocial.entity.Lecturer;
 import com.datn.fsocial.model.request.UpdateLecturerRequest;
+import com.datn.fsocial.model.response.LecturerDTO;
 import com.datn.fsocial.model.response.MessageResponse;
 import com.datn.fsocial.service.LecturerService;
 
@@ -81,9 +82,15 @@ public class LecturerController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/all")
+    @GetMapping("/allv")
     public ResponseEntity<List<Lecturer>> getAll() {
         List<Lecturer> all = lecturerService.getAll();
+        return ResponseEntity.ok(all);
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<LecturerDTO>> getAllv() {
+        List<LecturerDTO> all = lecturerService.getAllV();
         return ResponseEntity.ok(all);
     }
 

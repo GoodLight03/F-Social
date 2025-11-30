@@ -1,6 +1,7 @@
 package com.datn.fsocial.service.impl;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import com.datn.fsocial.entity.Faculty;
 import com.datn.fsocial.entity.Lecturer;
 import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.UpdateClassroomRequest;
+import com.datn.fsocial.model.response.ClassDTO;
 import com.datn.fsocial.repository.ClassroomRepository;
 import com.datn.fsocial.repository.FacultyRepository;
 import com.datn.fsocial.repository.LecturerRepository;
@@ -53,8 +55,9 @@ public class ClassroomServiceImpl implements ClassroomService {
                 .orElseThrow(() -> new BadRequestException("Không tìm thấy lớp học!"));
 
         // Faculty facjulty = facultyRepository.findById(classroom.getFaculty().getId())
-        //         .orElseThrow(() -> new BadRequestException("Khoa không còn tồn tại! "));
+        // .orElseThrow(() -> new BadRequestException("Khoa không còn tồn tại! "));
 
+        log.info("ID2:"+request.getIdfac()+request.getIdlec());
         if (request.getName() != null) {
             classroom.setName(request.getName());
         }
@@ -65,14 +68,14 @@ public class ClassroomServiceImpl implements ClassroomService {
             classroom.setCourse(request.getCourse());
         }
 
-        if (request.getIdFac() != null) {
-            Faculty faculty = facultyRepository.findById(request.getIdFac())
+        if (request.getIdfac() != null) {
+            Faculty faculty = facultyRepository.findById(request.getIdfac())
                     .orElseThrow(() -> new BadRequestException("Không tìm thấy Khoa!"));
             classroom.setFaculty(faculty);
         }
 
-        if (request.getIdLec() != null) {
-            Lecturer lecturer = lecturerRepository.findById(request.getIdLec())
+        if (request.getIdlec() != null) {
+            Lecturer lecturer = lecturerRepository.findById(request.getIdlec())
                     .orElseThrow(() -> new BadRequestException("Không tìm thấy giảng viên! "));
             classroom.setLecturer(lecturer);
         }
@@ -113,6 +116,26 @@ public class ClassroomServiceImpl implements ClassroomService {
     @Override
     public Classroom getClassroom(Long id) {
         return classroomRepository.findById(id).get();
+    }
+
+    @Override
+    public List<ClassDTO> getAllV() {
+        List<Classroom> classrooms = classroomRepository.findAll();
+        return classrooms.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    private ClassDTO convertToDTO(Classroom classroom) {
+        ClassDTO dto = new ClassDTO();
+        dto.setId(classroom.getId());
+        dto.setName(classroom.getName());
+        dto.setMajor(classroom.getMajor());
+        dto.setCourse(classroom.getCourse());
+        dto.setFaculty(classroom.getFaculty());
+        dto.setLecturer(classroom.getLecturer());
+        dto.setStudents(classroom.getStudents());
+        return dto;
     }
 
 }

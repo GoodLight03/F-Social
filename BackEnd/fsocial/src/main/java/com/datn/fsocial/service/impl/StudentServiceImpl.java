@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.entity.Student;
 import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.UpdateStudentRequest;
+import com.datn.fsocial.model.response.StudentDTO;
 import com.datn.fsocial.repository.ClassroomRepository;
 import com.datn.fsocial.repository.StudentRepository;
 import com.datn.fsocial.service.AcountService;
@@ -141,6 +143,29 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Student getStudent(String id) {
         return studentRepository.findById(id).get();
+    }
+
+    @Override
+    public List<StudentDTO> getAllV() {
+        return studentRepository.findAll()
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    private StudentDTO convertToDTO(Student student) {
+        StudentDTO dto = new StudentDTO();
+
+        dto.setId(student.getId());
+        dto.setName(student.getName());
+        dto.setBirth(student.getBirth());
+        dto.setEmail(student.getEmail());
+        dto.setPhoneNumber(student.getPhoneNumber());
+
+        dto.setAcount(student.getAcount()); // trả về luôn Account
+        dto.setClassroom(student.getClassroom()); // trả về Classroom
+
+        return dto;
     }
 
 }

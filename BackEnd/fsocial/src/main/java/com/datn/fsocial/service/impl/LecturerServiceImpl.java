@@ -14,6 +14,7 @@ import com.datn.fsocial.entity.Lecturer;
 import com.datn.fsocial.entity.Page;
 import com.datn.fsocial.model.exception.BadRequestException;
 import com.datn.fsocial.model.request.UpdateLecturerRequest;
+import com.datn.fsocial.model.response.LecturerDTO;
 import com.datn.fsocial.repository.AcountRepository;
 import com.datn.fsocial.repository.FacultyRepository;
 import com.datn.fsocial.repository.LecturerRepository;
@@ -173,10 +174,36 @@ public class LecturerServiceImpl implements LecturerService {
 
     @Override
     public List<Lecturer> getAllByFac(Long id) {
-         return lecturerRepository.findAll()
-            .stream()
-            .filter(l -> l.getFaculty() != null && l.getFaculty().getId() == id)
-            .collect(Collectors.toList());
+        return lecturerRepository.findAll()
+                .stream()
+                .filter(l -> l.getFaculty() != null && l.getFaculty().getId() == id)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<LecturerDTO> getAllV() {
+        return lecturerRepository.findAll()
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    private LecturerDTO convertToDTO(Lecturer lecturer) {
+        LecturerDTO dto = new LecturerDTO();
+
+        dto.setId(lecturer.getId());
+        dto.setName(lecturer.getName());
+        dto.setBirth(lecturer.getBirth());
+        dto.setPosition(lecturer.getPosition());
+        dto.setDegree(lecturer.getDegree());
+        dto.setEmail(lecturer.getEmail());
+        dto.setPhoneNumber(lecturer.getPhoneNumber());
+
+        dto.setAcount(lecturer.getAcount());
+        dto.setFaculty(lecturer.getFaculty());
+        dto.setClassrooms(lecturer.getClassrooms());
+
+        return dto;
     }
 
 }
