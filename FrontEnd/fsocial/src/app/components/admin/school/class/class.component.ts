@@ -82,6 +82,9 @@ export class ClassComponent implements OnInit {
       name: null,
       major: null,
       course: null,
+      // idfac:null,
+      // idlec:null,
+      
     }
     this.displayForm = true;
     this.selectF = "";
@@ -153,7 +156,7 @@ export class ClassComponent implements OnInit {
       major,
       course
     } = this.registerForm;
-    // console.log(this.categoryForm);
+    console.log(this.registerForm);
     this.classroomService.updateClassroom(
       id,
       idfac,
@@ -209,6 +212,9 @@ export class ClassComponent implements OnInit {
     this.registerForm.course = category.course;
     this.selectF = "";
     this.selectL = "";
+     this.selectF = category.faculty?.id;
+     this.addFac();
+    this.selectL = category.lecturer?.id;
   }
 
   onSubmit(form: any) {
@@ -245,6 +251,9 @@ export class ClassComponent implements OnInit {
     this.lecturerService.getListLecturerAllByFac(id).subscribe({
       next: res => {
         this.listLecturer = res;
+        // if(res.length>0){
+        //   this.selectL=res[0].id;
+        // }
         console.log(res);
       }, error: err => {
         console.log(err);
@@ -260,8 +269,9 @@ export class ClassComponent implements OnInit {
     if (this.selectF) {
       this.registerForm.idfac = this.selectF;
       this.getListgetListLecturer(this.selectF);
-      console.log("Hello" + this.registerForm.idfac)
+      console.log("Hello F" + this.registerForm.idfac)
     }
+
   }
 
   addLec() {
@@ -271,7 +281,8 @@ export class ClassComponent implements OnInit {
 
     if (this.selectL) {
       this.registerForm.idlec = this.selectL;
-      console.log("Hello" + this.registerForm.idfac)
+      console.log("Hello L" + this.registerForm.idlec)
     }
+
   }
 }

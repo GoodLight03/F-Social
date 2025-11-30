@@ -263,7 +263,7 @@ export class StudentsComponent implements OnInit {
     this.registerForm.birth = this.formatDate(category.birth);
     this.registerForm.email = category.email;
     this.registerForm.phoneNumber = category.phoneNumber;
-    this.select = '';
+    this.select = category.classroom?.id;
   }
 
   onDelete(id: number, name: string) {

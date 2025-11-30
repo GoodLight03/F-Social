@@ -111,6 +111,22 @@ export class AcountComponent implements OnInit {
     })
   }
 
+  getRoleName(role: string): string {
+  switch (role) {
+    case 'ROLE_SCHOOL':
+      return 'Quản trị viên';
+    case 'ROLE_FACULTY':
+      return 'Khoa';
+    case 'ROLE_LECTURER':
+      return 'Giảng viên';
+    case 'ROLE_STUDENT':
+      return 'Sinh viên';
+    default:
+      return role; // fallback nếu có role lạ
+  }
+}
+
+
   getListgetListAcountByKey(key: String) {
     console.log('Keyhi:' + key);
     if (!key || key.trim() === '') {

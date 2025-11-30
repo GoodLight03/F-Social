@@ -78,15 +78,15 @@
                                         </a>
                                     </div>
                                 </th>
-                                <!-- <th scope="row">
+                                <th scope="row">
                                     <div class="d-flex gap-3 align-items-center">
                                         <div class="avatar-item">
                                         </div>
                                         <a href="" class="text-area" onclick="return false;">
-                                            <p class="m-0">Địa chỉ</p>
+                                            <p class="m-0">Quyền</p>
                                         </a>
                                     </div>
-                                </th> -->
+                                </th>
                                 <th scope="row">
                                     <div class="d-flex gap-3 align-items-center">
                                         <div class="avatar-item">
@@ -112,9 +112,9 @@
                                         </a>
                                     </div>
                                 </th>
-                                <!-- <td>
-                                    <p class="blocked">{{category.address}}</p>
-                                </td> -->
+                                <td>
+                                    <p class="blocked">{{getRoleName(category.role)}}</p>
+                                </td>
                                 <td>
                                     <div class="btn-area d-flex justify-content-end gap-3">
                                         <button class="cmn-btn" *ngIf="category.username!='Admin'"

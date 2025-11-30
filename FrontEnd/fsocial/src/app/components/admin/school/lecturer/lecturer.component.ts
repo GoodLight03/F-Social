@@ -268,7 +268,7 @@ export class LecturerComponent implements OnInit {
     this.registerForm.degree = category.degree;
     this.registerForm.email = category.email;
     this.registerForm.phoneNumber = category.phoneNumber;
-    this.select = '';
+    this.select = category.faculty?.id;
   }
 
   onDelete(id: number, name: string) {
