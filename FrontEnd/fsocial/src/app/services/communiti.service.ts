@@ -102,11 +102,32 @@ export class CommunitiService {
         this.conversations = [];
     }
 
+    // initConnectionSocket() {
+    //     const url = 'http://localhost:8080/chat-socket'
+    //     const socket = new SockJS(url);
+    //     this.stompClient = Stomp.over(socket);
+
+    //     // this.stompClient.reconnectDelay = 5000;
+    //     // this.stompClient.heartbeatIncoming = 10000;
+    //     // this.stompClient.heartbeatOutgoing = 10000;
+
+    //     // this.stompClient.debug = () => { };
+    // }
+
     initConnectionSocket() {
-        const url = '//localhost:8080/chat-socket'
-        const socket = new SockJS(url);
-        this.stompClient = Stomp.over(socket);
+        const url = 'http://localhost:8080/chat-socket';
+
+        // Truyền factory trả về SockJS mới mỗi lần reconnect
+        this.stompClient = Stomp.over(() => new SockJS(url));
+
+        // Bật reconnect + heartbeat nếu cần
+        this.stompClient.reconnectDelay = 5000;
+        this.stompClient.heartbeatIncoming = 10000;
+        this.stompClient.heartbeatOutgoing = 10000;
+
+        this.stompClient.debug = () => { };
     }
+
 
     joinRoom(roomId: number) {
         console.log(roomId + "joint");
@@ -155,7 +176,7 @@ export class CommunitiService {
             photo: photo,
         }
 
-         const sendData = { ...message, photo: "" };
+        const sendData = { ...message, photo: "" };
 
         try {
             this.stompClient.send(

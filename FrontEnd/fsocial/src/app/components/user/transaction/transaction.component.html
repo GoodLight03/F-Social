@@ -53,9 +53,9 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <select *ngIf="['Đã thanh toán', 'Khiếu nại', 'Đang giao','Đã giao'].includes(category.status)"
-                                        style="width: 100%;text-align: left; background-color: #96dfec; border: none; border-radius: 20px;"
-                                        [(ngModel)]="selectF" name="role" (change)="update(category)" required
+                                    <select
+                                        *ngIf="['Đã thanh toán', 'Khiếu nại', 'Đang giao','Đã giao'].includes(category.status)"
+                                        style="background-color: #96dfec; border-radius: 20px;" [(ngModel)]="selectF" name="role" (change)="update(category)" required
                                         class="w-full">
                                         <option value="Đã hủy">Hủy</option>
                                         <option value="Khiếu nại">Khiếu nại</option>
@@ -63,7 +63,7 @@
                                     </select>
 
                                     <button
-                                        *ngIf="category.file.type === 'PAY' && category.status === 'Đã nhận' && category.file.file" 
+                                        *ngIf="category.file.type === 'PAY' && category.status === 'Đã nhận' && category.file.file"
                                         (click)="downloadFileFromStoredString(category.file.file)"
                                         class="cmn-btn w-100 text-center d-flex justify-content-center align-items-center bg-success text-white">
                                         <i class="fas fa-download me-2"></i> Download

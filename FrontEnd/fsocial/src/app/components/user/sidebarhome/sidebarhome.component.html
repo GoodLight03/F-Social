@@ -33,13 +33,13 @@
                 <span>Trang chủ</span>
             </a>
         </li>
-        <li>
+        <li *ngIf="role!='ROLE_FACULTY'">
             <a href="javascript:void(0)" routerLink="/people" routerLinkActive="active" class="d-flex gap-4">
                 <i class="material-symbols-outlined mat-icon"> person </i>
                 <span>Bạn bè</span>
             </a>
         </li>
-        <li>
+        <li *ngIf="role!='ROLE_FACULTY'">
             <a href="javascript:void(0)" routerLink="/requestpeople" routerLinkActive="active"
                 class="d-flex gap-4 active">
 
@@ -47,14 +47,14 @@
                 <span>Duyệt bạn bè</span>
             </a>
         </li>
-        <li>
+        <li *ngIf="role!='ROLE_FACULTY'">
             <a href="javascript:void(0)" routerLink="/suggestpeople" routerLinkActive="active" class="d-flex gap-4">
                 <i class="material-symbols-outlined mat-icon"> person_add </i>
                 <span>Gợi ý kết bạn</span>
             </a>
         </li>
 
-        <li>
+        <li *ngIf="role!='ROLE_FACULTY'">
             <a href="javascript:void(0)" routerLink="/blockpeople" routerLinkActive="active" class="d-flex gap-4">
                 <i class="material-symbols-outlined mat-icon"> lock </i>
                 <span>Chặn bạn bè</span>
@@ -101,7 +101,7 @@
                 <span>Yêu thích</span>
             </a>
         </li>
-        <li>
+        <li *ngIf="role!='ROLE_FACULTY'">
             <a href="setting.html" class="d-flex gap-4" href="javascript:void(0)" routerLink="/setting"
                 routerLinkActive="active">
                 <i class="material-symbols-outlined mat-icon"> settings </i>

@@ -76,9 +76,7 @@ export class FeedComponent implements AfterViewInit, OnDestroy, OnInit {
   ngOnInit(): void {
     this.user = this.storageService.getUser();
     this.getPage();
-    // setInterval(() => {
-    //   this.getPage();
-    // }, 1000);
+
     this.idUS = this.storageService.getUser().id;
 
     this.getPageById();

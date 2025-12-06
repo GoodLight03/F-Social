@@ -31,7 +31,8 @@
                                         [src]="category.file.img ? 'data:image/jpg;base64,' + category.file.img : getDefaultImage(category.file.file)"
                                         alt="image">
                                 </span> -->
-                                <span>{{category.folder.acount.pages[0].name +':'+ category.folder.acount.pages[0].phone +':'+category.folder.acount.address}}</span>
+                                <span>{{category.folder.acount.pages[0].name +':'+ category.folder.acount.pages[0].phone
+                                    +':'+category.folder.acount.address}}</span>
                             </th>
                             <!-- <td>{{category.file.price}}</td> -->
                             <td scope="row">
@@ -52,8 +53,9 @@
                                     {{ category.status }}
                                 </span>
                             </td>
-                            <td >
-                                <select *ngIf="['Đã thanh toán', 'Khiếu nại', 'Đang giao'].includes(category.status)"  [(ngModel)]="selectF"
+                            <td>
+                                <select *ngIf="['Đã thanh toán', 'Khiếu nại', 'Đang giao'].includes(category.status)"
+                                    [(ngModel)]="selectF"
                                     style="width: 100%;text-align: left; background-color: #96dfec; border: none; border-radius: 20px;"
                                     name="role" (change)="updateTran(category)" required class="w-full">
                                     <option value="Từ chối">Từ chối</option>
@@ -106,8 +108,11 @@
 
             <div class="p-field">
                 <label>Ghi chú:</label>
-                <textarea pInputTextarea class="w-full mt-2" [(ngModel)]="registerForm.note" name="note"
+                <textarea pInputTextarea class="w-full mt-2" [(ngModel)]="registerForm.note" name="note" #note="ngModel"
                     required></textarea>
+                <div *ngIf="note.invalid && note.touched" class="error-box">
+                   Ghi chú không được bỏ trống
+                </div>
             </div>
 
             <label>Thể loại:</label>
